@@ -146,8 +146,9 @@ def run(b, t):
     r = pg.evaluate("(() => { const g = SCRAMBLE.get(); return { state: SCRAMBLE.state(), from: g.from, n: g.moves.split(' ').length }; })()")
     ok(r == {'state': 'failed', 'from': 'random', 'n': 25}, f'with no worker, the stand-in scramble answers ({r})')
     pg.context.close()
-    # (Playwright can't block a worker's own downloads, so the worker's address is made to point nowhere instead)
-    pg = t.page(b, init="{ const W = window.Worker; window.Worker = function (u) { return new W('js/missing.worker.js'); }; }")
+    # (Playwright can't block a worker's own downloads, and a missing file is a console error in WebKit, so the worker is
+    # swapped for one that says what scramble.worker.js says when cubejs won't load)
+    pg = t.page(b, init="{ const W = window.Worker; window.Worker = function () { return new W(URL.createObjectURL(new Blob([\"postMessage({ type: 'failed', why: 'cubejs did not load' })\"], { type: 'text/javascript' }))); }; }")
     pg.evaluate("SCRAMBLE.start()")
     pg.wait_for_function("SCRAMBLE.state() === 'failed'", timeout=20000)
     ok(pg.evaluate("SCRAMBLE.get().from") == 'random', 'when the worker can’t load, the stand-in answers')

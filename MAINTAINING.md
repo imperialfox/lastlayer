@@ -159,7 +159,7 @@ The tests drive the real app, served from `localhost` as GitHub Pages would serv
 ### Known test issues
 
 - The offline helper can take control after the page's last load on a busy machine; `test_offline.py` loads once more, as a phone would (from Suki).
-- Playwright can't block a web worker's own downloads (`route` doesn't see them), so `test_cube.py` points the worker at a missing file to test the stand-in.
+- Playwright can't block a web worker's own downloads (`route` doesn't see them), and a missing file is a console error in WebKit, so `test_cube.py` swaps in a worker that reports cubejs didn't load, to test the stand-in.
 - WebKit on GitHub's machines now and then falls over by itself; `run.py` gives a file whose browser fell over one more go there, shown as a warning (from Suki's Q32).
 
 ## Releasing
