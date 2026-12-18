@@ -55,7 +55,7 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 ## Q02 · Cube: Model and check
 
 > **Render:** 18 Dec 2026, 15:44 · Ivan: "render q2" · scope: exactly as below, from the version 1 Blueprint. No screens.
-> **Build:** Awaiting Ivan's instruction.
+> **Build:** 18 Dec 2026, 15:47 · Ivan: "build q2" · shipped as 0.2.0.
 
 **Builder:** Claude · **Repo:** imperialfox/lastlayer, `main` at 0.1.0 · **Needs:** Q01 (shipped as 0.1.0) · **Effort guessed:** Medium · **Version:** 0.2.0
 
@@ -71,6 +71,15 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 **Done when:** every move and its inverse returns to solved; 1,000 random sequences match cubejs's own model; every impossible-cube case (wrong colour count, flipped edge, twisted corner, swapped pair, a piece that can't exist) names a square; scrambles arrive from the worker and the fallback works offline.
 
 **Checks:** quick tests while building, a new `tests/test_cube.py`, the full suite once before pushing.
+
+### Debrief
+
+- **How it was built:** `js/cube.js` (`CUBE`) works every move out from where each square sits in space, so the 18 move letters share one rule and can't disagree; it matches cubejs on 1,000 random sequences in the tests. `js/check.js` is `CUBE_CHECK`, because `storage.js` already uses the name `CHECK`. `js/scramble.js` and `js/scramble.worker.js` run cubejs in a worker started 1.5 s after opening (it takes about 2 s to get ready) and keep three scrambles waiting.
+- **Within scope:** the check names the square by trying single changes and swaps and keeping the one that leaves the most pieces in place, so a nearly solved cube points at the square really at fault. Flips, twists and swaps on a scrambled cube can't be pinned to one piece, so it names the likeliest and says to check that piece. The 21-square view takes the front centre's colour (green unless the screen says otherwise). To keep the worker and cubejs offline, `index.html` lists them as `prefetch` links, and `sw.js` and `tools/release.py` now include `vendor/` files.
+- **Screens changed:** none.
+- **Tests:** new `test_cube.py`; `test_offline.py` also checks scrambles come from the worker with no connection. Full suite in Chromium locally; WebKit on GitHub.
+- **For your iPhone:** nothing to see yet. Once Pages is on, open the app once online, then in flight mode, to make sure it still opens.
+- **Left for later:** Q03 builds the teaching solver on `CUBE.goals`; Q05 shows the check's square on the cube.
 
 ## Template
 

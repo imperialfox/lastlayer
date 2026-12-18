@@ -16,7 +16,7 @@ const CACHE = 'lastlayer-v1'; // older caches are removed when a new one takes o
 const EXTRA = ['./manifest.json', './icon.svg', './icon-512.png', './apple-touch-icon.png'];
 const NET_TIMEOUT = 4000;
 const IMAGE = /\.(png|jpe?g|webp|gif|svg|ico)$/i;
-const APP_FILE = /\/(js|css)\/[^/]+$/;
+const APP_FILE = /\/(js|css|vendor\/[^/]+)\/[^/]+$/; // vendor/: the cubejs copy the scramble worker loads (Q02)
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
@@ -69,7 +69,7 @@ async function page(e) {
 // Save a version of the app for offline use, but only once every file it needs has downloaded.
 async function savePage(res) {
   const html = await res.text();
-  const files = [...html.matchAll(/(?:src|href)="((?:js|css)\/[^"?]+\?v=[^"]+)"/g)].map(m => m[1]);
+  const files = [...html.matchAll(/(?:src|href)="((?:js|css|vendor\/[^/"]+)\/[^"?]+\?v=[^"]+)"/g)].map(m => m[1]);
   const cache = await caches.open(CACHE);
   const fresh = await Promise.all(files.map(async f => {
     if (await cache.match(f)) return null;

@@ -34,9 +34,9 @@ def problems():
     top = log.split('\n## ', 2)[1] if '\n## ' in log else ''
     if PLACEHOLDER in top: out.append(f'CHANGELOG {v} still has the placeholder; write what changed')
     if f'*Headline for {v}*' in top: out.append(f'CHANGELOG {v} still has the placeholder headline')
-    stale = [f for f, fv in re.findall(r'(?:src|href)="((?:js|css)/[^"?]+)\?v=([^"]+)"', read('index.html')) if fv != v]
+    stale = [f for f, fv in re.findall(r'(?:src|href)="((?:js|css|vendor/[^/"]+)/[^"?]+)\?v=([^"]+)"', read('index.html')) if fv != v]
     if stale: out.append(f'these files in index.html are not marked ?v={v}: {", ".join(stale)}')
-    for f in re.findall(r'(?:src|href)="((?:js|css)/[^"?]+)\?v=', read('index.html')):
+    for f in re.findall(r'(?:src|href)="((?:js|css|vendor/[^/"]+)/[^"?]+)\?v=', read('index.html')):
         if not os.path.exists(P(f)): out.append(f'index.html loads {f}, which does not exist')
     out += changelog_problems(log)
     return out
@@ -59,7 +59,7 @@ def release(v, d):
     if key(v) <= key(old): raise SystemExit(f'{v} is not newer than the current {old}')
     html = read('index.html')
     html = html.replace(f"const APP_VERSION='{old}', RELEASE_DATE='{old_d}'", f"const APP_VERSION='{v}', RELEASE_DATE='{d}'")
-    html = re.sub(r'((?:src|href)="(?:js|css)/[^"?]+)\?v=[^"]+"', lambda m: f'{m.group(1)}?v={v}"', html)  # new addresses, so browsers fetch the new files
+    html = re.sub(r'((?:src|href)="(?:js|css|vendor/[^/"]+)/[^"?]+)\?v=[^"]+"', lambda m: f'{m.group(1)}?v={v}"', html)  # new addresses, so browsers fetch the new files
     write('index.html', html)
     readme = read('README.md')
     readme = re.sub(r'version-[\d.]+-blue', f'version-{v}-blue', readme)

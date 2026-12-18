@@ -22,17 +22,20 @@ How the app is built, for whoever works on it next. Facts about this app live he
 | `js/motion.js` | `MOTION`: the app's helpers on the kit's springs, speed and Reduce Motion |
 | `js/storage.js` | Loading, checking and saving data ([Saved data](#saved-data)) |
 | `js/helpers.js` | `$`, `esc` and the on-screen state `U` |
+| `js/cube.js` | `CUBE`: the 54-square model, moves and notation, the stage goals ([Cube model and check](#cube-model-and-check-q02)) |
+| `js/check.js` | `CUBE_CHECK`: checks a tapped-in cube or last layer and names the square that looks wrong |
+| `js/scramble.js`, `js/scramble.worker.js` | `SCRAMBLE`: scrambles from cubejs in a web worker, with a stand-in until it's ready |
 | `js/app.js` | `render()`: draws `#app` (the empty Home at 0.1.0) |
 | `js/boot.js` | Starts the app: loads data behind the launch screen, draws, fades the launch screen, registers `sw.js`. Always last |
 | `sw.js` | Offline support ([Offline](#offline)) |
-| `vendor/cubejs/` | cubejs 1.3.2, pinned, for scrambles from Q02 |
+| `vendor/cubejs/` | cubejs 1.3.2, pinned, loaded only by the scramble worker |
 | `tools/release.py` | Sets or checks the version everywhere ([Releasing](#releasing)) |
 | `tools/splash.py` | Makes `splash/*.png` from `icon-512.png` and prints their `<link>` tags |
 | `tests/` | The test suite ([Tests](#tests)) |
 
 ### Load order
 
-`register.js` → `parts-kit.js` → `parts.settings.js` → `motion.js` → `storage.js` → `helpers.js` → `app.js` → `boot.js`. New feature files go before `boot.js`.
+`register.js` → `parts-kit.js` → `parts.settings.js` → `motion.js` → `storage.js` → `helpers.js` → `cube.js` → `check.js` → `scramble.js` → `app.js` → `boot.js`. The worker and the cubejs files are listed in `index.html` as `prefetch` links with their `?v=`, so the offline copy saves them with each version. New feature files go before `boot.js`.
 
 ## Saved data
 
@@ -114,9 +117,21 @@ The decisions from the wireframes, flow and Blueprint (16 Nov to 18 Dec 2026). T
 | D31 | Home order: level picker, warm-up, Solve my cube, Just the last layer, Your path, Your time |
 | D32 | The warm-up has the guided step's tap zones |
 
+## Cube model and check (Q02)
+
+No screens; Q03's solver and every screen from Q05 stand on these.
+
+- **A cube is a 54-letter string** of colours (`W Y G B R O`) in the order U R F D L B, each face read row by row as you look at it (top face with the back edge at the top, bottom face with the front edge at the top). That is cubejs's order, so the tests compare the two square for square. `CUBE.SOLVED` is held as the lessons hold it: yellow top, white bottom, green front, orange right, red left, blue back.
+- **Moves are worked out from geometry**: every square has a position and a direction (`CUBE.POS`, `CUBE.NRM`), and a move turns the squares in its layers a quarter turn. All 18 letters (U R F D L B, M E S, x y z, u r f d l b) come from one table of which face each turns like and which layers it takes. M follows L, E follows D, S follows F, as in cubejs and WCA notation.
+- **Notation:** `CUBE.parse` reads `R`, `R'`, `R2`, `Rw`/`r`, `X` as `x`, `’` and `′` as `'`, brackets with repeats (`(R U R' U')3`), spaces optional, and throws an error with a plain message and its position (`e.at`). `print` writes `r` for wide moves. `simplify` merges same-letter moves across moves on the same axis (all moves on one axis commute).
+- **Stage goals** (`CUBE.goals`) each include the stages before them and work however the cube is held: the base is the face with the white centre. Foundation: cross, corners, twoLayers, topCross, topEdges, cornersPlaced, solved. Intermediate: cross, twoLayers, topCross, topFace, cornersMatched (allows a turn of the top), solved. `CUBE.firstUnsolved(s, level)` gives the first unfinished one.
+- **The check** (`CUBE_CHECK.cube`, `CUBE_CHECK.lastLayer`) answers `{ ok }` or `{ ok: false, code, square, text }`, codes in check order: `empty`, `centres`, `count`, `piece`, `duplicate`, `flip`, `twist`, `swap`. The square named is found by trying single changes or swaps and keeping the one that leaves the cube valid with the most pieces in place, so on a nearly solved cube it's the square really at fault; on a scrambled one it's a reasonable guess. The 21-square view is the top face then the top rows of front, right, back and left (`CUBE_CHECK.LL_SQUARES`), with the first two layers taken as solved and `front` the front centre's colour (green when not given). It only ever names one of its 21 squares.
+- **Scrambles:** `SCRAMBLE.start()` (boot calls it 1.5 s after opening) starts `js/scramble.worker.js`, which loads cubejs, spends about 2 s getting ready, and keeps three scrambles waiting. `SCRAMBLE.get()` never waits: `{ moves, from: 'cubejs' }`, or `from: 'random'` (25 moves, no face twice running, no three on one axis) before then or if the worker can't start. `SCRAMBLE.next(ms)` waits up to `ms` for a cubejs one.
+- The colour words and square names in the check's messages ("the top-left square on the front face") are the ones the screens should use too.
+
 ## Offline
 
-`sw.js` is Suki's service worker. Opening the app answers from the saved copy at once and saves the newest version in the background for the next launch; an update check (pull to refresh, from Q04) goes to the network first. A version is only saved once the page and every `?v=` file it lists have downloaded. With no signal, or no answer within 4 s, the saved copy is used. `CACHE` is `lastlayer-v1`; raise it only when the cache's shape changes.
+`sw.js` is Suki's service worker. Opening the app answers from the saved copy at once and saves the newest version in the background for the next launch; an update check (pull to refresh, from Q04) goes to the network first. A version is only saved once the page and every `?v=` file it lists have downloaded. With no signal, or no answer within 4 s, the saved copy is used. `CACHE` is `lastlayer-v1`; raise it only when the cache's shape changes. Files under `vendor/` are saved like `js/` and `css/` when `index.html` lists them with `?v=` (Q02).
 
 ## Tests
 
@@ -137,12 +152,14 @@ The tests drive the real app, served from `localhost` as GitHub Pages would serv
 | `test_parts.py` | The pinned kit and cubejs against their checksums, the kit's docs beside it and its version, the load order, every settings line naming its decision, no problems, no differences, motion off reaching the kit |
 | `test_screens.py` | The register's shape, IDs and order, docs links to real headings, every screen on the page registered, flows naming real screens, a missing entry showing `LL-???` |
 | `test_data.py` | A fresh start, every record type and unknown fields through a load and save, bad records dropped one by one, wrong shapes, unreadable data copied aside, a newer format, no save before loading |
-| `test_offline.py` | Opening with no connection after one visit, a new version opening on the next launch, and working offline too |
+| `test_cube.py` | Every move and its inverse, 1,000 random sequences against cubejs, notation in and out, the stage goals held different ways, real cubes passing the check and every kind of impossible cube naming a square, the 21-square view, scrambles from the worker and the stand-in when it can't start |
+| `test_offline.py` | Opening with no connection after one visit, scrambles from the worker offline, a new version opening on the next launch, and working offline too |
 | `test_layout.py` | iPhone (390, 375, on its side), iPad both ways and Mac, light and dark: no sideways scroll, no undefined, NaN or null, the launch screen gone, the kit's background; a screenshot each |
 
 ### Known test issues
 
 - The offline helper can take control after the page's last load on a busy machine; `test_offline.py` loads once more, as a phone would (from Suki).
+- Playwright can't block a web worker's own downloads (`route` doesn't see them), so `test_cube.py` points the worker at a missing file to test the stand-in.
 - WebKit on GitHub's machines now and then falls over by itself; `run.py` gives a file whose browser fell over one more go there, shown as a warning (from Suki's Q32).
 
 ## Releasing

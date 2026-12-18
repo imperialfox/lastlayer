@@ -3,7 +3,7 @@
 import os, re, shutil, tempfile
 from harness import ROOT, SEED, sample, ready, url, offline, online
 
-COPY = ['index.html', 'sw.js', 'manifest.json', 'icon.svg', 'icon-512.png', 'apple-touch-icon.png', 'js', 'css']
+COPY = ['index.html', 'sw.js', 'manifest.json', 'icon.svg', 'icon-512.png', 'apple-touch-icon.png', 'js', 'css', 'vendor']
 
 
 def controlled(pg):
@@ -36,6 +36,10 @@ def run(b, t):
     offline(app)
     pg.reload(); ready(pg)
     ok('being set up' in pg.inner_text('#app') and pg.evaluate("D.seen.length") == 1, 'with no connection, Lastlayer still opens, with its saved data')
+    # Q02: the scramble worker and its cubejs copy were saved with the version, so random-state scrambles work offline too
+    pg.evaluate("SCRAMBLE.start()")
+    pg.wait_for_function("SCRAMBLE.state() !== 'starting' && (SCRAMBLE.state() === 'failed' || SCRAMBLE.waiting() > 0)", timeout=60000)
+    ok(pg.evaluate("SCRAMBLE.get().from") == 'cubejs', 'with no connection, scrambles still come from the worker')
 
     # publish "a new version": the saved copy opens first, and the new one is saved in the background for next launch
     online(app)

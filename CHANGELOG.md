@@ -2,6 +2,17 @@
 
 All notable changes to Lastlayer, newest first. Version numbers follow **major.minor.patch**: major = redesign, minor = features (each queue item takes the next minor version), patch = fixes. Each version's headline ends with its queue ID, and its **Screens** line lists every screen it changed by ID, or says none.
 
+## 0.2.0 · 18 Dec 2026
+*A cube the app can trust: the model, the square check and scrambles (Q02)*
+
+- The app now holds a model of the cube: 54 squares and every standard move (face turns, wide moves, slices and rotations), read from and written as ordinary move strings, with brackets, repeats and the iPhone's curly apostrophe understood. Sequences can be undone and tidied (R R becomes R2). It agrees with cubejs on 1,000 random sequences.
+- Each stage of Foundation and Intermediate has its goal check, so the app can tell which stage a cube is at however it's held.
+- A tapped-in cube, or just its last layer (21 squares), is checked before anything trusts it: nine of each colour, real pieces, and no flipped edge, twisted corner or swapped pair. When something's wrong, it names the one square most likely to be wrong, in plain words.
+- Scrambles: random-state scrambles from cubejs, made in the background a moment after the app opens; until then, or if that can't start, 25 random moves. Both work offline.
+- Nothing on screen changes yet: the screens that use these arrive from Q04.
+
+Screens: none
+
 ## 0.1.0 · 18 Dec 2026
 *The foundation: launch, offline, saved data and tests (Q01)*
 

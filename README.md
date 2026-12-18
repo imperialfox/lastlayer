@@ -1,8 +1,8 @@
 # Lastlayer
 
-![Version 0.1.0](https://img.shields.io/badge/version-0.1.0-blue)
+![Version 0.2.0](https://img.shields.io/badge/version-0.2.0-blue)
 
-**Current version: 0.1.0 · 18 Dec 2026.** See the [changelog](CHANGELOG.md) for what's new.
+**Current version: 0.2.0 · 18 Dec 2026.** See the [changelog](CHANGELOG.md) for what's new.
 
 Lastlayer teaches you to solve a Rubik's cube yourself, step by step, starting at the stage you're stuck on: the beginner layer-by-layer method first, then 2-look CFOP. It's a Home Screen web app for iPhone, iPad and Mac, and works offline.
 
@@ -56,4 +56,4 @@ See [MAINTAINING.md](MAINTAINING.md) for how the code fits together, the tests a
 
 ## Stack and licence
 
-Vanilla HTML, CSS and JavaScript with no frameworks or build step, a web app manifest and a service worker, hosted on GitHub Pages. Its foundations (launch, offline support, saved data, tests and releasing) come from Suki, which took them from Vocal Sessions. Its parts and motion come from the parts kit, [imperialfox/parts-kit](https://github.com/imperialfox/parts-kit) 1.4.0 (MIT, its licence in `tools/parts-kit/`), whose numbers follow [sdegenaar/liquid_glass_widgets](https://github.com/sdegenaar/liquid_glass_widgets) (MIT). Scrambles will come from [cubejs](https://github.com/ldez/cubejs) 1.3.2 (MIT, in `vendor/cubejs/`). Licensed under MIT; see [LICENSE.txt](LICENSE.txt).
+Vanilla HTML, CSS and JavaScript with no frameworks or build step, a web app manifest and a service worker, hosted on GitHub Pages. Its foundations (launch, offline support, saved data, tests and releasing) come from Suki, which took them from Vocal Sessions. Its parts and motion come from the parts kit, [imperialfox/parts-kit](https://github.com/imperialfox/parts-kit) 1.4.0 (MIT, its licence in `tools/parts-kit/`), whose numbers follow [sdegenaar/liquid_glass_widgets](https://github.com/sdegenaar/liquid_glass_widgets) (MIT). Scrambles come from [cubejs](https://github.com/ldez/cubejs) 1.3.2 (MIT, in `vendor/cubejs/`). Licensed under MIT; see [LICENSE.txt](LICENSE.txt).
