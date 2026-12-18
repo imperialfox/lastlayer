@@ -52,6 +52,26 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 - **For your iPhone:** once Pages is on, open the site in Safari, add it to the Home Screen, check the icon and launch screen in light and dark, then open it in flight mode.
 - **Left for later:** Settings shows the version from Q04; pull to refresh arrives with Q04's gestures; backups with Q09.
 
+## Q02 · Cube: Model and check
+
+> **Render:** 18 Dec 2026, 15:44 · Ivan: "render q2" · scope: exactly as below, from the version 1 Blueprint. No screens.
+> **Build:** Awaiting Ivan's instruction.
+
+**Builder:** Claude · **Repo:** imperialfox/lastlayer, `main` at 0.1.0 · **Needs:** Q01 (shipped as 0.1.0) · **Effort guessed:** Medium · **Version:** 0.2.0
+
+**Goal:** a cube the app can trust, so the solver (Q03) and every screen after it stand on tested ground.
+
+**Agreed:**
+1. `js/cube.js`: a 54-sticker cube model with standard notation: face turns (R, U', F2 …), wide moves (r, Rw), slices (M, E, S) and rotations (x, y, z); parsing and printing move strings; applying, inverting and simplifying a sequence; solved-state and per-stage goal checks for the stages the solver needs.
+2. `js/check.js`: checks a tapped-in cube (54 squares, and the 21-square last layer view): 9 of each colour, every edge and corner a real piece, twists, flips and swaps possible. When it isn't, it names the square that looks wrong, in words a person can act on.
+3. Scrambles: `vendor/cubejs` loaded in a web worker after the first open, giving `Cube.scramble()` random-state scrambles; until it's ready, a 25-move random scramble with no repeated or cancelling faces.
+
+**Out of scope:** any screen or change to Home; the solver (Q03); saving anything.
+
+**Done when:** every move and its inverse returns to solved; 1,000 random sequences match cubejs's own model; every impossible-cube case (wrong colour count, flipped edge, twisted corner, swapped pair, a piece that can't exist) names a square; scrambles arrive from the worker and the fallback works offline.
+
+**Checks:** quick tests while building, a new `tests/test_cube.py`, the full suite once before pushing.
+
 ## Template
 
 Copy this into the new chat. Fill in what applies and delete what doesn't.
