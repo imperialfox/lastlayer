@@ -1,0 +1,103 @@
+# Handing off work
+
+How Lastlayer work moves between chats and AI models, the same way as Vocal Sessions and Suki.
+- [MAINTAINING.md](MAINTAINING.md) covers how the app is built.
+- [RENDER_QUEUE.md](RENDER_QUEUE.md) lists the work that's queued.
+- This file holds the version 1 plan, each build's handoff and Debrief, and the template.
+
+## How it works
+
+- **The repository is the source of truth.** If a handoff and the code disagree about what's built, the code wins. If they disagree about what Ivan decided, ask him.
+- **Name work by its queue ID:** `Q[##] · [Subsystem]: [Feature Name]`. Files are `q##_[subsystem]_[feature]_[type].[ext]`. The CHANGELOG headline ends with the queue ID.
+- **Call signs:** Recon investigates, Blueprint plans, **Render** approves the exact named scope (it changes no code), **Build** implements only that scope after Ivan separately says Build, and Debrief says what happened. Mentioning a call sign is not an instruction.
+- **One builder per change**, and every build starts in a fresh chat from its handoff.
+- **Keep it clean:** no secrets and no private data. This repo is public.
+
+## Choosing checks
+
+- **Documentation only:** check the links and review the diff. No app tests, no version.
+- **App work, while building:** `python tests/run.py quick`, or just the files for what you're changing.
+- **Before pushing app changes:** the full suite, once. Everything must pass.
+- **Saved data changes:** also `test_data.py`, and the rules in [MAINTAINING › Saved data](MAINTAINING.md#saved-data).
+- **Releases:** follow [MAINTAINING › Releasing](MAINTAINING.md#releasing).
+- **Things only Ivan's phone can tell** (feel, taps with a cube in hand, real timing): list them for him to check.
+
+## Version 1 Blueprint
+
+Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZYx8tPuySLN), private to Ivan). Ivan: "go with the defaults for all".
+
+- **Goal:** an offline Home Screen app that teaches a person to solve the cube themselves, from the stage they're stuck on, up to 2-look CFOP, building the screens agreed in wireframes rounds 1 to 9 and the flow round (D01 to D32), as clicked through in prototype 1.3.
+- **In:** first open (D25); Home; Enter your cube and Just the last layer with a square check; the guided step; Learn; Practise (last layer cases); the speed test; the daily warm-up; Settings with backups; offline, light and dark, iPhone, iPad and Mac.
+- **Out:** camera scanning, Bluetooth cubes, search, the computer solve, reminders and streaks, lessons beyond 2-look, other methods.
+- **Decisions (all defaults):** 1a Foundation and Intermediate in full; 2a Lastlayer's own teaching solver, cubejs only for scrambles; 3 suggestion by share of the solve (cross about 15%, F2L 50%, OLL 15%, PLL 20%) with splits, else the first unseen stage of the level; 4a the grown file layout; 5 parts kit 1.4.0 pinned; 6 the README purpose line.
+- **Planned screen IDs**, in build order: LL-001 Solve (Home), LL-002 Learn, LL-003 Settings, LL-004 Levels, LL-005 First open, LL-006 Widget explanation (Q04); LL-007 Enter your cube, LL-008 Just the last layer, LL-009 Guided step (Q05); LL-010 Practise, LL-011 Practise a case (Q06); LL-012 Speed test, LL-013 Timer, LL-014 Results (Q07); LL-015 Daily warm-up (Q08).
+- **Planned flows:** F-01 First solve help, F-02 Stuck on the last layer, F-03 Speed test, F-04 Daily warm-up, F-05 Practise a case.
+- **Done when (version 1):** a new person can open the app offline, answer the first question, tap in a real cube and be walked to a solved cube; a "stuck on the last layer" person reaches the guided step in two taps; a speed test gives an average of 5 and a suggestion; the warm-up runs three cases; and every check passes on GitHub.
+
+## Q01 · Setup: Repo and docs
+
+> **Render:** 18 Dec 2026, 14:32 · Ivan: "redner q1" · scope: the repo setup as listed in the Blueprint (skeleton, docs, empty register, tests runner and GitHub run, Pages-ready offline shell, parts kit 1.4.0 and cubejs 1.3.2 pinned), built by copying Suki's foundations (Ivan chose "Copy from Suki now" on 18 Dec 2026). No features.
+> **Build:** 18 Dec 2026, 15:13 · Ivan: "build q1 and okay for first coomit to main" · shipped as 0.1.0.
+
+**Builder:** Claude · **Repo:** imperialfox/lastlayer, empty before this · **Needs:** nothing · **Effort guessed:** Light to medium
+
+**Done when:** the app opens to its launch screen and an empty Home, works offline after one visit, keeps its saved data by the rules in MAINTAINING, and the test suite passes on GitHub in Chromium and WebKit.
+
+### Debrief
+
+- **How it was built:** one commit straight to `main` with only the README and licence (Ivan's OK), so the rest could go in as a pull request. Copied from Suki 2.42: the head tags and launch screen, `sw.js`, `motion.js` (without Smart add's fold), the boot order, the storage rules (on one localStorage key instead of Suki's IndexedDB, per the Blueprint), the test harness and runner, the GitHub run, `tools/release.py` and `tools/splash.py`. From Vocal Sessions: the handoff template and the Render approval skill.
+- **Within scope:** the register lives in `js/register.js`, as in Suki and Vocal Sessions, rather than the `screens.json` the Blueprint named, so the app can stamp IDs without loading a file. The icon is a placeholder: a 3 × 3 face with a yellow top row.
+- **Screens changed:** none (the empty Home has no ID; LL-001 arrives with Q04).
+- **Tests:** release, parts, screens, data, offline and layout, in Chromium and WebKit on GitHub.
+- **For your iPhone:** once Pages is on, open the site in Safari, add it to the Home Screen, check the icon and launch screen in light and dark, then open it in flight mode.
+- **Left for later:** Settings shows the version from Q04; pull to refresh arrives with Q04's gestures; backups with Q09.
+
+## Template
+
+Copy this into the new chat. Fill in what applies and delete what doesn't.
+- Aim for one screen.
+- Keep **Agreed** for settled decisions. Put guesses under **Assumptions**.
+- Link to longer notes rather than pasting them.
+
+```markdown
+# Handoff · Q## · <Subsystem>: <Feature Name> · <date>
+
+> **Render:** <Awaiting | Approved by Ivan on <date/time> for <exact scope>>
+> **Build:** <Awaiting Ivan's instruction | Given by Ivan for this approved scope>
+> Render approves scope only. Do not implement, edit the repo, commit, push or deploy until Ivan separately says Build.
+
+**For:** <model> · **Job:** <explore / challenge the scope / review / build>
+**Builder for this change:** <one model>
+**Repo:** imperialfox/lastlayer, `main` at <version or commit>
+**Queue item:** <Q## from RENDER_QUEUE.md, or none>
+
+**Goal:** <what this work is for, in a line or two>
+**Purpose check:** <how it gets you solving on your own, faster ([README › What it's for](README.md#what-its-for))>
+**Current task:** <the part this chat does>
+
+**Status:** <what's agreed, prototyped, built or pushed so far>
+
+**Agreed:**
+- <settled decision, and who made it>
+
+**Out of scope:**
+- <what not to change or add>
+
+**Where to look:** <files, functions or MAINTAINING.md sections>
+
+**Constraints:** MAINTAINING.md for tests, data, changelog, releases and style. Also: <anything specific to this task>
+
+**Open questions:**
+- <needs Ivan's answer>
+
+**Assumptions:**
+- <taken as true for now, and to confirm>
+
+**Risks:**
+- <what could break, e.g. old saved data, a wrong move taught, layout at 375 px>
+
+**Next action:** <the one thing to do first, and where to stop>
+
+**Done when:** <acceptance criteria>
+**Checks:** <from "Choosing checks": e.g. quick tests while building; full suite before pushing; backup tests if saved data changes; what Ivan checks on his iPhone>
+```
