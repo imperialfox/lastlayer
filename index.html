@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<style>html{background:#f2f2f7}@media (prefers-color-scheme:dark){html{background:#000}}</style>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lastlayer">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Learn to solve a Rubik's cube yourself, step by step, from the stage you're stuck on.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-512.png" type="image/png" sizes="512x512">
+<!-- iOS launch images: shown by iOS the moment the app opens, before the page loads (made by tools/splash.py) -->
+<link rel="apple-touch-startup-image" href="splash/launch-1320x2868-light.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/launch-1320x2868-dark.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/launch-1260x2736-light.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/launch-1260x2736-dark.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/launch-1206x2622-light.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/launch-1206x2622-dark.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/launch-1290x2796-light.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/launch-1290x2796-dark.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/launch-1179x2556-light.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/launch-1179x2556-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/launch-1284x2778-light.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/launch-1284x2778-dark.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/launch-1170x2532-light.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/launch-1170x2532-dark.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/launch-1242x2688-light.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/launch-1242x2688-dark.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/launch-1125x2436-light.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/launch-1125x2436-dark.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/launch-828x1792-light.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/launch-828x1792-dark.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/launch-750x1334-light.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/launch-750x1334-dark.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/launch-2064x2752-light.png" media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/launch-2064x2752-dark.png" media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/launch-2752x2064-light.png" media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/launch-2752x2064-dark.png" media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/launch-2048x2732-light.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/launch-2048x2732-dark.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/launch-2732x2048-light.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/launch-2732x2048-dark.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/launch-1668x2420-light.png" media="(device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/launch-1668x2420-dark.png" media="(device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/launch-2420x1668-light.png" media="(device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/launch-2420x1668-dark.png" media="(device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/launch-1668x2388-light.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/launch-1668x2388-dark.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/launch-2388x1668-light.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/launch-2388x1668-dark.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/launch-1640x2360-light.png" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/launch-1640x2360-dark.png" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/launch-2360x1640-light.png" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/launch-2360x1640-dark.png" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/launch-1620x2160-light.png" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/launch-1620x2160-dark.png" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/launch-2160x1620-light.png" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/launch-2160x1620-dark.png" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/launch-1488x2266-light.png" media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/launch-1488x2266-dark.png" media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/launch-2266x1488-light.png" media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/launch-2266x1488-dark.png" media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: dark)">
+<title>Lastlayer</title>
+<link rel="stylesheet" href="css/parts-kit.css?v=0.1.0">
+<link rel="stylesheet" href="css/app.css?v=0.1.0">
+</head>
+<body>
+<!-- launch screen: the icon on the plain background until saved data has loaded (js/boot.js) -->
+<div id="splash" aria-hidden="true"><img src="data:image/webp;base64,UklGRsoFAABXRUJQVlA4IL4FAABwLgCdASrgAOAAPm02lkgkIyIhJPTZsIANiWVu7mFQCA/eQ4y3d99PMgO0z9v67fQT4lfnAeoD9dP8r7AP1m/wHtBf0n/gf2b3Aegx+1XWmehN+u/psf7H3RP3M/ynrM6rZ5Um0t++WKwG/wNcq0l6Aw5LhzMzMzMzMzMzMzMzMynOo7PRboNgN9X3P9ea1lcdqRvRX7R7rBKknp7Pd75dRCzud8S0MXNXA+tl1SgU1fdrNmCdJdx2O9qzH9qzMssGcQYDxxIQ9ZBMq+xcNLlyi+Fh1antz//bg6H+qMZYJbZRcxLP8uECU1tlEst5PcUs2trx85UZ1cVEpCBXC6sklv+CAS+oijyv//K22culPVOhl2O3/SuPFNNvTzPXoucLHpkyuH5CRBH235s7CdiqW1+YUsjicbUTbC0075oeq2HXdCV25lnmexZOmtAd1SvDSBiH/284FMIF/Zkh/9vOBe2IblkaQKTf2Qswe27u7u7u7u7u7u7u7u7AAAD+/q7wm/QSdaGA7tkll56PQVmSBrG+Y/3CksUG/I9c//8XiTJNEAHon2fs4DLOPvCs/RucbpiSMIiuK/sfQiuVGSltgNqIxL0W5IRuBExA+a/SgaYjlSF63+d7pVVJZIf4dw3p5xf/sda8PvfiVEaDBnve0mIbXEVhL3QO5eah0oVV2pQzO/BYBQZP0V1ZuHbehEfClxyfz+LtuQZw+2bO4VXlrWCmODryaOoSFHoTvQjXy3sxvs0TGO03jeP/tbcqtuI85R6vdnqX459y7a7a/0lmir/kfIDqSI3L3Ou0/S8Ex2VDHTIDPFYbcB4OC53VaDBONwTdJnupuecN/KUlHjrVtzUHGyBdm9QR3UCtY0K5AFPX7zEskQcPdgXwMYCzVOJn7NnNES8qaPxEd9M5T2eCASLdEOtI0IPSDh2zuRscpCQLuzG7Ezrnx+WzlW7kdrA0PkiQBH3OHtaW8d4KX8xhmPc5l3owkEV6yRE5lRN4r4UJWBiMm6QaYhohR2dMsYTM7FH6f2lyQplrq0E5axvxnFa5cGHMNRHPO396MaAK76XQl6KlObH9XAZeHVxamE0bT8zjZE1HNDMVhbjvYTpyE4+v/zqH5aGs0Xuqh5jjySteF2m1JI1rk9xg4+wEFnsqKyEha8h+5y6l8TSaySxbKpYLUe3o8oKhppS++Ie2wGA6raME4kp57Nb8g39vOwPn7AAg6lWRohr5TbhkP3uKdZW7ugEZUH1FPktvyblKUgY8bFWMS9Y5vePJ4ueRYtRwUCoVEQzw3ZoXJInDKfRTLnhrNmrOf+XMVbIcGi7SNDaKeH4j2iLAHiZp8OSjvObiAXYgHtGIfB05xjZl//gcn4HTB0BdPLTG3ecJGUx221mXrfrIszeIxgCbhFPeHk+xD3J86SCrM6GpRI5L/+QHzGnjoCr/UZUecr5+s9FABA33DIiAGMpo/rFuba3/Tyg4LDISn/EgCqh6XP/sJgmX1I7phDm8awlFLnBOjoFIZYhCqH1B+wCLMlGhTMFoBz0aHdtjQpYLX02GAC9gU0rsXnf8rAOqL3bC6AF0QJb/2m0N7HaxbT7eKcuPSeQjekkdFbZg3JbCMo5O4Bo0Zfg8l2J9ZsYLby5tjg7k9IGSAd70wpfSAbyoZ8r+D99zx0NqHuXxteMHuN9Pd+Dd4JE8xqIDgCIAqM2gmhWemI7y3CFlLhgCtzQOFLWAAoZ76KW2YRF0sCaQwd7Xubuf4b+BAd9tG0GspZME8OvEAGhWdqrG2yADel3rW9DsazjJS7NsXQoQiaOzVFQTG9E4npsCLFmwDsBIfuXcBHeHTEHdTwaXoeIdrLpZcXPez18zorS3C7DIrH5c1/5w5KiNJSPswaj4ZDwyFmXEGAOoPZDg2p9IwJcMrb+nXF66uCL+2ERz4FcAqBWm5ghj1+0z8IoXc8/AL33IBiAAAAAAAAA=" alt="" width="112" height="112" decoding="sync"></div>
+<div class="wrap">
+  <main id="app"></main>
+</div>
+<div id="layer"></div>
+
+<script>
+// The version lives here so the update check can read it, and tools/release.py updates it with the ?v= on each file.
+const APP_VERSION='0.1.0', RELEASE_DATE='18 Dec 2026';
+</script>
+<script src="js/register.js?v=0.1.0"></script>
+<script src="js/parts-kit.js?v=0.1.0"></script>
+<script src="js/parts.settings.js?v=0.1.0"></script>
+<script src="js/motion.js?v=0.1.0"></script>
+<script src="js/storage.js?v=0.1.0"></script>
+<script src="js/helpers.js?v=0.1.0"></script>
+<script src="js/app.js?v=0.1.0"></script>
+<script src="js/boot.js?v=0.1.0"></script>
+</body>
+</html>

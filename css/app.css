@@ -1,0 +1,104 @@
+/* Lastlayer · all styles (0.1.0, Q01). The base (page, safe areas, launch screen) is Suki 2.42's.
+   Every corner, press, curve, duration and colour is one of the parts kit's named values (css/parts-kit.css, kit
+   1.4.0), whose defaults sit in its :where() block, so a value set here wins. Lastlayer's own values go in :root below,
+   each with its decision ID. Durations are multiplied by the motion speed where used:
+   calc(var(--dur-fade) * var(--pk-speed)), so Slow motion slows them and motion off stops them. */
+:root {
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+
+html,
+body {
+  margin: 0;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.3;
+  -webkit-font-smoothing: antialiased;
+  padding-left: max(16px, var(--sal));
+  padding-right: max(16px, var(--sar));
+  padding-top: var(--sat);
+}
+.wrap {
+  max-width: 680px;
+  margin: 0 auto;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ===== The empty Home (0.1.0 only; Q04 replaces it with LL-001) ===== */
+.home-empty {
+  min-height: calc(100vh - var(--sat) - var(--sab));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+}
+.home-empty p {
+  margin: 0;
+}
+.home-empty .lede {
+  font-size: 22px;
+  font-weight: 600;
+}
+.home-empty .sub {
+  font-size: 15px;
+  color: var(--fg2);
+}
+.home-empty .ver {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--fg3);
+}
+
+/* ===== Launch screen: the icon on the plain background, fading as soon as the data is in (Suki's) ===== */
+#splash {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+  z-index: 200;
+  background: var(--bg);
+  transition: opacity calc(var(--dur-fade) * var(--pk-speed)) var(--ease-out);
+  contain: strict;
+}
+#splash img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 112px;
+  height: 112px;
+  margin: -56px 0 0 -56px;
+  border-radius: var(--r-large);
+  box-shadow: var(--shadow-floating);
+  transition: transform calc(var(--dur-fade) * var(--pk-speed)) var(--ease-out);
+}
+#splash.out {
+  opacity: 0;
+  pointer-events: none;
+}
+#splash.out img {
+  transform: scale(1.12);
+}
+html.motion-reduced #splash.out img {
+  transform: none;
+}

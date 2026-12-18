@@ -1,0 +1,15 @@
+{
+  "name": "Lastlayer",
+  "short_name": "Lastlayer",
+  "description": "Learn to solve a Rubik's cube yourself, step by step, from the stage you're stuck on.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f2f2f7",
+  "theme_color": "#f2f2f7",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
