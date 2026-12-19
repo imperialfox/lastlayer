@@ -81,6 +81,28 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 - **For your iPhone:** nothing to see yet. Once Pages is on, open the app once online, then in flight mode, to make sure it still opens.
 - **Left for later:** Q03 builds the teaching solver on `CUBE.goals`; Q05 shows the check's square on the cube.
 
+## Q03 · Solver: Teaching solver
+
+> **Render:** 19 Dec 2026, 19:27 · Ivan: "Render q3" · scope: exactly as below, from the version 1 Blueprint (decision 2a). No screens.
+> **Build:** Awaiting Ivan's instruction.
+
+**Builder:** Claude · **Repo:** imperialfox/lastlayer, `main` at 0.2.0 · **Needs:** Q02 (shipped as 0.2.0) · **Effort guessed:** Heavy · **Version:** 0.3.0
+
+**Goal:** a solver that solves the way a person is taught, so every guided step the app shows is one a person can follow and is never wrong.
+
+**Agreed:**
+1. `js/solver.js`: works stage by stage on a copy of the cube and returns each stage with its moves and a one-line explanation in formal, Apple-style wording with no "Why" label (D12). It spots stages already solved and starts at the first unsolved one (`CUBE.firstUnsolved`).
+   - **Foundation:** white cross, white corners, middle layer edges, then the last layer in four parts: yellow cross, line up edges, place corners, twist corners.
+   - **Intermediate:** cross by a short search (at most 8 moves), F2L pairs from a case table, 2-look OLL (9 cases), 2-look PLL (6 cases).
+2. `js/algs.js`: Lastlayer's own algorithm list, written by us, not copied from a site (recon risk 4), with each case's name and the algorithm the lessons teach.
+3. cubejs stays for scrambles only.
+
+**Out of scope:** any screen or change to Home; the fewest-moves "computer solve"; Full OLL and Full PLL; saving anything.
+
+**Done when:** 2,000 random cubes are solved by both levels; every stage ends in its goal state (`CUBE.goals`) and every move is legal; every algorithm in `js/algs.js` solves its case.
+
+**Checks:** quick tests while building, a new `tests/test_solver.py`, the full suite once before pushing.
+
 ## Template
 
 Copy this into the new chat. Fill in what applies and delete what doesn't.

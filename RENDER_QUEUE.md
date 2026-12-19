@@ -11,7 +11,7 @@ The plan for version 1 is the Blueprint of 18 Dec 2026 (summarised in [HANDOFF.m
 |---|---|---|---|---|---|
 | Q01 | Setup: Repo and docs | Shipped · 0.1.0 | Light to medium | none | Skeleton, docs, register, tests and GitHub run, offline shell, parts kit 1.4.0, from Suki 2.42's foundations |
 | Q02 | Cube: Model and check | Shipped · 0.2.0 | Medium | none | Cube model, moves, the square check, scrambles. No screens. Needs Q01 |
-| Q03 | Solver: Teaching solver | Awaiting Render | Heavy | none | Foundation and 2-look stages, Lastlayer's own algorithm list, tested on thousands of random cubes. No screens. Needs Q02 |
+| Q03 | Solver: Teaching solver | Approved — awaiting Build | Heavy | none | Foundation and 2-look stages, Lastlayer's own algorithm list, tested on thousands of random cubes. No screens. Needs Q02 |
 | Q04 | Screens: Home, Learn, Settings | Awaiting Render | Medium | [Prototype 1.3](https://claude.ai/artifact/FzRGu6PLhZBUakfJzG5LvL) | LL-001 to LL-006, tab bar, first open, widget explanations, saved settings. Needs Q01 |
 | Q05 | Solve: Enter cube and guided step | Awaiting Render | Heavy | same | LL-007 to LL-009, the 3D cube, tap zones. Needs Q03 and Q04 |
 | Q06 | Practise: Last layer cases | Awaiting Render | Medium | same | LL-010 and LL-011, side stickers on PLL cases. Needs Q05 |
@@ -23,7 +23,7 @@ The plan for version 1 is the Blueprint of 18 Dec 2026 (summarised in [HANDOFF.m
 
 Build top to bottom; each still needs its own **render** and **build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first.
 
-Nothing approved and waiting. The next item to Render is Q03 (needs Q02, shipped as 0.2.0).
+1. Q03 — the teaching solver and algorithm list that the guided step, Practise and the warm-up all stand on; needs Q02 (shipped as 0.2.0) (Ivan, 19 Dec 2026, "Render q3")
 
 ## Decided
 
