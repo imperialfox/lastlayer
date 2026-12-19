@@ -1,5 +1,5 @@
 """Q04's screens: first open (LL-005) and its three answers, Home (LL-001) with the level picker and Your path, Learn
-(LL-002) and Show Expert (LL-003, LL-004), holding a widget for its explanation (LL-006, D11), the toasts for what
+(LL-002) and Show Expert (LL-003, LL-004), holding a widget for its explanation (LL-006, D11), the toast for what
 arrives later, settings kept through a reload, and pull to refresh's redraw and version check."""
 import json
 from harness import READ, BAD_TEXT
@@ -55,13 +55,14 @@ def run(b, t):
     t.ok(pg.locator('.pk-toast').count() == 0, 'the hold doesn’t also count as a tap')
     pg.keyboard.press('Escape'); pg.wait_for_selector('[data-screen="LL-006"]', state='detached')
 
-    # what isn't built yet says when it arrives (Q04 default)
+    # Solve my cube and a stage widget open their pages (Q05; test_solve.py covers them)
+    OPEN = "[...document.querySelectorAll('.pk-push.pk-on')].map(e=>e.dataset.screen).join()"
     pg.click('[data-name="solve-button"]')
-    t.ok('next version' in toast(pg), 'Solve my cube says it arrives in the next version')
-    pg.evaluate("Parts.closeAll()")
+    t.ok(pg.evaluate(OPEN) == 'LL-007', f'Solve my cube opens LL-007 · Enter your cube ({pg.evaluate(OPEN)})')
+    pg.click('#pgEnter [data-pop]'); pg.wait_for_function("!document.querySelector('.pk-push.pk-on')")
     pg.click('#pgHome .ll-widget >> nth=1')
-    t.ok('Lessons for this stage' in toast(pg), 'a stage widget says its lessons arrive in the next version')
-    pg.evaluate("Parts.closeAll()")
+    t.ok(pg.evaluate(OPEN) == 'LL-009', f'a stage widget opens its lesson on LL-009 · Guided step ({pg.evaluate(OPEN)})')
+    pg.click('#pgStep [data-pop]'); pg.wait_for_function("!document.querySelector('.pk-push.pk-on')")
 
     # LL-002 · Learn: Foundation, Intermediate and Advanced; Expert only when switched on (D04, D08)
     pg.click('#dock [data-tab="learn"]')

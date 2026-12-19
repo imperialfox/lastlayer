@@ -295,5 +295,8 @@ const CUBE = (() => {
     parse, print, invert, simplify, apply, isSolved, goals, firstUnsolved,
     moves: Object.keys(LIKE),
     isValidMove: (m) => !!LIKE[m],
+    // which way a move turns and which layers it takes, for the 3D cube (Q05): the axis it turns clockwise about, as
+    // seen looking at that axis's end, and the layers along it (1 = the face that way, 0 the middle, -1 the far face)
+    turnOf: (m) => (LIKE[m] ? { axis: NORMAL[LIKE[m][0]].slice(), layers: LIKE[m][1].slice() } : null),
   };
 })();

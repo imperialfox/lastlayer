@@ -1,5 +1,5 @@
 """The app at every size it runs at (iPhone upright and on its side, iPad both ways, Mac), light and dark: no sideways
-scroll, nothing reading undefined, NaN or null, the launch screen gone, Home's main button, the tab bar and the gear on screen, and a screenshot of each.
+scroll, nothing reading undefined, NaN or null, the launch screen gone, Home's main button, the tab bar and the gear on screen, Enter your cube and the guided step (Q05), and a screenshot of each.
 LL_LAYOUT_SIZES=iphone picks one size (run.py runs each size as its own job)."""
 import os
 from harness import BAD_TEXT, UA_IPHONE
@@ -31,4 +31,16 @@ def run(b, t):
             pg.click('#dock [data-tab="learn"]')
             t.ok(pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") <= 0, f'{name} {sc}: Learn has no sideways scroll')
             t.shot(pg, f'{name}-{sc}-learn')
+            # Q05's pages: Enter your cube and the guided step, with their main button reachable and nothing sideways
+            pg.click('#dock [data-tab="home"]')
+            pg.evaluate("SOLVE.openEnter()")
+            for pid, btn, shot in (('pgEnter', '[data-act="next-face"]', 'enter'), ('pgStep', '[data-act="next"]', 'step')):
+                if pid == 'pgStep': pg.evaluate("SOLVE.openLesson('foundation.lastLayer')")
+                pg.locator(f'#{pid} {btn}').scroll_into_view_if_needed()
+                box = pg.locator(f'#{pid} {btn}').bounding_box()
+                t.ok(box is not None and box['x'] >= 0 and box['x'] + box['width'] <= w and box['y'] + box['height'] <= h, f'{name} {sc}: {shot} page’s main button can be reached on screen')
+                sw = pg.evaluate(f"(()=>{{const e=document.getElementById('{pid}');return e.scrollWidth-e.clientWidth}})()")
+                t.ok(sw <= 0, f'{name} {sc}: the {shot} page has no sideways scroll ({sw}px)')
+                pg.evaluate(f"document.getElementById('{pid}').scrollTop=0")
+                t.shot(pg, f'{name}-{sc}-{shot}')
             pg.context.close()

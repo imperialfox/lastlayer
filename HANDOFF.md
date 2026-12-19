@@ -154,7 +154,7 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 ## Q05 · Solve: Enter cube and guided step
 
 > **Render:** 19 Dec 2026, 20:43 · Ivan: "Render q5" · scope: exactly as below, from the version 1 Blueprint and prototype 1.3 (screens B, C and D).
-> **Build:** awaiting Ivan's instruction.
+> **Build:** 19 Dec 2026, 20:43 · Ivan: "Then build q5" · shipped as 0.5.0.
 
 **Builder:** Claude · **Repo:** imperialfox/lastlayer, `main` at 0.4.0 · **Needs:** Q03 (shipped as 0.3.0) and Q04 (shipped as 0.4.0) · **Effort guessed:** Heavy · **Version:** 0.5.0
 
@@ -182,6 +182,15 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 **Done when:** a scrambled cube tapped in face by face is walked to solved at both levels; an impossible cube names and marks its square; a last layer reaches LL-009 in two taps; each stage played to the end is marked Seen and survives a reload; tap zones, Back, Play and Next move agree with the moves on the 3D cube; every screen carries its ID; the full suite passes on GitHub.
 
 **Checks:** quick tests while building, a new `tests/test_solve.py`, `test_data.py` for `seen`, the full suite once before pushing. For Ivan's phone: tapping in a real cube, tap zones with a cube in hand, the speed of the cube's turn.
+
+### Debrief
+
+- **How it was built:** `js/solve.js` (`SOLVE`) holds LL-007, LL-008 and LL-009, the lessons and Seen marks; `js/cube3d.js` (`CUBE3D`) is the 3D cube. The pages are the kit's pushed pages in a fixed `#pages` layer. The 3D cube keeps no model of its own: each turn animates the layer as a group, then repaints from `CUBE.apply`, so it can't show a move CUBE doesn't make. `CUBE.turnOf` (new) gives each move's axis and layers.
+- **Within scope:** the small unfolded cube's faces are buttons, so a face already reached can be opened again to fix it. The check's message shows as a banner on the page, with the square ringed. The guided step shows one solver step at a time; at a step's end Next says Next step, Next stage or Done, and Back crosses back into the step before. The pill names the lesson stage and its part (Last layer · 2 of 4), with the solver's stage and step above the cube. A lesson is a random scramble solved up to the stage before it. Seen is marked when a lesson stage's last part ends, on your cube or in a lesson, never for a lesson left part way. Restored the missing Offline heading in MAINTAINING.
+- **Screens changed:** LL-001 and LL-002 (buttons and widgets now open pages), LL-007, LL-008, LL-009 (new). Flows F-01 and F-02 registered.
+- **Tests:** new `test_solve.py`; `test_home.py` opens the pages instead of the old toasts; `test_layout.py` checks Enter your cube and the guided step at every size. Full suite in Chromium locally; WebKit on GitHub.
+- **For your iPhone:** tap in a real scrambled cube (are the hold instructions clear, especially the white face?); follow the guided step with the cube in your hands, using the screen halves; does the turn speed feel right, and is Play's pace comfortable; swipe back from each page; on its side the guided step needs scrolling.
+- **Left for later:** Practise (Q06) and the warm-up's "Show me on the 3D cube" (Q08) can open LL-009 with `SOLVE`'s `begin`. Long steps (white corners repeated five times) wrap their moves onto two lines.
 
 ## Template
 

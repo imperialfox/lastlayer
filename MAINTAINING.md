@@ -27,8 +27,10 @@ How the app is built, for whoever works on it next. Facts about this app live he
 | `js/algs.js` | `ALGS`: Lastlayer's own algorithm list, with permanent case IDs ([Teaching solver](#teaching-solver-q03)) |
 | `js/solver.js` | `SOLVER`: solves a cube stage by stage the way the lessons teach, with a line of explanation per step |
 | `js/scramble.js`, `js/scramble.worker.js` | `SCRAMBLE`: scrambles from cubejs in a web worker, with a stand-in until it's ready |
+| `js/cube3d.js` | `CUBE3D`: the 3D cube on the guided step, painted from a CUBE string and turned one move at a time ([Enter cube and guided step](#enter-cube-and-guided-step-q05)) |
 | `js/content.js` | `LESSONS`: every level's stages, their permanent ids, pictures and explanations, and the first open answers ([Home, Learn and Settings](#home-learn-and-settings-q04)) |
 | `js/settings.js` | `SET` (the saved settings), Settings (LL-003), Levels (LL-004) and First open (LL-005) |
+| `js/solve.js` | `SOLVE`: Enter your cube (LL-007), Just the last layer (LL-008), the guided step (LL-009), lessons and Seen marks |
 | `js/app.js` | `render()`: Solve (LL-001) and Learn (LL-002), the tab bar and gear, widget explanations (LL-006), pull to refresh |
 | `js/boot.js` | Starts the app: loads data behind the launch screen, draws, fades the launch screen, registers `sw.js`. Always last |
 | `sw.js` | Offline support ([Offline](#offline)) |
@@ -40,7 +42,7 @@ How the app is built, for whoever works on it next. Facts about this app live he
 
 ### Load order
 
-`register.js` → `parts-kit.js` → `parts.settings.js` → `motion.js` → `storage.js` → `helpers.js` → `cube.js` → `check.js` → `algs.js` → `solver.js` → `scramble.js` → `content.js` → `settings.js` → `app.js` → `boot.js`. The worker and the cubejs files are listed in `index.html` as `prefetch` links with their `?v=`, so the offline copy saves them with each version. New feature files go before `boot.js`.
+`register.js` → `parts-kit.js` → `parts.settings.js` → `motion.js` → `storage.js` → `helpers.js` → `cube.js` → `check.js` → `algs.js` → `solver.js` → `scramble.js` → `cube3d.js` → `content.js` → `settings.js` → `solve.js` → `app.js` → `boot.js`. The worker and the cubejs files are listed in `index.html` as `prefetch` links with their `?v=`, so the offline copy saves them with each version. New feature files go before `boot.js`.
 
 ## Saved data
 
@@ -53,7 +55,7 @@ Everything stays on the device. `js/storage.js` loads it, checks it and saves it
 | `lastlayer` › `settings` › `start` | The first open answer: `new`, `last-layer` or `solver` (unset until answered) | 0.4.0 | yes | |
 | `lastlayer` › `settings` › `level` | Home's level picker: `foundation`, `intermediate` or `advanced` | 0.4.0 | yes | |
 | `lastlayer` › `settings` › `showExpert` | Settings › Levels › Show Expert level: `true` or `false` (absent = off) | 0.4.0 | yes | |
-| `lastlayer` › `seen` | `[{ id, date }]`: stages and cases marked Seen (from Q05, Q06) | 0.1.0 | yes | |
+| `lastlayer` › `seen` | `[{ id, date }]`: stages (a `LESSONS` stage id, from 0.5.0) and cases (from Q06) marked Seen; date is `YYYY-MM-DD`, local | 0.1.0 | yes | |
 | `lastlayer` › `tests` | `[{ id, date, scramble, solves: [{ ms, splits? }] }]`: speed tests (from Q07) | 0.1.0 | yes | |
 | `lastlayer` › `warmups` | `[{ date }]`: days a warm-up was done, for the weekly count (from Q08) | 0.1.0 | yes | |
 | `lastlayer:unreadable` | A copy of data that couldn't be read (not JSON, not an object, or a newer format), with when, the version and why | 0.1.0 | no | |
@@ -70,7 +72,7 @@ Everything stays on the device. `js/storage.js` loads it, checks it and saves it
 
 ## Screen IDs
 
-Every screen, sheet and overlay has a permanent ID, `LL-001` onwards, in `js/register.js`; its main parts have names (`LL-001 › solve-button`) and the main journeys have flow IDs (`F-01`). Q04 built LL-001 to LL-006; later screens take the next numbers in the order planned in [HANDOFF › Version 1 Blueprint](HANDOFF.md#version-1-blueprint).
+Every screen, sheet and overlay has a permanent ID, `LL-001` onwards, in `js/register.js`; its main parts have names (`LL-001 › solve-button`) and the main journeys have flow IDs (`F-01`). Q04 built LL-001 to LL-006 and Q05 LL-007 to LL-009 with flows F-01 and F-02; later screens take the next numbers in the order planned in [HANDOFF › Version 1 Blueprint](HANDOFF.md#version-1-blueprint).
 
 - Each screen's root element gets `data-screen` from `SCR.mark(el, key)`; a key missing from the register shows `LL-???` and a console warning.
 - Each entry: `id`, `name`, `key`, `area`, `code`, `aliases`, `docs` (a heading in this file or the README), `status` (`Live` or `Retired in x.y`) and `parts`.
@@ -163,11 +165,34 @@ The first screens, from prototype 1.3. Every part is a parts kit part; nothing h
 
 - **Widgets** are kit list rows laid out as tiles, `.ll-widget` with `data-stage` (a `LESSONS` stage id). The line under the name: `Seen` when `seen` holds the stage's id (marked from Q05), `Start here` on the first unseen stage of that level from where the first open answer starts (Foundation's Last layer for "I get stuck on the last layer"; nothing on Foundation for "Yes"), else its count or a dash. Advanced and Expert say "Coming in a later version" (Blueprint 1a).
 - **Stage ids** (`foundation.cross` … `expert.fmc`) are permanent, like case ids: seen marks refer to them.
-- **Not built yet:** Solve my cube, Just the last layer and the lessons show a toast that they arrive in the next version; they become real with Q05. The Practise tab joins with Q06, Your time with Q07, the warm-up widget with Q08.
+- **Not built yet:** the Practise tab joins with Q06, Your time with Q07, the warm-up widget with Q08. (Until 0.5.0, Solve my cube, Just the last layer and the lessons showed a toast.)
 - **First open answers** set `start` and `level`: Not yet and Last layer → Foundation, Yes → Intermediate (until Q07's speed test can follow it).
 - **The gear** is a glass circle (12), 64 pt like the tab bar, 8 pt to its right. Not the kit's `.pk-search-circle`: that opens the search field.
 - **Pull to refresh** (`pullToRefresh`, `refresh`): pulled 70 pt from the top of Solve or Learn (rubber band to 110 pt), it re-reads the data, redraws, and fetches the page; if it says a newer `APP_VERSION`, it reloads into it (the offline helper has already saved it). Not while an overlay is open.
 
+
+## Enter cube and guided step (Q05)
+
+From prototype 1.3's screens B, C and D. Every part is a parts kit part; the only motion of the app's own is the cube's layer turn, on the kit's `gentle` spring (D20).
+
+| ID | Screen | How it opens |
+|---|---|---|
+| LL-007 | Enter your cube: one face at a time, 72 pt squares, the palette, the small unfolded cube, Next face / Check my cube | Solve my cube (LL-001) |
+| LL-008 | Just the last layer: 21 squares (top face and the top row of each side), the palette, Check my cube | Just the last layer (LL-001) |
+| LL-009 | Guided step: stage pill, move bars (D22), the 3D cube, moves, the move in words, the step's explanation (D12), Back and Play tiles (D24), Next move (D16), whole-screen tap zones (D18, D19, D21) | A good cube from LL-007 or LL-008, or a Foundation or Intermediate widget (a lesson) |
+
+- **Pages:** the kit's pushed pages (10) in `#pages`, a fixed layer above the app; each is pushed over the page below it (the app's `.wrap`, or LL-007 / LL-008 under LL-009), so Back from the guided step returns to the colours you tapped in. The tab bar fades aside (`ll-away`) while one is open. Done pops them all and clears the colours.
+- **Entering:** faces are asked for as the prototype does: yellow on top and green facing you, then green, orange, blue and red turning the cube left, then white tipped towards you (green at the top), which is CUBE's own reading order for each face. The centre is fixed. Colours stay while the app is open and aren't saved (Q05 default).
+- **The check:** `CUBE_CHECK.cube` (or `.lastLayer` with green in front). Its answer's text shows in a banner on the page, and its square is marked (`ll-wrong`) on the face it's on, which opens. Changing a square clears both.
+- **Solving:** `SOLVER.solve` at Home's level; Advanced uses Intermediate (Q05 default). A solved cube says so in a toast. The banner names the lesson stages already solved ("Already solved: Cross, Corners and Middle layer. Starting at Last layer.").
+- **The guided step** (`SOLVE.G`) holds every step of the run (`steps`), the step showing (`k`) and how many of its moves are done (`j`). Next does the next move; at a step's end it moves on (Next step, Next stage, then Done). Back undoes a move, or goes to the end of the step before. Play plays the rest of the step and stops (D16), waiting 0.4 of the gentle spring between moves. The pill names the lesson stage and its part (Last layer · 2 of 4); the line above the cube names the solver stage and step.
+- **Lesson stages:** `SOLVE.LESSON_OF` maps each solver stage (`CUBE.STAGES`) to its `LESSONS` stage: Foundation's last layer has four parts, Intermediate's OLL and PLL two each. A lesson is a random scramble solved up to the stage before, showing only that stage's parts; it ends "Now try it on your own cube."
+- **Seen:** when the last part of a lesson stage in the run is played to its end, its id goes into `seen` once (with the local date), and Home and Learn redraw.
+- **The 3D cube** (`CUBE3D`): 26 pieces of six faces each, 46 px apart, held tipped to show the top, front and right (`rotateX(-27deg) rotateY(-36deg)`, as the prototype). Each sticker is the face for one CUBE square (`CUBE.POS`, `CUBE.NRM`). A turn moves the pieces in the move's layers (`CUBE.turnOf`) into a group, turns it with `MOTION.animate`, then puts them back and repaints from `CUBE.apply`, so the picture can never drift from the model. A tap during a turn finishes it at once. CSS has y pointing down, so a turn about (x, y, z) is written `rotate3d(x, −y, z, 90° × n)`; `test_solve.py` checks every move against CUBE.
+- **Tap zones:** from the prototype: pointer down on the page (not a control) lights its half and leans the cube 4 pt on the press spring; moving over the kit's 10 pt cancels (the kit's swipe back takes over); pointer up is next or back. Reduce Motion: the light only.
+- **Words for moves** (`SOLVE.say`): formal, one sentence each, for all 18 letters and half turns ("Turn the right side up.").
+
+## Offline
 
 `sw.js` is Suki's service worker. Opening the app answers from the saved copy at once and saves the newest version in the background for the next launch; an update check (pull to refresh, from Q04) goes to the network first. A version is only saved once the page and every `?v=` file it lists have downloaded. With no signal, or no answer within 4 s, the saved copy is used. `CACHE` is `lastlayer-v1`; raise it only when the cache's shape changes. Files under `vendor/` are saved like `js/` and `css/` when `index.html` lists them with `?v=` (Q02).
 
@@ -191,10 +216,11 @@ The tests drive the real app, served from `localhost` as GitHub Pages would serv
 | `test_screens.py` | The register's shape, IDs and order, docs links to real headings, every screen on the page registered, flows naming real screens, a missing entry showing `LL-???` |
 | `test_data.py` | A fresh start, every record type and unknown fields through a load and save, bad records dropped one by one, wrong shapes, unreadable data copied aside, a newer format, no save before loading |
 | `test_home.py` | First open and its three answers, Home's order and Your path, the level picker, holding a widget, the toasts, Learn and Show Expert, Settings, settings through a reload and with unknown values, pull to refresh's redraw and version check |
+| `test_solve.py` | Every move's 3D turn against CUBE; a cube tapped in square by square, checked and walked to solved at Foundation, Intermediate and Advanced; Next, Back, Play, the bars, the tap zones and a drag; Seen marks through a reload; an impossible cube marked; a solved cube; Just the last layer in two taps; lessons on sample cubes; a turn with motion on |
 | `test_cube.py` | Every move and its inverse, 1,000 random sequences against cubejs, notation in and out, the stage goals held different ways, real cubes passing the check and every kind of impossible cube naming a square, the 21-square view, scrambles from the worker and the stand-in when it can't start |
 | `test_solver.py` | Every algorithm in `js/algs.js` solving its case, the 41 F2L cases where the table says, where the solver starts, white turned underneath, impossible cubes refused, 2,000 random cubes at each level with every stage ending in its goal and only moves a person makes, the planned cross at most 8 moves |
 | `test_offline.py` | Opening with no connection after one visit, scrambles from the worker offline, a new version opening on the next launch, and working offline too |
-| `test_layout.py` | iPhone (390, 375, on its side), iPad both ways and Mac, light and dark: no sideways scroll, no undefined, NaN or null, the launch screen gone, the kit's background, Solve my cube, the tab bar and gear on screen with the gear 8 pt away, Learn too; a screenshot each |
+| `test_layout.py` | iPhone (390, 375, on its side), iPad both ways and Mac, light and dark: no sideways scroll, no undefined, NaN or null, the launch screen gone, the kit's background, Solve my cube, the tab bar and gear on screen with the gear 8 pt away, Learn too, Enter your cube and the guided step reachable; a screenshot each |
 
 ### Known test issues
 

@@ -217,6 +217,384 @@ body {
   animation-play-state: running;
 }
 
+/* ===== Enter your cube (LL-007), Just the last layer (LL-008), Guided step (LL-009), Q05 =====
+   From prototype 1.3's screens B, C and D. The pages are the kit's pushed pages (10), held over the whole screen in
+   #pages; the tab bar fades aside while one is open (--dur-fade, as in the prototype). */
+:root {
+  --ll-core: #1c1c1e; /* the cube's plastic between the stickers */
+}
+.ll-pages {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+}
+.ll-pages > * {
+  pointer-events: auto;
+}
+.ll-pages .pk-navdim {
+  pointer-events: none;
+}
+.ll-dock.pk-dock {
+  transition: opacity calc(var(--dur-fade) * var(--pk-speed)) var(--ease-out);
+}
+.ll-dock.pk-dock.ll-away {
+  opacity: 0;
+  pointer-events: none;
+}
+.ll-bar {
+  position: sticky;
+  top: 0;
+  height: 60px;
+  padding: calc(8px + var(--sat)) max(16px, var(--sar)) 0 max(16px, var(--sal));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 4;
+  pointer-events: none;
+}
+.ll-bar > * {
+  pointer-events: auto;
+}
+.ll-pill {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 999px;
+}
+.ll-pushbody {
+  position: relative;
+  padding: 12px max(16px, var(--sar)) calc(24px + var(--sab)) max(16px, var(--sal));
+  max-width: 430px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: calc(100% - 60px - var(--sat));
+  box-sizing: border-box;
+}
+.ll-t2 {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0;
+}
+.ll-sub {
+  font-size: 15px;
+  color: var(--fg2);
+  margin: 0;
+  line-height: 1.4;
+}
+.ll-centre {
+  text-align: center;
+}
+.ll-spacer {
+  flex: 1;
+}
+.ll-banner {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: var(--r-medium);
+  background: var(--surface);
+  font-size: 15px;
+  line-height: 1.35;
+}
+.ll-banner[hidden] {
+  display: none;
+}
+.ll-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--danger);
+  flex: none;
+}
+.ll-dot.ll-good {
+  background: var(--good);
+}
+
+/* the cube's colours on squares, stickers and the small net: data-c is a colour letter, n not filled in */
+:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button)[data-c='n'] { background: var(--fill); }
+:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button)[data-c='x'] { background: var(--sep); }
+:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button)[data-c='y'] { background: var(--ll-y); }
+:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button)[data-c='w'] { background: var(--ll-w); }
+:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button)[data-c='r'] { background: var(--ll-r); }
+:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button)[data-c='o'] { background: var(--ll-o); }
+:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button)[data-c='g'] { background: var(--ll-g); }
+:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button)[data-c='b'] { background: var(--ll-b); }
+
+/* colour entry: 72 pt squares (D17: big, for a hand holding a cube), the centre fixed */
+.ll-face-big {
+  display: grid;
+  grid-template-columns: repeat(3, 72px);
+  gap: 6px;
+  justify-content: center;
+  margin: 6px 0;
+}
+.ll-sq {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--r-medium);
+  border: 0;
+  padding: 0;
+  box-shadow: inset 0 0 0 0.5px var(--sep);
+  cursor: pointer;
+}
+.ll-sq.ll-fixed {
+  cursor: default;
+}
+.ll-sq.ll-wrong {
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--danger);
+}
+.ll-pal {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 2px;
+}
+.ll-pal button {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  box-shadow: inset 0 0 0 0.5px var(--sep);
+  cursor: pointer;
+}
+.ll-pal button.on {
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent);
+}
+/* the small unfolded cube: one button per face (a face already reached can be opened again) */
+.ll-net {
+  display: grid;
+  grid-template-columns: repeat(4, 38px);
+  grid-template-rows: repeat(3, 38px);
+  gap: 3px;
+  justify-content: center;
+}
+.ll-netface {
+  display: grid;
+  grid-template-columns: repeat(3, 10px);
+  gap: 2px;
+  place-content: center;
+  border: 0;
+  padding: 0;
+  border-radius: var(--r-small);
+  background: transparent;
+  cursor: pointer;
+}
+.ll-netface:disabled {
+  cursor: default;
+}
+.ll-netface.ll-now {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.ll-netface i {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+/* the last layer: the top face and the top row of each side round it, seen from above */
+.ll-ll {
+  display: grid;
+  grid-template-columns: 26px repeat(3, 56px) 26px;
+  grid-template-rows: 26px repeat(3, 56px) 26px;
+  gap: 5px;
+  justify-content: center;
+  margin: 6px 0;
+}
+.ll-ll .ll-sq {
+  width: 100%;
+  height: 100%;
+}
+
+/* the guided step */
+.ll-zones {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.ll-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+}
+.ll-zl {
+  left: 0;
+}
+.ll-zr {
+  right: 0;
+}
+/* D19: the tapped half lights up at once and fades on --dur-fade; its chevron comes in on --dur-lift-in */
+.ll-zfl {
+  position: absolute;
+  inset: 0;
+  background: var(--fill);
+  opacity: 0;
+  transition: opacity calc(var(--dur-fade) * var(--pk-speed)) var(--ease-out);
+}
+.ll-zone.ll-down .ll-zfl {
+  opacity: 1;
+  transition: none;
+}
+.ll-zch {
+  position: absolute;
+  top: 50%;
+  margin-top: -14px;
+  color: var(--fg);
+  opacity: 0;
+  transition: opacity calc(var(--dur-fade) * var(--pk-speed)) var(--ease-out);
+}
+.ll-zone.ll-down .ll-zch {
+  opacity: 0.5;
+  transition: opacity calc(var(--dur-lift-in) * var(--pk-speed)) var(--ease-lift);
+}
+.ll-zl .ll-zch {
+  left: 14px;
+}
+.ll-zr .ll-zch {
+  right: 14px;
+}
+.motion-reduced .ll-zfl {
+  transition-duration: calc(var(--dur-reduced) * var(--pk-speed));
+}
+.motion-reduced .ll-zch {
+  display: none;
+}
+.ll-prog {
+  display: flex;
+  gap: 4px;
+}
+.ll-prog .pk-progress {
+  height: 4px;
+}
+.ll-stagename {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+.ll-stage {
+  position: relative;
+  height: 250px;
+  border-radius: var(--r-large);
+  background: var(--surface);
+  overflow: hidden;
+}
+/* the cube leans 4 pt toward the tapped half: out on the kit's press spring, back on its release spring (D19) */
+.ll-lean {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  translate: 0 0;
+  transition: translate var(--dur-release) var(--ease-release);
+}
+.ll-lean.ll-press {
+  transition: translate var(--dur-press) var(--ease-press);
+}
+.motion-reduced .ll-lean {
+  translate: 0 0 !important;
+}
+.ll-scene {
+  width: 200px;
+  height: 200px;
+  perspective: 760px;
+}
+.ll-cube {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  transform-style: preserve-3d;
+  transform: rotateX(-27deg) rotateY(-36deg); /* as in prototype 1.3: the top, front and right show */
+}
+.ll-piece,
+.ll-turn {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+.ll-piece {
+  left: 78px;
+  top: 78px;
+  width: 44px;
+  height: 44px;
+}
+.ll-turn {
+  left: 0;
+  top: 0;
+  width: 200px;
+  height: 200px;
+}
+.ll-side {
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  background: var(--ll-core);
+  backface-visibility: hidden;
+}
+.ll-sticker {
+  box-shadow: inset 0 0 0 2.5px var(--ll-core);
+}
+.ll-moves {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 12px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.ll-moves.ll-many {
+  font-size: 22px;
+  gap: 4px 10px;
+}
+.ll-moves .ll-done {
+  color: var(--fg3);
+}
+.ll-moves .ll-now {
+  color: var(--accent);
+}
+.ll-movetext {
+  text-align: center;
+  font-size: 15px;
+  color: var(--fg2);
+  margin: 0;
+}
+.ll-steptext {
+  color: var(--fg2);
+}
+/* Back and Play are widget tiles (D24): kit list rows as tiles, 112 pt, --r-card corners */
+.ll-transport {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  position: relative;
+  z-index: 4;
+}
+.ll-transport .pk-row {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-height: 112px;
+  padding: 14px;
+  border-radius: var(--r-card);
+}
+.ll-transport .pk-row::before {
+  display: none;
+}
+.ll-transport svg {
+  pointer-events: none;
+}
+#pgStep .ll-cta {
+  position: relative;
+  z-index: 4;
+}
+
 /* ===== Launch screen: the icon on the plain background, fading as soon as the data is in (Suki's) ===== */
 #splash {
   position: fixed;

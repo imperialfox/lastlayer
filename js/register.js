@@ -9,7 +9,7 @@
    - A part is written 'LL-001 › solve-button': lower case with hyphens, what it is, never where it sits.
    - Flows: { id: 'F-01', name, steps: ['LL-005', 'answer-not-yet', 'LL-001', …], status }.
    - Public: screen names and code keys only, never personal data.
-   Q04 (0.4.0) built the first screens, LL-001 to LL-006. */
+   Q04 (0.4.0) built the first screens, LL-001 to LL-006; Q05 (0.5.0) LL-007 to LL-009 and flows F-01 and F-02. */
 const REGISTER = {
   prefix: 'LL',
   screens: [
@@ -25,10 +25,19 @@ const REGISTER = {
       parts: ['answer-not-yet', 'answer-last-layer', 'answer-yes'] },
     { id: 'LL-006', name: 'Widget explanation', key: 'explain', area: 'Popover', code: 'js/app.js › explain', aliases: [], docs: 'MAINTAINING.md#home-learn-and-settings-q04', status: 'Live',
       parts: ['explanation-text'] },
+    { id: 'LL-007', name: 'Enter your cube', key: 'enter', area: 'Pushed page from Solve', code: 'js/solve.js › drawEnter', aliases: ['B · Enter your cube'], docs: 'MAINTAINING.md#enter-cube-and-guided-step-q05', status: 'Live',
+      parts: ['back-button', 'face-pill', 'face-instruction', 'face-hint', 'check-message', 'face-squares', 'faces-entered', 'colour-palette', 'next-button'] },
+    { id: 'LL-008', name: 'Just the last layer', key: 'last-layer', area: 'Pushed page from Solve', code: 'js/solve.js › drawLast', aliases: ['C · Just the last layer'], docs: 'MAINTAINING.md#enter-cube-and-guided-step-q05', status: 'Live',
+      parts: ['back-button', 'square-count-pill', 'check-message', 'last-layer-squares', 'colour-palette', 'check-button'] },
+    { id: 'LL-009', name: 'Guided step', key: 'step', area: 'Pushed page', code: 'js/solve.js › drawStep', aliases: ['D · Guided step'], docs: 'MAINTAINING.md#enter-cube-and-guided-step-q05', status: 'Live',
+      parts: ['back-button', 'stage-pill', 'tap-zones', 'move-bars', 'skipped-banner', 'stage-title', 'cube-area', 'cube-3d', 'moves', 'move-words', 'explanation', 'back-tile', 'play-tile', 'next-move-button'] },
   ],
   // the tab bar and the gear circle are on every tab; they are named parts of LL-001 and LL-002 in the code
-  // (tab-bar, settings-button). Flows F-01 onwards take their IDs with Q05, when their steps exist
-  flows: [],
+  // (tab-bar, settings-button)
+  flows: [
+    { id: 'F-01', name: 'First solve help', steps: ['LL-005', 'answer-not-yet', 'LL-001', 'solve-button', 'LL-007', 'next-button', 'LL-009', 'next-move-button'], status: 'Live' },
+    { id: 'F-02', name: 'Stuck on the last layer', steps: ['LL-005', 'answer-last-layer', 'LL-001', 'last-layer-button', 'LL-008', 'check-button', 'LL-009', 'next-move-button'], status: 'Live' },
+  ],
 };
 
 // SCR: looks a screen up by its code key and stamps its ID on the page, so tests and notes read it straight off.

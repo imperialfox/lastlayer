@@ -1,0 +1,219 @@
+"""Q05's screens: Enter your cube (LL-007), Just the last layer (LL-008) and the guided step (LL-009), with the 3D cube,
+the tap zones, Play, lessons on a sample cube and Seen marks. A cube tapped in square by square is walked to solved,
+an impossible one names and marks its square, and every move's turn on the 3D cube lands where CUBE says."""
+import json
+from harness import READ, BAD_TEXT
+
+OPEN = "[...document.querySelectorAll('.pk-push.pk-on')].map(e=>e.dataset.screen).join()"
+FRESH = {'format': 1, 'settings': {'start': 'new'}, 'seen': [], 'tests': [], 'warmups': []}
+SCRAMBLE = "D2 R' F U2 L B' D R2 U' F2 B L' U R D'"
+# put a cube string straight into Enter your cube's faces (the UI path is tested once, square by square)
+FILL = """s=>{const E=SOLVE.E;SOLVE.FACES.forEach((f,fi)=>{const i=CUBE.FACES.indexOf(f.f);E.faces[fi]=[...s.slice(i*9,i*9+9)]});E.face=5;E.furthest=5;}"""
+TXT = lambda pg, name: pg.locator(f'#pgStep [data-name="{name}"]').inner_text()
+
+
+def walk(pg, limit=900):
+    """Press Next move until Done; returns how many presses."""
+    for k in range(limit):
+        if pg.locator('#pgStep [data-act="next"]').inner_text() == 'Done':
+            return k
+        pg.click('#pgStep [data-act="next"]')
+    return -1
+
+
+def run(b, t):
+    # ---- the 3D cube: every move's turn ends where CUBE.apply puts each square (rotations, slices, wide moves) ----
+    pg = t.page(b, data=FRESH)
+    bad = pg.evaluate("""(()=>{const out=[];const s=[...Array(54)].map((_,i)=>String.fromCharCode(48+i)).join('');
+      const fl=v=>[v[0],-v[1],v[2]];
+      for(const m of CUBE.moves)for(const n of [1,2,3]){const t=CUBE.turnOf(m);const M=new DOMMatrix(CUBE3D.cssTurn(t.axis,n).replace(/deg\\)$/,'deg)'));
+        const after=CUBE.apply(s,m+['','','2',"'"][n]);
+        for(let i=0;i<54;i++){const P=CUBE.POS[i],N=CUBE.NRM[i];if(!t.layers.includes(P[0]*t.axis[0]+P[1]*t.axis[1]+P[2]*t.axis[2]))continue;
+          const p=M.transformPoint(new DOMPoint(...fl(P))),q=M.transformPoint(new DOMPoint(...fl(P).map((v,k)=>v+fl(N)[k])));
+          const P2=fl([p.x,p.y,p.z].map(Math.round)),N2=fl([q.x-p.x,q.y-p.y,q.z-p.z].map(Math.round));
+          const j=CUBE.POS.findIndex((x,k)=>x.join()===P2.join()&&CUBE.NRM[k].join()===N2.join());
+          if(j<0||after[j]!==s[i]){out.push(m+n);break;}}}
+      return out})()""")
+    t.ok(not bad, 'every move turns the 3D cube the way CUBE turns the squares' + (f': {bad}' if bad else ''))
+    t.ok(pg.evaluate("document.querySelectorAll('#pgStep .ll-sticker').length") == 54, 'the 3D cube has 54 stickers')
+
+    # ---- LL-007 · Enter your cube, square by square ----
+    pg.click('[data-name="solve-button"]')
+    t.ok(pg.evaluate(OPEN) == 'LL-007', 'Solve my cube opens LL-007 · Enter your cube')
+    pg.wait_for_timeout(50)
+    t.ok(pg.evaluate("document.getElementById('dock').classList.contains('ll-away')"), 'the tab bar steps aside on a pushed page')
+    t.ok(pg.locator('#pgEnter [data-name="face-pill"]').inner_text() == 'Face 1 of 6', 'the pill says Face 1 of 6')
+    t.ok(pg.locator('#pgEnter [data-name="face-instruction"]').inner_text() == 'Hold yellow on top, green facing you', 'the first face says how to hold the cube')
+    t.ok(pg.locator('#pgEnter .ll-net .ll-netface:disabled').count() == 5, 'the small unfolded cube shows only the faces reached')
+    s = pg.evaluate(f"CUBE.apply(CUBE.SOLVED, \"{SCRAMBLE}\")")
+    order = pg.evaluate("SOLVE.FACES.map(f=>CUBE.FACES.indexOf(f.f))")
+    for fi, fx in enumerate(order):
+        face = s[fx * 9: fx * 9 + 9]
+        for i, k in enumerate(face):
+            if i == 4: continue
+            pg.click(f'#pgEnter .ll-pal button[data-k="{k}"]')
+            pg.click(f'#pgEnter .ll-face-big .ll-sq[data-i="{i}"]')
+        if fi < 5: pg.click('#pgEnter [data-act="next-face"]')
+    t.ok(pg.locator('#pgEnter [data-act="next-face"]').inner_text() == 'Check my cube', 'the last face offers Check my cube')
+    t.ok(pg.evaluate("SOLVE.E.faces.map(f=>f.join('')).join('')") == ''.join(s[fx * 9: fx * 9 + 9] for fx in order), 'every square tapped in is kept')
+    # tapping a face on the small cube goes back to it, keeping its colours
+    pg.click('#pgEnter .ll-netface[data-face="1"]')
+    t.ok(pg.locator('#pgEnter [data-name="face-pill"]').inner_text() == 'Face 2 of 6', 'a face on the small cube opens it again')
+    pg.click('#pgEnter .ll-netface[data-face="5"]')
+    pg.click('#pgEnter [data-act="next-face"]')
+    t.ok(pg.evaluate(OPEN) == 'LL-007,LL-009', f'a good cube opens LL-009 · Guided step over it ({pg.evaluate(OPEN)})')
+    t.ok(pg.evaluate("SOLVE.G.view.s") == s, 'the 3D cube shows the cube tapped in')
+    t.ok(TXT(pg, 'stage-pill') == 'Cross' and TXT(pg, 'stage-title').startswith('White cross'), f'it starts at the cross ({TXT(pg, "stage-pill")} / {TXT(pg, "stage-title")})')
+    t.ok(not pg.evaluate(BAD_TEXT), 'no undefined, NaN or null on the guided step')
+
+    # ---- the guided step: Next, Back, the bars, the words ----
+    n = pg.evaluate("SOLVE.G.steps[0].moves.length")
+    t.ok(pg.locator('#pgStep .ll-prog .pk-progress').count() == n, f'one progress bar per move of the step (D22, {n})')
+    t.ok(TXT(pg, 'move-words').startswith('Turn ') and TXT(pg, 'move-words').endswith('.'), f'the move is said in words ({TXT(pg, "move-words")})')
+    t.ok(TXT(pg, 'explanation') and 'Why' not in TXT(pg, 'explanation'), 'the step’s explanation shows, with no "Why" label (D12)')
+    before = pg.evaluate("SOLVE.G.view.s")
+    pg.click('#pgStep [data-act="next"]')
+    first = pg.evaluate("CUBE.print(CUBE.parse(SOLVE.G.steps[0].step.moves).slice(0,1))")
+    t.ok(pg.evaluate("SOLVE.G.view.s") == pg.evaluate(f"CUBE.apply('{before}', \"{first}\")"), f'Next move turns the 3D cube by the first move ({first})')
+    t.ok(pg.evaluate("getComputedStyle(document.querySelector('#pgStep .ll-prog .pk-progress i')).getPropertyValue('--pk-v').trim()") == '100', 'its bar fills')
+    pg.click('#pgStep [data-act="back"]')
+    t.ok(pg.evaluate("SOLVE.G.view.s") == before, 'Back turns it back')
+
+    # tap zones (D18, D21): the right half is next, the left half back; a drag is not a tap
+    box = pg.locator('#pgStep .ll-stage').bounding_box()
+    y = box['y'] + box['height'] / 2
+    pg.mouse.click(box['x'] + box['width'] - 20, y)
+    t.ok(pg.evaluate("SOLVE.G.j") == 1, 'tapping the right half is the next move')
+    pg.mouse.click(box['x'] + 20, y)
+    t.ok(pg.evaluate("SOLVE.G.j") == 0, 'tapping the left half goes back')
+    pg.mouse.move(box['x'] + box['width'] - 20, y); pg.mouse.down(); pg.mouse.move(box['x'] + box['width'] - 20, y + 40, steps=4); pg.mouse.up()
+    t.ok(pg.evaluate("SOLVE.G.j") == 0, 'a finger that moves more than 10 pt is not a tap')
+    pg.mouse.click(box['x'] + box['width'] / 2 + 10, box['y'] - 30)
+    t.ok(pg.evaluate("SOLVE.G.j") == 1, 'the zones cover the whole screen, not just the cube')
+    pg.click('#pgStep [data-act="back"]')
+
+    # Play plays the rest of the step, then stops (D16)
+    pg.click('#pgStep [data-act="play"]')
+    pg.wait_for_function("!SOLVE.G.playing", timeout=10000)
+    t.ok(pg.evaluate("SOLVE.G.j===SOLVE.G.steps[0].moves.length&&SOLVE.G.k===0"), 'Play plays the step’s moves and stops at its end')
+    t.ok(pg.locator('#pgStep [data-act="next"]').inner_text() in ('Next step', 'Next stage'), 'then Next goes on to the next step')
+
+    # walked to solved at Foundation; every stage is marked Seen
+    presses = walk(pg)
+    t.ok(presses > 0, f'Next move walks to the end ({presses} presses)')
+    t.ok(pg.evaluate("CUBE.isSolved(SOLVE.G.view.s)"), 'the 3D cube ends solved (Foundation)')
+    t.ok(TXT(pg, 'move-words') == 'Your cube is solved.', 'and says so')
+    seen = [r['id'] for r in json.loads(pg.evaluate(READ, 'lastlayer'))['seen']]
+    t.ok(seen == ['foundation.cross', 'foundation.corners', 'foundation.middle', 'foundation.lastLayer'], f'each stage is marked Seen as it ends ({seen})')
+    t.ok(all(len(r['date']) == 10 for r in json.loads(pg.evaluate(READ, 'lastlayer'))['seen']), 'with the date')
+    pg.click('#pgStep [data-act="next"]')
+    pg.wait_for_function("!document.querySelector('.pk-push.pk-on')")
+    t.ok(pg.evaluate(OPEN) == '', 'Done goes back to Home')
+    pg.wait_for_timeout(50)
+    t.ok(not pg.evaluate("document.getElementById('dock').classList.contains('ll-away')"), 'and the tab bar comes back')
+    subs = pg.evaluate("[...document.querySelectorAll('#pgHome .ll-widget .ll-wsub')].map(e=>e.innerText)")
+    t.ok(subs == ['Seen'] * 4, f'Home shows every Foundation stage Seen ({subs})')
+    pg.reload(); pg.wait_for_function("READY&&!document.getElementById('splash')")
+    subs = pg.evaluate("[...document.querySelectorAll('#pgHome .ll-widget .ll-wsub')].map(e=>e.innerText)")
+    t.ok(subs == ['Seen'] * 4, 'Seen survives a reload')
+
+    # Intermediate (and Advanced, which solves at Intermediate: the Q05 default)
+    for lv in ('intermediate', 'advanced'):
+        pg.evaluate(f"SET.put('level','{lv}');drawHome()")
+        pg.click('[data-name="solve-button"]')
+        pg.evaluate(FILL, s)
+        pg.click('#pgEnter [data-act="next-face"]')
+        t.ok(pg.evaluate("SOLVE.G.level") == 'intermediate', f'{lv}: solves at Intermediate')
+        presses = walk(pg)
+        t.ok(presses > 0 and pg.evaluate("CUBE.isSolved(SOLVE.G.view.s)"), f'{lv}: walked to solved ({presses} presses)')
+        pg.click('#pgStep [data-act="next"]'); pg.wait_for_function("!document.querySelector('.pk-push.pk-on')")
+    seen = [r['id'] for r in json.loads(pg.evaluate(READ, 'lastlayer'))['seen']]
+    t.ok(seen[4:] == ['intermediate.cross', 'intermediate.f2l', 'intermediate.oll', 'intermediate.pll'], f'Intermediate stages are marked Seen once each ({seen[4:]})')
+    pg.evaluate("SET.put('level','foundation');drawHome()")
+
+    # an impossible cube names the square, goes to its face and marks it
+    pg.click('[data-name="solve-button"]')
+    wrong = s[:18] + s[20] + s[19] + s[18] + s[21:]  # two front corner squares swapped: pieces that can't exist
+    pg.evaluate(FILL, wrong)
+    pg.click('#pgEnter [data-act="next-face"]')
+    msg = pg.locator('#pgEnter [data-name="check-message"]')
+    t.ok(msg.is_visible() and 'square' in msg.inner_text(), f'an impossible cube says which square looks wrong ({msg.inner_text()[:60]}…)')
+    t.ok(pg.evaluate(OPEN) == 'LL-007', 'and stays on LL-007')
+    t.ok(pg.locator('#pgEnter .ll-sq.ll-wrong').count() == 1, 'the square is marked on its face')
+    sq = pg.evaluate("CUBE_CHECK.cube(SOLVE.E.faces.length&&(()=>{const E=SOLVE.E;return CUBE.FACES.map(f=>E.faces[SOLVE.FACES.findIndex(x=>x.f===f)].join('')).join('')})()).square")
+    t.ok(pg.evaluate("SOLVE.FACES[SOLVE.E.face].f") == 'URFDLB'[sq // 9], 'on the face it’s on')
+    pg.click('#pgEnter .ll-sq.ll-wrong')
+    t.ok(pg.locator('#pgEnter .ll-sq.ll-wrong').count() == 0 and not msg.is_visible(), 'changing a square clears the mark')
+    # a cube that's already solved says so
+    pg.evaluate(FILL, pg.evaluate("CUBE.SOLVED"))
+    pg.click('#pgEnter [data-act="next-face"]')
+    pg.wait_for_selector('.pk-toast')
+    t.ok('already solved' in pg.evaluate("[...document.querySelectorAll('.pk-toast')].pop().innerText"), 'a solved cube says it’s already solved')
+    pg.evaluate("Parts.closeAll&&Parts.closeAll()")
+    pg.click('#pgEnter [data-pop]'); pg.wait_for_function("!document.querySelector('.pk-push.pk-on')")
+    pg.context.close()
+
+    # ---- LL-008 · Just the last layer: two taps to the guided step (F-02) ----
+    pg = t.page(b, data={'format': 1, 'settings': {'start': 'last-layer'}, 'seen': [], 'tests': [], 'warmups': []})
+    pg.click('[data-name="last-layer-button"]')
+    t.ok(pg.evaluate(OPEN) == 'LL-008', 'Just the last layer opens LL-008')
+    t.ok(pg.locator('#pgLast .ll-ll .ll-sq').count() == 21, 'with 21 squares')
+    ll = pg.evaluate("(()=>{const c=CUBE.apply(CUBE.SOLVED,\"R U2 R' U' R U' R' F R U R' U' F'\");return CUBE_CHECK.LL_SQUARES.map(i=>c[i]).join('')})()")
+    for k, c in enumerate(ll):
+        if k == 4: continue
+        pg.click(f'#pgLast .ll-pal button[data-k="{c}"]')
+        pg.click(f'#pgLast .ll-sq[data-k="{k}"]')
+    pg.click('#pgLast [data-act="check-last"]')
+    t.ok(pg.evaluate(OPEN) == 'LL-008,LL-009', f'Check my cube opens the guided step ({pg.evaluate(OPEN)})')
+    ban = pg.locator('#pgStep [data-name="skipped-banner"]')
+    t.ok(ban.is_visible() and ban.inner_text() == 'Already solved: Cross, Corners and Middle layer. Starting at Last layer.', f'the banner says what was skipped ({ban.inner_text()})')
+    t.ok(TXT(pg, 'stage-pill').startswith('Last layer · ') and TXT(pg, 'stage-pill').endswith(' of 4'), f'the pill says the part of the last layer ({TXT(pg, "stage-pill")})')
+    walk(pg)
+    t.ok(pg.evaluate("CUBE.isSolved(SOLVE.G.view.s)"), 'the last layer is walked to solved')
+    seen = [r['id'] for r in json.loads(pg.evaluate(READ, 'lastlayer'))['seen']]
+    t.ok(seen == ['foundation.lastLayer'], f'only the last layer is marked Seen ({seen})')
+    pg.click('#pgStep [data-act="next"]'); pg.wait_for_function("!document.querySelector('.pk-push.pk-on')")
+    # a last layer that can't be right names one of its 21 squares
+    pg.click('[data-name="last-layer-button"]')
+    pg.click('#pgLast [data-act="check-last"]')
+    t.ok(pg.locator('#pgLast .ll-sq.ll-wrong').count() == 1 and pg.locator('#pgLast [data-name="check-message"]').is_visible(), 'an empty last layer marks a square and says why')
+    pg.context.close()
+
+    # ---- lessons: a widget opens a sample cube for its stage; played to the end it's Seen ----
+    pg = t.page(b, data=FRESH)
+    for i, (sid, pill) in enumerate((('foundation.corners', 'Corners'), ('foundation.middle', 'Middle layer'), ('foundation.lastLayer', 'Last layer · 1 of 4'))):
+        pg.click(f'#pgHome .ll-widget[data-stage="{sid}"]')
+        t.ok(pg.evaluate(OPEN) == 'LL-009', f'{sid}: the widget opens LL-009')
+        lv = pg.evaluate("SOLVE.G.steps.map(x=>SOLVE.LESSON_OF.foundation[x.stage.id])")
+        t.ok(set(lv) == {sid}, f'{sid}: only that stage is shown')
+        t.ok(pg.evaluate(f"CUBE.goals[{{'foundation.corners':'cross','foundation.middle':'corners','foundation.lastLayer':'twoLayers'}}['{sid}']](SOLVE.G.view.s)"), f'{sid}: the stages before it are solved on the sample')
+        t.ok(TXT(pg, 'stage-pill') == pill, f'{sid}: the pill says {pill} ({TXT(pg, "stage-pill")})')
+        walk(pg)
+        t.ok(TXT(pg, 'move-words') == 'This stage is complete. Now try it on your own cube.', f'{sid}: it ends by asking you to try it on your own cube')
+        pg.click('#pgStep [data-act="next"]'); pg.wait_for_function("!document.querySelector('.pk-push.pk-on')")
+    seen = [r['id'] for r in json.loads(pg.evaluate(READ, 'lastlayer'))['seen']]
+    t.ok(seen == ['foundation.corners', 'foundation.middle', 'foundation.lastLayer'], f'each lesson played to its end is Seen ({seen})')
+    pg.click('#pgHome .ll-widget[data-stage="foundation.cross"]')
+    pg.click('#pgStep [data-pop]'); pg.wait_for_function("!document.querySelector('.pk-push.pk-on')")
+    seen = [r['id'] for r in json.loads(pg.evaluate(READ, 'lastlayer'))['seen']]
+    t.ok('foundation.cross' not in seen, 'a lesson left before its end isn’t marked Seen')
+    # Intermediate lessons too
+    pg.evaluate("SET.put('level','intermediate');drawHome()")
+    pg.click('#pgHome .ll-widget[data-stage="intermediate.oll"]')
+    t.ok(TXT(pg, 'stage-pill').startswith('2-look OLL'), f'an Intermediate lesson opens ({TXT(pg, "stage-pill")})')
+    t.ok(pg.evaluate("CUBE.goals.twoLayers(SOLVE.G.view.s)"), 'with the first two layers solved')
+    pg.click('#pgStep [data-pop]'); pg.wait_for_function("!document.querySelector('.pk-push.pk-on')")
+    t.ok(not pg.evaluate(BAD_TEXT), 'no undefined, NaN or null anywhere')
+    pg.context.close()
+
+    # ---- with motion on, a turn runs on the gentle spring and lands on the same cube ----
+    pg = t.page(b, data=FRESH, init="localStorage.setItem('lastlayer:motion','1')")
+    pg.click('#pgHome .ll-widget[data-stage="foundation.lastLayer"]')
+    pg.wait_for_timeout(600)
+    want = pg.evaluate("CUBE.apply(SOLVE.G.view.s, CUBE.print([SOLVE.G.steps[0].moves[0]]))")
+    pg.click('#pgStep [data-act="next"]')
+    t.ok(pg.evaluate("document.querySelectorAll('#pgStep .ll-turn').length") == 1, 'with motion on, the layer turns as a group')
+    pg.wait_for_function("!document.querySelector('#pgStep .ll-turn')", timeout=5000)
+    t.ok(pg.evaluate("SOLVE.G.view.s") == want, 'and lands on the cube CUBE gives')
+    t.shot(pg, 'guided-step')
+    pg.context.close()

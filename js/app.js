@@ -1,9 +1,10 @@
-/* Lastlayer · app.js (0.4.0, Q04; the empty Home of 0.1.0 replaced)
+/* Lastlayer · app.js (0.4.0, Q04; the empty Home of 0.1.0 replaced; Solve my cube, Just the last layer and the
+   lessons opened from 0.5.0, Q05)
    Draws the app into #app: the Solve tab (LL-001, Home) and the Learn tab (LL-002), the tab bar with the Settings gear
    (D09), widget explanations on hold (LL-006, D11), and pull to refresh. Settings and first open are in settings.js,
    the words and pictures in content.js. Every part is a parts kit part (D07, D20); nothing here writes a timing.
-   Screens not built yet keep their buttons and say when they arrive (Q04 default): Enter your cube and Just the last
-   layer and the lessons (Q05). The Practise tab arrives with Q06, the warm-up widget with Q08, Your time with Q07.
+   Solve my cube, Just the last layer and the Foundation and Intermediate widgets open solve.js's pages (Q05). The
+   Practise tab arrives with Q06, the warm-up widget with Q08, Your time with Q07.
    Plain script (not a module): files share one global scope and load in the order listed in index.html. */
 
 // plain line icons (from prototype 1.3)
@@ -24,9 +25,6 @@ const TABS = [
   { key: 'learn', label: 'Learn', icon: 'book' },
 ];
 const SOON = {
-  solve: 'Entering your cube arrives in the next version.',
-  last: 'Just the last layer arrives in the next version.',
-  lesson: 'Lessons for this stage arrive in the next version.',
   later: 'Coming in a later version.',
 };
 
@@ -118,6 +116,7 @@ function render() {
         '</div>'
     );
     wire();
+    SOLVE.mount();
   }
   drawHome();
   drawLearn();
@@ -144,12 +143,13 @@ function wire() {
   app.addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-act], .ll-widget');
     if (!b) return;
-    if (b.dataset.act === 'solve') return Parts.toast(SOON.solve);
-    if (b.dataset.act === 'last') return Parts.toast(SOON.last);
+    if (b.dataset.act === 'solve') return SOLVE.openEnter();
+    if (b.dataset.act === 'last') return SOLVE.openLast();
     // a hold that just opened the explanation isn't also a tap (as in prototype 1.3)
     if (b._pkHeld && performance.now() - b._pkHeld < 900) return;
     const f = stageOf(b.dataset.stage);
-    if (f) Parts.toast(f.L.soon ? SOON.later : SOON.lesson);
+    if (f && f.L.soon) Parts.toast(SOON.later);
+    else if (f) SOLVE.openLesson(f.s.id);
   });
   app.addEventListener('keydown', (ev) => {
     const w = ev.target.closest && ev.target.closest('.ll-widget');

@@ -2,6 +2,19 @@
 
 All notable changes to Lastlayer, newest first. Version numbers follow **major.minor.patch**: major = redesign, minor = features (each queue item takes the next minor version), patch = fixes. Each version's headline ends with its queue ID, and its **Screens** line lists every screen it changed by ID, or says none.
 
+## 0.5.0 · 19 Dec 2026
+*Tap in your cube and be walked to solved, step by step (Q05)*
+
+- Solve my cube now opens Enter your cube: one face at a time, with how to hold the cube for each, nine big squares, a colour palette and a small unfolded cube showing the faces entered (tap one to go back to it).
+- Check my cube makes sure the colours can be a real cube. If they can't, it says which square looks wrong, goes to that face and marks the square.
+- Just the last layer asks for only 21 squares: the top face and the top row of each side.
+- The guided step shows your cube in 3D and walks you through every step of the solve at your level: the moves, a bar for each, the move in words and one line on what the step does. Next move, Back and Play, or tap the right or left half of the screen. Stages already solved are skipped, and a banner says which.
+- Tapping a Foundation or Intermediate stage opens its lesson: the guided step on a sample cube with the stages before it solved.
+- A stage played through to its end, on your cube or in a lesson, is marked Seen on Home and Learn, and Start here moves on.
+- The tab bar steps aside while one of these pages is open.
+
+Screens: LL-001, LL-002, LL-007, LL-008, LL-009
+
 ## 0.4.0 · 19 Dec 2026
 *The first screens: Solve, Learn, Settings and the first question (Q04)*
 
