@@ -112,6 +112,36 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 - **For your iPhone:** nothing to see yet.
 - **Left for later:** Q05 shows the steps on the 3D cube; Q06 and Q08 draw their cases from `ALGS.oll` and `ALGS.pll`. Algorithm choices are worth a look by a person who solves: any can be swapped for a favourite without touching the solver.
 
+## Q04 · Screens: Home, Learn, Settings
+
+> **Render:** 19 Dec 2026, 19:56 · Ivan: "Render q4 and once rendered , build" · scope: exactly as below, from the version 1 Blueprint and prototype 1.3 (screens A, E, G and the Settings sheet).
+> **Build:** 19 Dec 2026, 19:56 · Ivan, same message · awaiting.
+
+**Builder:** Claude · **Repo:** imperialfox/lastlayer, `main` at 0.3.0 · **Needs:** Q01 (shipped as 0.1.0) · **Effort guessed:** Medium · **Version:** 0.4.0
+
+**Goal:** the app's first real screens, so a new person can open it, say where they are, and find their path.
+
+**Agreed:**
+1. **LL-001 · Solve (Home)**, in the order of D31: the level picker (D13: Foundation, Intermediate, Advanced, saved), Solve my cube (solid, boxy, D23), Just the last layer (glass), the "Your path" widgets for the picked level, two per row (D02), each with its goal picture, name and "Seen", a case count or a dash, and the hold hint. No date line or large title (D01).
+2. **LL-002 · Learn**: the large title, then Foundation · Beginner method, Intermediate · CFOP, 2-look and Advanced · Full CFOP, each a 2 × 2 grid of widgets (D03, D05); Expert · Full mastery only when Show Expert is on (D04, D08). Advanced and Expert widgets say "Coming in a later version" (Blueprint 1a).
+3. **LL-003 · Settings**: a sheet from the gear circle to the right of the tab bar (D09), with Where you start (the first open answer, changeable, D25), Levels, and the version and date at the bottom.
+4. **LL-004 · Levels**: Settings › Levels, with "Show Expert level", off by default (D04).
+5. **LL-005 · First open**: the kit's full-screen cover, "Can you solve a cube?", with Not yet, I get stuck on the last layer and Yes, each with a small cube picture (D25). Shown until answered; the answer is saved and sets the level and where the path starts.
+6. **LL-006 · Widget explanation**: holding any stage widget for the kit's 700 ms shows its explanation in the kit's popover, formal and with no "Why" label (D11, D12), using the agreed explanation texts.
+7. **The tab bar** (kit part 4, never folding) with the gear circle 8 pt beside it, and pull to refresh on Solve and Learn (re-reads data; loads a newer version if one is waiting).
+8. **Saved settings** in `lastlayer › settings`: `start`, `level`, `showExpert`, each checked on load, kept with unknown fields.
+9. **Default if unanswered:** controls for screens not built yet stay visible and say when they arrive in a toast: Solve my cube and Just the last layer (Q05), a Foundation or Intermediate widget's lesson (Q05). The Practise tab joins the tab bar with Q06; the warm-up widget with Q08; Your time with Q07. "Yes" on first open sets Intermediate until the speed test (Q07) can follow it.
+
+**Out of scope:** Enter your cube, the guided step and lessons (Q05); Practise (Q06); the speed test and Your time (Q07); the warm-up (Q08); backups and reset (Q09).
+
+**Where to look:** prototype 1.3 (screens A, E, G, the Settings sheet), MAINTAINING › Decisions, Saved data and Screen IDs.
+
+**Risks:** the cover blocking the tests' launch wait; the tab bar and gear at 375 px; old data with odd settings.
+
+**Done when:** a fresh start shows LL-005 and each answer lands on LL-001 with the right level and starting widget; the level picker, Learn and Show Expert are saved through a reload; holding a widget shows its explanation; every screen carries its ID; the full suite passes on GitHub.
+
+**Checks:** quick tests while building, new `tests/test_home.py`, `test_data.py` for the settings, the full suite once before pushing.
+
 ## Template
 
 Copy this into the new chat. Fill in what applies and delete what doesn't.
