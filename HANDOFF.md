@@ -151,6 +151,38 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 - **For your iPhone:** pull down on Solve to update; answer the first question; hold a stage widget (does 0.7 s feel right?); check the tab bar and gear sit well above the home indicator; try Settings › Levels.
 - **Left for later:** Q05 makes Solve my cube, Just the last layer and the lessons work, and marks stages Seen.
 
+## Q05 · Solve: Enter cube and guided step
+
+> **Render:** 19 Dec 2026, 20:43 · Ivan: "Render q5" · scope: exactly as below, from the version 1 Blueprint and prototype 1.3 (screens B, C and D).
+> **Build:** awaiting Ivan's instruction.
+
+**Builder:** Claude · **Repo:** imperialfox/lastlayer, `main` at 0.4.0 · **Needs:** Q03 (shipped as 0.3.0) and Q04 (shipped as 0.4.0) · **Effort guessed:** Heavy · **Version:** 0.5.0
+
+**Goal:** the heart of the app: tap in your own cube, or just its last layer, and be walked through solving it one step at a time on a 3D cube, the way the lessons teach.
+
+**Purpose check:** this is the "walked to a solved cube" and "guided step in two taps" of the Blueprint's Done when, so it is what gets a person solving on their own.
+
+**Agreed:**
+1. **LL-007 · Enter your cube** (prototype B): a pushed page from Solve my cube. One face at a time, in the prototype's order and words (yellow on top and green facing you, then green, orange, blue, red, white), with the "Face 1 of 6" pill, the face's nine large squares (the centre fixed), the six-colour palette (pick a colour, then tap squares), the small unfolded cube showing the faces entered, and Next face; on the last face, Check my cube.
+2. **The check** (`CUBE_CHECK.cube`): when the cube can't be right it says why in the check's own words, goes to that face and marks the square (Q02's "Left for later"). When it's right, the teaching solver (Q03) solves it at Home's level and LL-009 opens.
+3. **LL-008 · Just the last layer** (prototype C): a pushed page from Just the last layer, 21 squares (the top face and the top row of each side, the yellow centre fixed), the palette and Check my cube (`CUBE_CHECK.lastLayer`, green facing you), then LL-009 from the last layer.
+4. **LL-009 · Guided step** (prototype D): a pushed page with the stage pill, one progress bar per move (D22), the 3D cube turning each layer on the kit's `gentle` spring (D20), the moves with the current one picked out, the move in words, the step's one-line explanation (D12), Back and Play as widget tiles (D24), and Next move as the big main button (D06, D16, D17). Tap zones on the whole screen: right half next, left half back, with the kit-only highlight, chevron and nudge (D18, D19, D21). Stages already solved are skipped with the prototype's banner. It walks every step of every stage to a solved cube.
+5. **Lessons:** tapping a Foundation or Intermediate widget opens LL-009 on a sample cube for that stage (the stages before it solved), so you watch it first (flow step 2).
+6. **Seen:** a stage played through to its end, on your cube or in a lesson, is marked Seen in `lastlayer › seen` with its stage id, so its widget says Seen and "Start here" moves on.
+7. **The tab bar** steps aside while a pushed page is open, as in the prototype (the kit's fade).
+8. **Register:** LL-007 to LL-009 and flows F-01 First solve help and F-02 Stuck on the last layer.
+9. **Default if unanswered:** with Advanced picked on Home, solving uses Intermediate (Advanced isn't taught in version 1). The colours tapped in stay while the app is open but aren't saved.
+
+**Out of scope:** Practise (Q06); the speed test (Q07); the warm-up and its "Show me on the 3D cube" (Q08); camera scanning; turning the 3D cube with a finger; backups (Q09).
+
+**Where to look:** prototype 1.3 (screens B, C, D), MAINTAINING › Cube model and check, Teaching solver, Home, Learn and Settings, Decisions.
+
+**Risks:** a wrong move shown on the 3D cube (the cube must follow `CUBE` exactly, rotations and slices included); tap zones fighting swipe back and the buttons; layout at 375 px with the cube, moves and buttons; old saved `seen` records.
+
+**Done when:** a scrambled cube tapped in face by face is walked to solved at both levels; an impossible cube names and marks its square; a last layer reaches LL-009 in two taps; each stage played to the end is marked Seen and survives a reload; tap zones, Back, Play and Next move agree with the moves on the 3D cube; every screen carries its ID; the full suite passes on GitHub.
+
+**Checks:** quick tests while building, a new `tests/test_solve.py`, `test_data.py` for `seen`, the full suite once before pushing. For Ivan's phone: tapping in a real cube, tap zones with a cube in hand, the speed of the cube's turn.
+
 ## Template
 
 Copy this into the new chat. Fill in what applies and delete what doesn't.

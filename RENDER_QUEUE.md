@@ -13,7 +13,7 @@ The plan for version 1 is the Blueprint of 18 Dec 2026 (summarised in [HANDOFF.m
 | Q02 | Cube: Model and check | Shipped · 0.2.0 | Medium | none | Cube model, moves, the square check, scrambles. No screens. Needs Q01 |
 | Q03 | Solver: Teaching solver | Shipped · 0.3.0 | Heavy | none | Foundation and 2-look stages, Lastlayer's own algorithm list, tested on thousands of random cubes. No screens. Needs Q02 |
 | Q04 | Screens: Home, Learn, Settings | Shipped · 0.4.0 | Medium | [Prototype 1.3](https://claude.ai/artifact/FzRGu6PLhZBUakfJzG5LvL) | LL-001 to LL-006, tab bar, first open, widget explanations, saved settings. Needs Q01 |
-| Q05 | Solve: Enter cube and guided step | Awaiting Render | Heavy | same | LL-007 to LL-009, the 3D cube, tap zones. Needs Q03 and Q04 |
+| Q05 | Solve: Enter cube and guided step | Approved — awaiting Build | Heavy | same | LL-007 to LL-009, the 3D cube, tap zones. Needs Q03 and Q04 |
 | Q06 | Practise: Last layer cases | Awaiting Render | Medium | same | LL-010 and LL-011, side stickers on PLL cases. Needs Q05 |
 | Q07 | Speed test: Test, timer, results | Awaiting Render | Medium | same | LL-012 to LL-014, the suggestion rule, Your time widget. Needs Q02 and Q04 |
 | Q08 | Warm-up: Daily warm-up | Awaiting Render | Medium | same | LL-015, case picking, weekly count. Needs Q06 |
@@ -23,7 +23,9 @@ The plan for version 1 is the Blueprint of 18 Dec 2026 (summarised in [HANDOFF.m
 
 Build top to bottom; each still needs its own **render** and **build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first.
 
-Nothing approved and waiting. The next item to Render is Q05 (needs Q03, shipped as 0.3.0, and Q04, shipped as 0.4.0).
+1. Q05 — Enter your cube, Just the last layer and the guided step; needs Q03 (shipped as 0.3.0) and Q04 (shipped as 0.4.0). **Render:** 19 Dec 2026, 20:43, Ivan: "Render q5"; scope as in [HANDOFF › Q05](HANDOFF.md#q05--solve-enter-cube-and-guided-step). (Ivan, 19 Dec 2026)
+
+Q06 then needs Q05; Q07 needs Q02 and Q04 (both shipped).
 
 ## Decided
 
