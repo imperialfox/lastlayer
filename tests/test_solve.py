@@ -166,7 +166,8 @@ def run(b, t):
     pg.click('#pgLast [data-act="check-last"]')
     t.ok(pg.evaluate(OPEN) == 'LL-008,LL-009', f'Check my cube opens the guided step ({pg.evaluate(OPEN)})')
     ban = pg.locator('#pgStep [data-name="skipped-banner"]')
-    t.ok(ban.is_visible() and ban.inner_text() == 'Already solved: Cross, Corners and Middle layer. Starting at Last layer.', f'the banner says what was skipped ({ban.inner_text()})')
+    btxt = ban.inner_text().strip()  # WebKit's innerText keeps the line break before the text
+    t.ok(ban.is_visible() and btxt == 'Already solved: Cross, Corners and Middle layer. Starting at Last layer.', f'the banner says what was skipped ({btxt})')
     t.ok(TXT(pg, 'stage-pill').startswith('Last layer · ') and TXT(pg, 'stage-pill').endswith(' of 4'), f'the pill says the part of the last layer ({TXT(pg, "stage-pill")})')
     walk(pg)
     t.ok(pg.evaluate("CUBE.isSolved(SOLVE.G.view.s)"), 'the last layer is walked to solved')
