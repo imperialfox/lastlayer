@@ -24,18 +24,21 @@ How the app is built, for whoever works on it next. Facts about this app live he
 | `js/helpers.js` | `$`, `esc` and the on-screen state `U` |
 | `js/cube.js` | `CUBE`: the 54-square model, moves and notation, the stage goals ([Cube model and check](#cube-model-and-check-q02)) |
 | `js/check.js` | `CUBE_CHECK`: checks a tapped-in cube or last layer and names the square that looks wrong |
+| `js/algs.js` | `ALGS`: Lastlayer's own algorithm list, with permanent case IDs ([Teaching solver](#teaching-solver-q03)) |
+| `js/solver.js` | `SOLVER`: solves a cube stage by stage the way the lessons teach, with a line of explanation per step |
 | `js/scramble.js`, `js/scramble.worker.js` | `SCRAMBLE`: scrambles from cubejs in a web worker, with a stand-in until it's ready |
 | `js/app.js` | `render()`: draws `#app` (the empty Home at 0.1.0) |
 | `js/boot.js` | Starts the app: loads data behind the launch screen, draws, fades the launch screen, registers `sw.js`. Always last |
 | `sw.js` | Offline support ([Offline](#offline)) |
 | `vendor/cubejs/` | cubejs 1.3.2, pinned, loaded only by the scramble worker |
 | `tools/release.py` | Sets or checks the version everywhere ([Releasing](#releasing)) |
+| `tools/f2l.js` | Works out the F2L case table in `js/algs.js` (`node tools/f2l.js`) |
 | `tools/splash.py` | Makes `splash/*.png` from `icon-512.png` and prints their `<link>` tags |
 | `tests/` | The test suite ([Tests](#tests)) |
 
 ### Load order
 
-`register.js` → `parts-kit.js` → `parts.settings.js` → `motion.js` → `storage.js` → `helpers.js` → `cube.js` → `check.js` → `scramble.js` → `app.js` → `boot.js`. The worker and the cubejs files are listed in `index.html` as `prefetch` links with their `?v=`, so the offline copy saves them with each version. New feature files go before `boot.js`.
+`register.js` → `parts-kit.js` → `parts.settings.js` → `motion.js` → `storage.js` → `helpers.js` → `cube.js` → `check.js` → `algs.js` → `solver.js` → `scramble.js` → `app.js` → `boot.js`. The worker and the cubejs files are listed in `index.html` as `prefetch` links with their `?v=`, so the offline copy saves them with each version. New feature files go before `boot.js`.
 
 ## Saved data
 
@@ -129,6 +132,17 @@ No screens; Q03's solver and every screen from Q05 stand on these.
 - **Scrambles:** `SCRAMBLE.start()` (boot calls it 1.5 s after opening) starts `js/scramble.worker.js`, which loads cubejs, spends about 2 s getting ready, and keeps three scrambles waiting. `SCRAMBLE.get()` never waits: `{ moves, from: 'cubejs' }`, or `from: 'random'` (25 moves, no face twice running, no three on one axis) before then or if the worker can't start. `SCRAMBLE.next(ms)` waits up to `ms` for a cubejs one.
 - The colour words and square names in the check's messages ("the top-left square on the front face") are the ones the screens should use too.
 
+## Teaching solver (Q03)
+
+No screens; the guided step (Q05), Practise (Q06) and the warm-up (Q08) stand on it. It follows the lessons and never searches for the shortest answer, because a step a person can't follow teaches nothing.
+
+- **`SOLVER.solve(s, level)`** (`'foundation'` or `'intermediate'`) checks the cube with `CUBE_CHECK.cube` first and returns its answer if it's impossible. Otherwise `{ ok, level, stages, moves, count }`: each stage is `{ id, name, text, moves, steps }`, ids being `CUBE.STAGES` goals, and each step `{ moves, text }` plus `alg` and `times` when it repeats a short sequence, or `case` (an `ALGS` id) when it comes from the list. Finished stages are left out, so the first stage is where the person is. `SOLVER.next(s, level)` is that first stage, or null when solved. Names (`SOLVER.NAMES`) and texts are the lessons' words; texts are formal, with no "Why" label (D12).
+- **Holding the cube:** the first step turns the whole cube white side down if it isn't (x or z). After that the only whole-cube turns are y, so white stays underneath.
+- **Foundation:** the cross one edge at a time (each the shortest way to add that edge to the ones in place, from small distance tables built the first time); corners by turning the cube so the slot is at the front right, the top until the corner is above it, then R U R' U' until it's in; middle edges by U R U' R' U' F' U F or its mirror; then the four last-layer parts with one sequence each (`ALGS.foundation`). Twisting corners turns only the top between corners, so the lower layers come back at the end.
+- **Intermediate:** the cross from a full distance table (331,776 entries, about 0.1 s to build, at most 8 moves); F2L by turning the cube so the slot is at the front right and looking the pair up in `ALGS.f2l`, cheapest pair first, lifting a piece out of a wrong slot (R U R' or its mirror) when no pair can go straight in; OLL and PLL by trying each look's algorithms from each turn of the top and keeping the shortest that finishes the goal, so recognition can't disagree with the cube.
+- **Safety:** every stage is checked against its goal before it's returned; if one failed, the answer is `{ ok: false, code: 'solver' }` and nothing is taught.
+- **The algorithm list** (`ALGS`): every algorithm is for white underneath, case at the front and right. Case ids (`f2l-01`…`f2l-41`, `oll-sune`, `pll-ua`…) are permanent: seen marks and practice times will refer to them, so never reuse or renumber one; a better algorithm for the same case replaces the `alg`. The F2L table comes from `tools/f2l.js` (shortest in R, U and F that keeps the cross and other slots, then the easiest to do among those up to two moves longer); rerun it and paste over `ALGS.f2l` if `cube.js`'s square numbers ever change.
+
 ## Offline
 
 `sw.js` is Suki's service worker. Opening the app answers from the saved copy at once and saves the newest version in the background for the next launch; an update check (pull to refresh, from Q04) goes to the network first. A version is only saved once the page and every `?v=` file it lists have downloaded. With no signal, or no answer within 4 s, the saved copy is used. `CACHE` is `lastlayer-v1`; raise it only when the cache's shape changes. Files under `vendor/` are saved like `js/` and `css/` when `index.html` lists them with `?v=` (Q02).
@@ -153,6 +167,7 @@ The tests drive the real app, served from `localhost` as GitHub Pages would serv
 | `test_screens.py` | The register's shape, IDs and order, docs links to real headings, every screen on the page registered, flows naming real screens, a missing entry showing `LL-???` |
 | `test_data.py` | A fresh start, every record type and unknown fields through a load and save, bad records dropped one by one, wrong shapes, unreadable data copied aside, a newer format, no save before loading |
 | `test_cube.py` | Every move and its inverse, 1,000 random sequences against cubejs, notation in and out, the stage goals held different ways, real cubes passing the check and every kind of impossible cube naming a square, the 21-square view, scrambles from the worker and the stand-in when it can't start |
+| `test_solver.py` | Every algorithm in `js/algs.js` solving its case, the 41 F2L cases where the table says, where the solver starts, white turned underneath, impossible cubes refused, 2,000 random cubes at each level with every stage ending in its goal and only moves a person makes, the planned cross at most 8 moves |
 | `test_offline.py` | Opening with no connection after one visit, scrambles from the worker offline, a new version opening on the next launch, and working offline too |
 | `test_layout.py` | iPhone (390, 375, on its side), iPad both ways and Mac, light and dark: no sideways scroll, no undefined, NaN or null, the launch screen gone, the kit's background; a screenshot each |
 

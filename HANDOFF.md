@@ -84,7 +84,7 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 ## Q03 · Solver: Teaching solver
 
 > **Render:** 19 Dec 2026, 19:27 · Ivan: "Render q3" · scope: exactly as below, from the version 1 Blueprint (decision 2a). No screens.
-> **Build:** Awaiting Ivan's instruction.
+> **Build:** 19 Dec 2026, 19:28 · Ivan: "Build q3 when done" · shipped as 0.3.0.
 
 **Builder:** Claude · **Repo:** imperialfox/lastlayer, `main` at 0.2.0 · **Needs:** Q02 (shipped as 0.2.0) · **Effort guessed:** Heavy · **Version:** 0.3.0
 
@@ -102,6 +102,15 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 **Done when:** 2,000 random cubes are solved by both levels; every stage ends in its goal state (`CUBE.goals`) and every move is legal; every algorithm in `js/algs.js` solves its case.
 
 **Checks:** quick tests while building, a new `tests/test_solver.py`, the full suite once before pushing.
+
+### Debrief
+
+- **How it was built:** `js/solver.js` (`SOLVER`) runs each level's stages in `CUBE.STAGES` order on a copy of the cube, one procedure per stage, and checks each stage's goal before returning it. The crosses use distance tables over the four white edges; F2L uses a case table; the last layer tries each algorithm from each turn of the top and keeps the shortest that works, so recognition can't be wrong. `js/algs.js` (`ALGS`) holds every sequence.
+- **Within scope:** the F2L table's 41 algorithms were worked out by `tools/f2l.js`, a search in R, U and F that prefers moves that are easy to do, so the list is our own. Steps that repeat a sequence say which and how often (`alg`, `times`), and steps from the list carry their case id, for the guided step and Practise. The solver refuses impossible cubes with the square check's answer. Whole-cube turns are y only, after one x or z to put white underneath.
+- **Screens changed:** none.
+- **Tests:** new `test_solver.py` (2,000 random cubes at each level, about 160 moves for Foundation and 80 for Intermediate, the planned cross never over 8). Full suite in Chromium locally; WebKit on GitHub.
+- **For your iPhone:** nothing to see yet.
+- **Left for later:** Q05 shows the steps on the 3D cube; Q06 and Q08 draw their cases from `ALGS.oll` and `ALGS.pll`. Algorithm choices are worth a look by a person who solves: any can be swapped for a favourite without touching the solver.
 
 ## Template
 

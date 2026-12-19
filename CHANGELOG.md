@@ -2,6 +2,17 @@
 
 All notable changes to Lastlayer, newest first. Version numbers follow **major.minor.patch**: major = redesign, minor = features (each queue item takes the next minor version), patch = fixes. Each version's headline ends with its queue ID, and its **Screens** line lists every screen it changed by ID, or says none.
 
+## 0.3.0 · 19 Dec 2026
+*A solver that teaches: every step a person can follow (Q03)*
+
+- Lastlayer can now solve any cube the way its lessons teach, stage by stage, and say in one line what each step does. Foundation follows the beginner method: white cross one edge at a time, white corners, middle layer, then the yellow cross, lining up edges, placing corners and twisting them. Intermediate plans the cross in at most 8 moves, then F2L pairs, 2-look OLL and 2-look PLL.
+- It starts at the first stage that isn't finished, so someone stuck on the last layer starts there, and it first turns the cube white side down if needed.
+- Lastlayer's own algorithm list: the Foundation sequences, 41 F2L cases worked out by our own search (not copied from a site), 9 OLL and 6 PLL algorithms, each with a permanent ID for Practise and the warm-up to use later.
+- Tested on 2,000 random cubes at each level on every run: every stage ends where it should, about 160 moves for Foundation and 80 for Intermediate. If a step ever came out wrong, the solver says so instead of teaching it.
+- Nothing on screen changes yet: the guided step that shows these arrives with Q05.
+
+Screens: none
+
 ## 0.2.0 · 18 Dec 2026
 *A cube the app can trust: the model, the square check and scrambles (Q02)*
 
