@@ -115,7 +115,7 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 ## Q04 · Screens: Home, Learn, Settings
 
 > **Render:** 19 Dec 2026, 19:56 · Ivan: "Render q4 and once rendered , build" · scope: exactly as below, from the version 1 Blueprint and prototype 1.3 (screens A, E, G and the Settings sheet).
-> **Build:** 19 Dec 2026, 19:56 · Ivan, same message · awaiting.
+> **Build:** 19 Dec 2026, 19:56 · Ivan, same message · shipped as 0.4.0.
 
 **Builder:** Claude · **Repo:** imperialfox/lastlayer, `main` at 0.3.0 · **Needs:** Q01 (shipped as 0.1.0) · **Effort guessed:** Medium · **Version:** 0.4.0
 
@@ -141,6 +141,15 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 **Done when:** a fresh start shows LL-005 and each answer lands on LL-001 with the right level and starting widget; the level picker, Learn and Show Expert are saved through a reload; holding a widget shows its explanation; every screen carries its ID; the full suite passes on GitHub.
 
 **Checks:** quick tests while building, new `tests/test_home.py`, `test_data.py` for the settings, the full suite once before pushing.
+
+### Debrief
+
+- **How it was built:** `js/content.js` (`LESSONS`) holds every level's stages with a permanent id (`foundation.cross` …), goal picture, count and explanation; `js/settings.js` holds the saved settings (`SET`), LL-003, LL-004 and LL-005; `js/app.js` draws LL-001 and LL-002, the tab bar and gear, LL-006 and pull to refresh. Every part is a kit part: segmented control (23), tiles as list rows (35) with the hold (46) and popover (44), sheets (41), the cover (43), switch (21), toast (49), the tab bar (4) and a glass circle (12) for the gear.
+- **Within scope:** Settings › Levels is a second sheet over Settings. Where you start opens LL-005 again, closable this time. "Start here" marks the first unseen stage of the picked level from where the answer starts (none on Foundation for "Yes"). The gear is a plain glass circle, not the kit's search circle, which would open the search field. Closing LL-005 without answering on first open asks again next time. Flows F-01 and F-02 take their IDs with Q05, when their steps exist.
+- **Screens changed:** LL-001, LL-002, LL-003, LL-004, LL-005, LL-006 (all new).
+- **Tests:** new `test_home.py`; `test_layout.py` now checks the main button, tab bar and gear on screen at every size and Learn too. Full suite in Chromium locally; WebKit on GitHub.
+- **For your iPhone:** pull down on Solve to update; answer the first question; hold a stage widget (does 0.7 s feel right?); check the tab bar and gear sit well above the home indicator; try Settings › Levels.
+- **Left for later:** Q05 makes Solve my cube, Just the last layer and the lessons work, and marks stages Seen.
 
 ## Template
 

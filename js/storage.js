@@ -26,7 +26,7 @@ const MIGRATE = {};
 const blank = () => ({ format: STORE.FORMAT, settings: {}, seen: [], tests: [], warmups: [] });
 let D = blank(); // the data in use
 let READY = false; // true once loaded: nothing saves before that, so a slow load can never be saved over
-let DROPPED = 0; // records dropped on the last load, for Settings to mention (from Q04)
+let DROPPED = 0; // records dropped on the last load, mentioned at the foot of Settings (LL-003, Q04)
 
 function readRaw() {
   try {

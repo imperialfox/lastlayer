@@ -16,7 +16,7 @@ How the app is built, for whoever works on it next. Facts about this app live he
 |---|---|
 | `index.html` | Head tags (no zoom, safe areas, Home Screen app, launch images), the launch screen, `#app`, `#layer`, the version, and the scripts in load order |
 | `css/parts-kit.css`, `js/parts-kit.js` | The parts kit 1.4.0, pinned and never edited ([Parts kit](#parts-kit)) |
-| `css/app.css` | Lastlayer's styles: the page, safe areas, the launch screen, the empty Home |
+| `css/app.css` | Lastlayer's styles: the page, safe areas, the launch screen, the screens (Q04) |
 | `js/register.js` | The screen register and `SCR.mark` ([Screen IDs](#screen-ids)) |
 | `js/parts.settings.js` | The kit's settings, one line per decision with its ID ([Decisions](#decisions)) |
 | `js/motion.js` | `MOTION`: the app's helpers on the kit's springs, speed and Reduce Motion |
@@ -27,7 +27,9 @@ How the app is built, for whoever works on it next. Facts about this app live he
 | `js/algs.js` | `ALGS`: Lastlayer's own algorithm list, with permanent case IDs ([Teaching solver](#teaching-solver-q03)) |
 | `js/solver.js` | `SOLVER`: solves a cube stage by stage the way the lessons teach, with a line of explanation per step |
 | `js/scramble.js`, `js/scramble.worker.js` | `SCRAMBLE`: scrambles from cubejs in a web worker, with a stand-in until it's ready |
-| `js/app.js` | `render()`: draws `#app` (the empty Home at 0.1.0) |
+| `js/content.js` | `LESSONS`: every level's stages, their permanent ids, pictures and explanations, and the first open answers ([Home, Learn and Settings](#home-learn-and-settings-q04)) |
+| `js/settings.js` | `SET` (the saved settings), Settings (LL-003), Levels (LL-004) and First open (LL-005) |
+| `js/app.js` | `render()`: Solve (LL-001) and Learn (LL-002), the tab bar and gear, widget explanations (LL-006), pull to refresh |
 | `js/boot.js` | Starts the app: loads data behind the launch screen, draws, fades the launch screen, registers `sw.js`. Always last |
 | `sw.js` | Offline support ([Offline](#offline)) |
 | `vendor/cubejs/` | cubejs 1.3.2, pinned, loaded only by the scramble worker |
@@ -38,7 +40,7 @@ How the app is built, for whoever works on it next. Facts about this app live he
 
 ### Load order
 
-`register.js` → `parts-kit.js` → `parts.settings.js` → `motion.js` → `storage.js` → `helpers.js` → `cube.js` → `check.js` → `algs.js` → `solver.js` → `scramble.js` → `app.js` → `boot.js`. The worker and the cubejs files are listed in `index.html` as `prefetch` links with their `?v=`, so the offline copy saves them with each version. New feature files go before `boot.js`.
+`register.js` → `parts-kit.js` → `parts.settings.js` → `motion.js` → `storage.js` → `helpers.js` → `cube.js` → `check.js` → `algs.js` → `solver.js` → `scramble.js` → `content.js` → `settings.js` → `app.js` → `boot.js`. The worker and the cubejs files are listed in `index.html` as `prefetch` links with their `?v=`, so the offline copy saves them with each version. New feature files go before `boot.js`.
 
 ## Saved data
 
@@ -47,7 +49,10 @@ Everything stays on the device. `js/storage.js` loads it, checks it and saves it
 | Key or record | What it holds | Since | In backups | Retired |
 |---|---|---|---|---|
 | `lastlayer` | All app data as one JSON object: `format` (1), `settings`, `seen`, `tests`, `warmups` | 0.1.0 | yes (from Q09) | |
-| `lastlayer` › `settings` | Starting point, level, Show Expert, look and splits defaults (filled from Q04, Q07) | 0.1.0 | yes | |
+| `lastlayer` › `settings` | The settings, one field each (look and splits defaults from Q07) | 0.1.0 | yes | |
+| `lastlayer` › `settings` › `start` | The first open answer: `new`, `last-layer` or `solver` (unset until answered) | 0.4.0 | yes | |
+| `lastlayer` › `settings` › `level` | Home's level picker: `foundation`, `intermediate` or `advanced` | 0.4.0 | yes | |
+| `lastlayer` › `settings` › `showExpert` | Settings › Levels › Show Expert level: `true` or `false` (absent = off) | 0.4.0 | yes | |
 | `lastlayer` › `seen` | `[{ id, date }]`: stages and cases marked Seen (from Q05, Q06) | 0.1.0 | yes | |
 | `lastlayer` › `tests` | `[{ id, date, scramble, solves: [{ ms, splits? }] }]`: speed tests (from Q07) | 0.1.0 | yes | |
 | `lastlayer` › `warmups` | `[{ date }]`: days a warm-up was done, for the weekly count (from Q08) | 0.1.0 | yes | |
@@ -65,7 +70,7 @@ Everything stays on the device. `js/storage.js` loads it, checks it and saves it
 
 ## Screen IDs
 
-Every screen, sheet and overlay has a permanent ID, `LL-001` onwards, in `js/register.js`; its main parts have names (`LL-001 › solve-button`) and the main journeys have flow IDs (`F-01`). The register is empty at 0.1.0: Q04 builds the first screens and takes LL-001 onwards in the order planned in [HANDOFF › Version 1 Blueprint](HANDOFF.md#version-1-blueprint).
+Every screen, sheet and overlay has a permanent ID, `LL-001` onwards, in `js/register.js`; its main parts have names (`LL-001 › solve-button`) and the main journeys have flow IDs (`F-01`). Q04 built LL-001 to LL-006; later screens take the next numbers in the order planned in [HANDOFF › Version 1 Blueprint](HANDOFF.md#version-1-blueprint).
 
 - Each screen's root element gets `data-screen` from `SCR.mark(el, key)`; a key missing from the register shows `LL-???` and a console warning.
 - Each entry: `id`, `name`, `key`, `area`, `code`, `aliases`, `docs` (a heading in this file or the README), `status` (`Live` or `Retired in x.y`) and `parts`.
@@ -143,7 +148,26 @@ No screens; the guided step (Q05), Practise (Q06) and the warm-up (Q08) stand on
 - **Safety:** every stage is checked against its goal before it's returned; if one failed, the answer is `{ ok: false, code: 'solver' }` and nothing is taught.
 - **The algorithm list** (`ALGS`): every algorithm is for white underneath, case at the front and right. Case ids (`f2l-01`…`f2l-41`, `oll-sune`, `pll-ua`…) are permanent: seen marks and practice times will refer to them, so never reuse or renumber one; a better algorithm for the same case replaces the `alg`. The F2L table comes from `tools/f2l.js` (shortest in R, U and F that keeps the cross and other slots, then the easiest to do among those up to two moves longer); rerun it and paste over `ALGS.f2l` if `cube.js`'s square numbers ever change.
 
-## Offline
+## Home, Learn and Settings (Q04)
+
+The first screens, from prototype 1.3. Every part is a parts kit part; nothing here writes a timing (D07, D20).
+
+| ID | Screen | How it opens |
+|---|---|---|
+| LL-001 | Solve (Home): level picker, Solve my cube, Just the last layer, Your path, the hold hint (D31, without the warm-up and Your time until Q08 and Q07) | The Solve tab |
+| LL-002 | Learn: a heading and four widgets per level; Expert only with Show Expert on (D03, D04, D08) | The Learn tab |
+| LL-003 | Settings: Where you start, Levels, the version | The gear beside the tab bar (D09), a sheet |
+| LL-004 | Levels: Show Expert level | Settings › Levels, a second sheet |
+| LL-005 | First open: "Can you solve a cube?" (D25) | At launch while `settings.start` is unset, or Settings › Where you start; the kit's cover |
+| LL-006 | Widget explanation (D11, D12) | Holding a stage widget for the kit's 700 ms; the kit's popover |
+
+- **Widgets** are kit list rows laid out as tiles, `.ll-widget` with `data-stage` (a `LESSONS` stage id). The line under the name: `Seen` when `seen` holds the stage's id (marked from Q05), `Start here` on the first unseen stage of that level from where the first open answer starts (Foundation's Last layer for "I get stuck on the last layer"; nothing on Foundation for "Yes"), else its count or a dash. Advanced and Expert say "Coming in a later version" (Blueprint 1a).
+- **Stage ids** (`foundation.cross` … `expert.fmc`) are permanent, like case ids: seen marks refer to them.
+- **Not built yet:** Solve my cube, Just the last layer and the lessons show a toast that they arrive in the next version; they become real with Q05. The Practise tab joins with Q06, Your time with Q07, the warm-up widget with Q08.
+- **First open answers** set `start` and `level`: Not yet and Last layer → Foundation, Yes → Intermediate (until Q07's speed test can follow it).
+- **The gear** is a glass circle (12), 64 pt like the tab bar, 8 pt to its right. Not the kit's `.pk-search-circle`: that opens the search field.
+- **Pull to refresh** (`pullToRefresh`, `refresh`): pulled 70 pt from the top of Solve or Learn (rubber band to 110 pt), it re-reads the data, redraws, and fetches the page; if it says a newer `APP_VERSION`, it reloads into it (the offline helper has already saved it). Not while an overlay is open.
+
 
 `sw.js` is Suki's service worker. Opening the app answers from the saved copy at once and saves the newest version in the background for the next launch; an update check (pull to refresh, from Q04) goes to the network first. A version is only saved once the page and every `?v=` file it lists have downloaded. With no signal, or no answer within 4 s, the saved copy is used. `CACHE` is `lastlayer-v1`; raise it only when the cache's shape changes. Files under `vendor/` are saved like `js/` and `css/` when `index.html` lists them with `?v=` (Q02).
 
@@ -166,10 +190,11 @@ The tests drive the real app, served from `localhost` as GitHub Pages would serv
 | `test_parts.py` | The pinned kit and cubejs against their checksums, the kit's docs beside it and its version, the load order, every settings line naming its decision, no problems, no differences, motion off reaching the kit |
 | `test_screens.py` | The register's shape, IDs and order, docs links to real headings, every screen on the page registered, flows naming real screens, a missing entry showing `LL-???` |
 | `test_data.py` | A fresh start, every record type and unknown fields through a load and save, bad records dropped one by one, wrong shapes, unreadable data copied aside, a newer format, no save before loading |
+| `test_home.py` | First open and its three answers, Home's order and Your path, the level picker, holding a widget, the toasts, Learn and Show Expert, Settings, settings through a reload and with unknown values, pull to refresh's redraw and version check |
 | `test_cube.py` | Every move and its inverse, 1,000 random sequences against cubejs, notation in and out, the stage goals held different ways, real cubes passing the check and every kind of impossible cube naming a square, the 21-square view, scrambles from the worker and the stand-in when it can't start |
 | `test_solver.py` | Every algorithm in `js/algs.js` solving its case, the 41 F2L cases where the table says, where the solver starts, white turned underneath, impossible cubes refused, 2,000 random cubes at each level with every stage ending in its goal and only moves a person makes, the planned cross at most 8 moves |
 | `test_offline.py` | Opening with no connection after one visit, scrambles from the worker offline, a new version opening on the next launch, and working offline too |
-| `test_layout.py` | iPhone (390, 375, on its side), iPad both ways and Mac, light and dark: no sideways scroll, no undefined, NaN or null, the launch screen gone, the kit's background; a screenshot each |
+| `test_layout.py` | iPhone (390, 375, on its side), iPad both ways and Mac, light and dark: no sideways scroll, no undefined, NaN or null, the launch screen gone, the kit's background, Solve my cube, the tab bar and gear on screen with the gear 8 pt away, Learn too; a screenshot each |
 
 ### Known test issues
 

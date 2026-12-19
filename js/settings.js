@@ -1,0 +1,111 @@
+/* Lastlayer · settings.js (0.4.0, Q04)
+   The saved settings (lastlayer › settings), the Settings sheet (LL-003), Settings › Levels (LL-004) and the first open
+   question (LL-005).
+   - Settings saved: start ('new' | 'last-layer' | 'solver', the first open answer, D25), level ('foundation' |
+     'intermediate' | 'advanced', Home's level picker, D13) and showExpert (true | false, D04). A value this version
+     doesn't know reads as unset, but stays saved as it is; unknown settings are kept (MAINTAINING › Saved data).
+   - Every change saves at once; a save that fails says so in a toast, and the change still shows until the next launch.
+   Plain script (not a module): files share one global scope and load in the order listed in index.html. */
+const SET = {
+  START: ['new', 'last-layer', 'solver'],
+  LEVEL: ['foundation', 'intermediate', 'advanced'],
+  start: () => (SET.START.includes(D.settings.start) ? D.settings.start : null),
+  level() {
+    if (SET.LEVEL.includes(D.settings.level)) return D.settings.level;
+    const s = LESSONS.starts.find((x) => x.id === SET.start());
+    return s ? s.level : 'foundation';
+  },
+  showExpert: () => D.settings.showExpert === true,
+  // change one setting and save it
+  put(k, v) {
+    D.settings[k] = v;
+    if (!save()) Parts.toast('This change couldn’t be saved on this device.', { name: 'Save failed toast' });
+  },
+};
+
+// LL-003 · Settings: a sheet from the gear circle (D09). It says if any saved records were dropped on loading
+function openSettings() {
+  const st = LESSONS.starts.find((x) => x.id === SET.start());
+  const s = Parts.sheet({
+    key: 'settings',
+    title: 'Settings',
+    name: 'LL-003 · Settings',
+    html:
+      '<div class="ll-settings">' +
+      '<div class="pk-section-head">Your path</div>' +
+      '<div class="pk-list">' +
+      '<button class="pk-row" data-name="start-row" data-act="start"><span class="pk-row-text">Where you start</span><span class="pk-row-value">' +
+      esc(st ? st.short : 'Not chosen') +
+      '</span><span class="pk-chev" aria-hidden="true"></span></button>' +
+      '<button class="pk-row" data-name="levels-row" data-act="levels"><span class="pk-row-text">Levels</span><span class="pk-chev" aria-hidden="true"></span></button>' +
+      '</div>' +
+      '<div class="pk-section-foot">Where you start is your answer to “Can you solve a cube?”.</div>' +
+      '<p class="ll-version" data-name="version-line">Lastlayer ' + esc(APP_VERSION) + ' · ' + esc(RELEASE_DATE) + '</p>' +
+      '</div>',
+  });
+  SCR.mark(s.el, 'settings');
+  s.body.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-act]');
+    if (!b) return;
+    if (b.dataset.act === 'start') {
+      s.close();
+      firstOpen(true);
+    }
+    if (b.dataset.act === 'levels') openLevels();
+  });
+  return s;
+}
+
+// LL-004 · Levels: Show Expert level, off by default (D04); Expert is mentioned nowhere else (D08)
+function openLevels() {
+  const s = Parts.sheet({
+    key: 'levels',
+    title: 'Levels',
+    name: 'LL-004 · Levels',
+    html:
+      '<div class="pk-list"><div class="pk-row pk-switch-row" data-name="Row: Show Expert level"><span class="pk-row-text">Show Expert level</span>' +
+      '<span class="pk-switch' + (SET.showExpert() ? ' on' : '') + '" role="switch" aria-checked="' + SET.showExpert() + '" aria-label="Show Expert level" data-name="expert-switch"><span class="pk-switch-knob"></span></span></div></div>' +
+      '<div class="pk-section-foot">Blindfolded solving and full last-layer sets. For players who can already solve the cube with ease.</div>',
+  });
+  SCR.mark(s.el, 'levels');
+  s.body.querySelector('.pk-switch').addEventListener('pk:change', (e) => {
+    SET.put('showExpert', !!e.detail.on);
+    e.target.setAttribute('aria-checked', String(!!e.detail.on));
+    drawLearn();
+  });
+  return s;
+}
+
+// LL-005 · First open (D25): the kit's full-screen cover with three answers. Shown until answered; from Settings it
+// can be changed (again = true), and then it can also be closed without answering
+function firstOpen(again) {
+  const c = Parts.cover({
+    title: 'Can you solve a cube?',
+    name: 'LL-005 · First open',
+    html:
+      '<p class="pk-section-foot ll-cover-lede">Your answer sets where your path starts.</p>' +
+      '<div class="ll-answers">' +
+      LESSONS.starts
+        .map(
+          (a) =>
+            '<button class="pk-row ll-answer' + (again && a.id === SET.start() ? ' ll-picked' : '') + '" data-start="' + a.id + '" data-name="answer-' + (a.id === 'solver' ? 'yes' : a.id === 'new' ? 'not-yet' : a.id) + '">' +
+            facePic(a.pic) +
+            '<span class="ll-col"><span class="ll-wname">' + esc(a.name) + '</span><span class="ll-wsub">' + esc(a.sub) + '</span></span></button>'
+        )
+        .join('') +
+      '</div>' +
+      '<p class="pk-section-foot">You can change this later in Settings.</p>',
+  });
+  SCR.mark(c.el, 'first-open');
+  c.body.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-start]');
+    if (!b) return;
+    const a = LESSONS.starts.find((x) => x.id === b.dataset.start);
+    D.settings.level = a.level;
+    SET.put('start', a.id);
+    U.tab = 'home';
+    render();
+    c.close();
+  });
+  return c;
+}

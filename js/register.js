@@ -9,10 +9,25 @@
    - A part is written 'LL-001 › solve-button': lower case with hyphens, what it is, never where it sits.
    - Flows: { id: 'F-01', name, steps: ['LL-005', 'answer-not-yet', 'LL-001', …], status }.
    - Public: screen names and code keys only, never personal data.
-   Empty at 0.1.0: Q01 builds no screens. Home (LL-001) arrives with Q04. */
+   Q04 (0.4.0) built the first screens, LL-001 to LL-006. */
 const REGISTER = {
   prefix: 'LL',
-  screens: [],
+  screens: [
+    { id: 'LL-001', name: 'Solve', key: 'home', area: 'Solve tab', code: 'js/app.js › drawHome', aliases: ['Home', 'A · Solve'], docs: 'MAINTAINING.md#home-learn-and-settings-q04', status: 'Live',
+      parts: ['level-picker', 'solve-button', 'last-layer-button', 'path-widgets', 'stage-widget', 'hold-hint'] },
+    { id: 'LL-002', name: 'Learn', key: 'learn', area: 'Learn tab', code: 'js/app.js › drawLearn', aliases: ['E · Learn'], docs: 'MAINTAINING.md#home-learn-and-settings-q04', status: 'Live',
+      parts: ['large-title', 'level-heading', 'stage-widget'] },
+    { id: 'LL-003', name: 'Settings', key: 'settings', area: 'Settings sheet', code: 'js/settings.js › openSettings', aliases: ['Settings sheet'], docs: 'MAINTAINING.md#home-learn-and-settings-q04', status: 'Live',
+      parts: ['start-row', 'levels-row', 'version-line'] },
+    { id: 'LL-004', name: 'Levels', key: 'levels', area: 'Settings', code: 'js/settings.js › openLevels', aliases: [], docs: 'MAINTAINING.md#home-learn-and-settings-q04', status: 'Live',
+      parts: ['expert-switch'] },
+    { id: 'LL-005', name: 'First open', key: 'first-open', area: 'Full-screen cover', code: 'js/settings.js › firstOpen', aliases: ['G · First open'], docs: 'MAINTAINING.md#home-learn-and-settings-q04', status: 'Live',
+      parts: ['answer-not-yet', 'answer-last-layer', 'answer-yes'] },
+    { id: 'LL-006', name: 'Widget explanation', key: 'explain', area: 'Popover', code: 'js/app.js › explain', aliases: [], docs: 'MAINTAINING.md#home-learn-and-settings-q04', status: 'Live',
+      parts: ['explanation-text'] },
+  ],
+  // the tab bar and the gear circle are on every tab; they are named parts of LL-001 and LL-002 in the code
+  // (tab-bar, settings-button). Flows F-01 onwards take their IDs with Q05, when their steps exist
   flows: [],
 };
 

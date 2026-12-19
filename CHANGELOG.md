@@ -2,6 +2,19 @@
 
 All notable changes to Lastlayer, newest first. Version numbers follow **major.minor.patch**: major = redesign, minor = features (each queue item takes the next minor version), patch = fixes. Each version's headline ends with its queue ID, and its **Screens** line lists every screen it changed by ID, or says none.
 
+## 0.4.0 · 19 Dec 2026
+*The first screens: Solve, Learn, Settings and the first question (Q04)*
+
+- The first time it opens, Lastlayer asks "Can you solve a cube?": Not yet, I get stuck on the last layer, or Yes. The answer sets your level and where your path starts, and can be changed in Settings.
+- Solve (Home): the level picker (Foundation, Intermediate, Advanced), Solve my cube, Just the last layer, and Your path, four stage widgets two to a row. Each shows its goal as a small cube face and says Seen, Start here, a dash or its case count.
+- Learn: every level as a heading with its four widgets. Advanced says it comes in a later version, and Expert appears only when switched on in Settings › Levels.
+- Touch and hold any stage to see what it does, in a short formal explanation.
+- Settings is the gear beside the tab bar: Where you start, Levels, and the version.
+- Pull down on Solve or Learn to refresh and pick up a new version.
+- Solve my cube, Just the last layer and the lessons say they arrive in the next version (Q05). The level, the answer and Show Expert are saved on the device.
+
+Screens: LL-001, LL-002, LL-003, LL-004, LL-005, LL-006
+
 ## 0.3.0 · 19 Dec 2026
 *A solver that teaches: every step a person can follow (Q03)*
 

@@ -35,7 +35,7 @@ def run(b, t):
 
     offline(app)
     pg.reload(); ready(pg)
-    ok('being set up' in pg.inner_text('#app') and pg.evaluate("D.seen.length") == 1, 'with no connection, Lastlayer still opens, with its saved data')
+    ok('Solve my cube' in pg.inner_text('#app') and pg.evaluate("D.seen.length") == 1, 'with no connection, Lastlayer still opens, with its saved data')
     # Q02: the scramble worker and its cubejs copy were saved with the version, so random-state scrambles work offline too
     pg.evaluate("SCRAMBLE.start()")
     pg.wait_for_function("SCRAMBLE.state() !== 'starting' && (SCRAMBLE.state() === 'failed' || SCRAMBLE.waiting() > 0)", timeout=60000)
