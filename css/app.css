@@ -648,21 +648,29 @@ body {
   width: 20px;
   z-index: 5;
 }
-/* Play's speed: the kit's segmented control under Back and Play */
+/* Play's speed: one small glass button under Back and Play ("Play speed · Normal"); tapped, the kit's segmented
+   control opens under it, and folds away again once a speed is picked */
 .ll-speed {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   position: relative;
   z-index: 4;
 }
-.ll-speed-label {
+.ll-speed-toggle {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
   font-size: 13px;
+  font-weight: 600;
   color: var(--fg2);
-  white-space: nowrap;
 }
 .ll-speeds {
-  flex: 1;
+  align-self: stretch;
+}
+.ll-speeds[hidden] {
+  display: none;
 }
 .ll-movetext {
   text-align: center;

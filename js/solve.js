@@ -132,8 +132,9 @@ const SOLVE = (() => {
       '<button class="pk-row pk-tap" data-act="back" data-name="back-tile" aria-label="Previous move">' + svg('back', 30) + '<span class="ll-wname">Back</span></button>' +
       '<button class="pk-row pk-tap" data-act="play" data-name="play-tile"></button>' +
       '</div>' +
-      '<div class="ll-speed"><span class="ll-speed-label" id="llSpeedLabel">Play speed</span>' +
-      '<div class="pk-seg ll-speeds" data-name="speed-picker" role="group" aria-labelledby="llSpeedLabel"><span class="pk-seg-ind"></span>' +
+      // Play's speed, folded into one small button until tapped (Ivan, 20 Dec 2026: cleaner)
+      '<div class="ll-speed"><button class="pk-btn pk-glass pk-press ll-speed-toggle" data-name="speed-button" aria-expanded="false" aria-controls="llSpeeds"></button>' +
+      '<div class="pk-seg ll-speeds" id="llSpeeds" data-name="speed-picker" role="group" aria-label="Play speed" hidden><span class="pk-seg-ind"></span>' +
       SPEEDS.map((x) => '<button data-speed="' + x.id + '">' + x.name + '</button>').join('') +
       '</div></div>' +
       '</div></section>';
@@ -454,7 +455,15 @@ const SOLVE = (() => {
   }
 
   // the speed picker shows the saved speed
-  function drawSpeed() {
+  function drawSpeed(open) {
+    const pg = $('pgStep'),
+      tg = pg.querySelector('.ll-speed-toggle'),
+      seg = pg.querySelector('.ll-speeds');
+    if (open !== undefined) {
+      seg.hidden = !open;
+      tg.setAttribute('aria-expanded', String(open));
+    }
+    tg.textContent = 'Play speed · ' + speedNow().name;
     const now = speedNow().id;
     $('pgStep').querySelectorAll('.ll-speeds button').forEach((b) => {
       b.classList.toggle('on', b.dataset.speed === now);
@@ -478,7 +487,7 @@ const SOLVE = (() => {
     let swallow = null; // the button whose own click to ignore, because its press already counted
     const zl = pg.querySelector('.ll-zl'),
       zr = pg.querySelector('.ll-zr');
-    const own = (el) => el.closest('a, input, .pk-seg, .pk-switch, [data-pop], .ll-backedge');
+    const own = (el) => el.closest('a, input, .pk-seg, .pk-switch, [data-pop], .ll-backedge, .ll-speed-toggle');
     const ACTS = '#pgStep [data-act="next"], #pgStep [data-act="back"], #pgStep [data-act="play"]';
     const clear = () => {
       if (t && t.z) t.z.classList.remove('ll-down');
@@ -603,6 +612,15 @@ const SOLVE = (() => {
       if (!ev.target.closest('.ll-speeds')) return;
       SET.put('playSpeed', SPEEDS[ev.detail.index].id);
       drawSpeed();
+      // folds away again once the knob has landed
+      setTimeout(() => drawSpeed(false), MOTION.dur('gentle'));
+    });
+    $('pgStep').querySelector('.ll-speed-toggle').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const seg = $('pgStep').querySelector('.ll-speeds'),
+        open = seg.hidden;
+      drawSpeed(open);
+      if (open) seg.scrollIntoView({ block: 'nearest', behavior: MOTION.on() ? 'smooth' : 'auto' });
     });
     document.addEventListener('pk:push', dockAway);
     document.addEventListener('pk:pop', dockAway);

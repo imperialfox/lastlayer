@@ -117,8 +117,14 @@ def run(b, t):
     t.ok(pg.evaluate("SOLVE.G.j") == 0, 'and Back counts once too')
 
     # Play's speed: four speeds, Normal at first, saved (0.5.1)
-    t.ok(pg.locator('#pgStep .ll-speeds button.on').inner_text() == 'Normal', 'Play speed starts at Normal')
+    t.ok(pg.locator('#pgStep .ll-speeds').is_hidden() and pg.locator('#pgStep .ll-speed-toggle').inner_text() == 'Play speed · Normal', 'Play speed is folded into one button, at Normal')
+    j0 = pg.evaluate("SOLVE.G.j")
+    pg.click('#pgStep .ll-speed-toggle')
+    t.ok(pg.locator('#pgStep .ll-speeds').is_visible() and pg.evaluate("SOLVE.G.j") == j0, 'tapping it opens the speeds, without moving on')
+    t.ok(pg.locator('#pgStep .ll-speeds button.on').inner_text() == 'Normal', 'with Normal picked')
     pg.click('#pgStep .ll-speeds button[data-speed="fast"]')
+    pg.wait_for_function("document.querySelector('#pgStep .ll-speeds').hidden")
+    t.ok(pg.locator('#pgStep .ll-speed-toggle').inner_text() == 'Play speed · Fast', 'picking one folds it away, showing the speed')
     t.ok(json.loads(pg.evaluate(READ, 'lastlayer'))['settings'].get('playSpeed') == 'fast', 'a speed picked is saved')
     t.ok(pg.locator('#pgStep .ll-speeds button.on').inner_text() == 'Fast', 'and shows as picked')
 
