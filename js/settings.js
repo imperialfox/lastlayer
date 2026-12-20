@@ -1,6 +1,8 @@
 /* Lastlayer · settings.js (0.4.0, Q04)
    The saved settings (lastlayer › settings), the Settings sheet (LL-003), Settings › Levels (LL-004) and the first open
    question (LL-005).
+   - showIds (true | false, 0.5.1): Show screen IDs, the label in the corner (SCR.label, register.js). playSpeed
+     ('slow' | 'steady' | 'normal' | 'fast', 0.5.1): Play's speed on the guided step (SOLVE.SPEEDS).
    - Settings saved: start ('new' | 'last-layer' | 'solver', the first open answer, D25), level ('foundation' |
      'intermediate' | 'advanced', Home's level picker, D13) and showExpert (true | false, D04). A value this version
      doesn't know reads as unset, but stays saved as it is; unknown settings are kept (MAINTAINING › Saved data).
@@ -16,6 +18,7 @@ const SET = {
     return s ? s.level : 'foundation';
   },
   showExpert: () => D.settings.showExpert === true,
+  showIds: () => D.settings.showIds === true, // 0.5.1, off unless switched on
   // change one setting and save it
   put(k, v) {
     D.settings[k] = v;
@@ -40,10 +43,19 @@ function openSettings() {
       '<button class="pk-row" data-name="levels-row" data-act="levels"><span class="pk-row-text">Levels</span><span class="pk-chev" aria-hidden="true"></span></button>' +
       '</div>' +
       '<div class="pk-section-foot">Where you start is your answer to “Can you solve a cube?”.</div>' +
+      '<div class="pk-section-head">Appearance</div>' +
+      '<div class="pk-list"><div class="pk-row pk-switch-row" data-name="Row: Show screen IDs"><span class="pk-row-text">Show screen IDs</span>' +
+      '<span class="pk-switch' + (SET.showIds() ? ' on' : '') + '" role="switch" aria-checked="' + SET.showIds() + '" aria-label="Show screen IDs" data-name="screen-ids-switch"><span class="pk-switch-knob"></span></span></div></div>' +
+      '<div class="pk-section-foot">A small label in the corner with each screen’s ID, such as LL-001, for pointing at a screen in a note.</div>' +
       '<p class="ll-version" data-name="version-line">Lastlayer ' + esc(APP_VERSION) + ' · ' + esc(RELEASE_DATE) + '</p>' +
       '</div>',
   });
   SCR.mark(s.el, 'settings');
+  s.body.querySelector('[data-name="screen-ids-switch"]').addEventListener('pk:change', (e) => {
+    SET.put('showIds', !!e.detail.on);
+    e.target.setAttribute('aria-checked', String(!!e.detail.on));
+    SCR.label();
+  });
   s.body.addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-act]');
     if (!b) return;

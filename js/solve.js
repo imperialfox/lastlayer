@@ -68,6 +68,17 @@ const SOLVE = (() => {
     LETTERS.map((k) => '<button data-k="' + k + '" data-c="' + dc(k) + '" role="radio" aria-label="' + cap(CUBE.COLOURS[k]) + '"></button>').join('') +
     '</div>';
 
+  // ---------- Play's speeds (saved as settings.playSpeed) ----------
+  // turn: how long each turn takes, as a share of the kit's gentle spring; gap: the pause after it, in ms before the
+  // kit's speed. Slow leaves time to make each move on a cube in your hands; Fast is for watching a step go by.
+  const SPEEDS = [
+    { id: 'slow', name: 'Slow', turn: 1.6, gap: 2200 },
+    { id: 'steady', name: 'Steady', turn: 1.25, gap: 1000 },
+    { id: 'normal', name: 'Normal', turn: 1, gap: 250 },
+    { id: 'fast', name: 'Fast', turn: 0.6, gap: 60 },
+  ];
+  const speedNow = () => SPEEDS.find((x) => x.id === D.settings.playSpeed) || SPEEDS[2];
+
   // ---------- the pages ----------
   let pages = null;
   function mount() {
@@ -81,7 +92,9 @@ const SOLVE = (() => {
       '<div class="ll-pushbody">' +
       '<p class="ll-t2" data-name="face-instruction"></p><p class="ll-sub" data-name="face-hint"></p>' +
       '<div class="ll-banner ll-wrong-banner" data-name="check-message" hidden><span class="ll-dot"></span><span></span></div>' +
-      '<div class="ll-face-big" data-name="face-squares"></div>' +
+      '<div class="ll-face-frame"><div class="ll-face-big" data-name="face-squares"></div>' +
+      ['top', 'right', 'bottom', 'left'].map((e) => '<i class="ll-edge-cue ll-cue-' + e + '" data-name="edge-cue" aria-hidden="true"></i>').join('') +
+      '</div>' +
       '<div class="ll-net" data-name="faces-entered"></div>' +
       palette() +
       '<p class="ll-foot ll-centre">Pick a colour, then tap the squares.</p>' +
@@ -104,7 +117,8 @@ const SOLVE = (() => {
       '<div class="ll-zones" data-name="tap-zones" aria-hidden="true">' +
       '<div class="ll-zone ll-zl"><div class="ll-zfl"></div><span class="ll-zch">' + svg('chevL', 28) + '</span></div>' +
       '<div class="ll-zone ll-zr"><div class="ll-zfl"></div><span class="ll-zch">' + svg('chevR', 28) + '</span></div></div>' +
-      '<div class="ll-pushbody">' +
+      '<div class="ll-backedge" data-name="swipe-back-edge" aria-hidden="true"></div>' +
+      '<div class="ll-pushbody ll-nosel" data-own-gesture>' +
       '<div class="ll-prog" data-name="move-bars"></div>' +
       '<div class="ll-banner" data-name="skipped-banner" hidden><span class="ll-dot ll-good"></span><span></span></div>' +
       '<p class="ll-stagename" data-name="stage-title"></p>' +
@@ -112,17 +126,22 @@ const SOLVE = (() => {
       '<div class="ll-moves" data-name="moves"></div>' +
       '<p class="ll-movetext" data-name="move-words" aria-live="polite"></p>' +
       '<p class="ll-explain ll-steptext" data-name="explanation"></p>' +
+      '<div class="ll-spacer"></div>' +
+      '<button class="pk-btn pk-cta pk-solid pk-press-solid ll-cta" data-act="next" data-name="next-move-button">Next move</button>' +
       '<div class="ll-transport">' +
       '<button class="pk-row pk-tap" data-act="back" data-name="back-tile" aria-label="Previous move">' + svg('back', 30) + '<span class="ll-wname">Back</span></button>' +
       '<button class="pk-row pk-tap" data-act="play" data-name="play-tile"></button>' +
       '</div>' +
-      '<div class="ll-spacer"></div>' +
-      '<button class="pk-btn pk-cta pk-solid pk-press-solid ll-cta" data-act="next" data-name="next-move-button">Next move</button>' +
+      '<div class="ll-speed"><span class="ll-speed-label" id="llSpeedLabel">Play speed</span>' +
+      '<div class="pk-seg ll-speeds" data-name="speed-picker" role="group" aria-labelledby="llSpeedLabel"><span class="pk-seg-ind"></span>' +
+      SPEEDS.map((x) => '<button data-speed="' + x.id + '">' + x.name + '</button>').join('') +
+      '</div></div>' +
       '</div></section>';
     document.body.appendChild(pages);
     SCR.mark($('pgEnter'), 'enter');
     SCR.mark($('pgLast'), 'last-layer');
     SCR.mark($('pgStep'), 'step');
+    drawSpeed();
     G.view = CUBE3D.make($('pgStep').querySelector('[data-name="cube-3d"]'));
     CUBE3D.paint(G.view, CUBE.SOLVED);
     wire();
@@ -141,13 +160,15 @@ const SOLVE = (() => {
   // ---------- LL-007 · Enter your cube ----------
   // the faces in the order they're asked for, how to hold the cube for each, and the CUBE face each one is
   const FACES = [
-    { c: 'Y', f: 'U', title: 'Hold yellow on top, green facing you', hint: 'Look down at the top face. Green is nearest you.' },
-    { c: 'G', f: 'F', title: 'Now look at the green face', hint: 'Keep yellow on top.' },
-    { c: 'O', f: 'R', title: 'Turn the cube to the orange face', hint: 'Turn it to the left, keeping yellow on top.' },
-    { c: 'B', f: 'B', title: 'Turn the cube to the blue face', hint: 'Turn it to the left again, keeping yellow on top.' },
-    { c: 'R', f: 'L', title: 'Turn the cube to the red face', hint: 'Turn it to the left again, keeping yellow on top.' },
-    { c: 'W', f: 'D', title: 'Tip the cube to see the white face', hint: 'Turn back to green, then tip the bottom towards you. Green is at the top.' },
+    { c: 'Y', f: 'U', title: 'Hold yellow on top, green facing you', hint: 'Look down at the top face. Green is nearest you.', edges: 'BOGR' },
+    { c: 'G', f: 'F', title: 'Now look at the green face', hint: 'Keep yellow on top.', edges: 'YOWR' },
+    { c: 'O', f: 'R', title: 'Turn the cube to the orange face', hint: 'Turn it to the left, keeping yellow on top.', edges: 'YBWG' },
+    { c: 'B', f: 'B', title: 'Turn the cube to the blue face', hint: 'Turn it to the left again, keeping yellow on top.', edges: 'YRWO' },
+    { c: 'R', f: 'L', title: 'Turn the cube to the red face', hint: 'Turn it to the left again, keeping yellow on top.', edges: 'YGWB' },
+    { c: 'W', f: 'D', title: 'Tip the cube to see the white face', hint: 'Turn back to green, then tip the bottom towards you, so green is at the top.', edges: 'GOBR' },
   ];
+  // edges: the colours of the centres next to the face, as you hold it (top, right, bottom, left). They show as thin
+  // bars round the nine squares, so the face can only be read one way round (the tests check them against CUBE)
   // where each face sits in the small unfolded cube: row and column of a 3 × 4 grid
   const NET = { U: [1, 2], L: [2, 1], F: [2, 2], R: [2, 3], B: [2, 4], D: [3, 2] };
   const E = { faces: FACES.map((f) => [...'....'].concat([f.c], [...'....'])), face: 0, furthest: 0, paint: 'Y', wrong: null };
@@ -170,6 +191,7 @@ const SOLVE = (() => {
     pg.querySelector('[data-name="face-pill"]').textContent = 'Face ' + (E.face + 1) + ' of 6';
     pg.querySelector('[data-name="face-instruction"]').textContent = F.title;
     pg.querySelector('[data-name="face-hint"]').textContent = F.hint;
+    pg.querySelectorAll('.ll-edge-cue').forEach((el, k) => (el.dataset.c = dc(F.edges[k])));
     pg.querySelector('[data-name="face-squares"]').innerHTML = E.faces[E.face]
       .map((k, i) => {
         const fixed = i === 4,
@@ -334,7 +356,8 @@ const SOLVE = (() => {
     [...prog.children].forEach((b, i) => b.style.setProperty('--pk-v', i < G.j ? 100 : 0));
     const mv = pg.querySelector('[data-name="moves"]');
     mv.classList.toggle('ll-many', c.moves.length > 8);
-    mv.innerHTML = c.moves.map((m, i) => '<span class="' + (i < G.j ? 'll-done' : i === G.j ? 'll-now' : '') + '">' + esc(label(m)) + '</span>').join('');
+    // a move lights up once you've pressed Next for it (done); the one to make now has a grey pulsing dot above it
+    mv.innerHTML = c.moves.map((m, i) => '<span class="' + (i < G.j ? 'll-done' : i === G.j ? 'll-now' : 'll-next') + '">' + esc(label(m)) + '</span>').join('');
     const last = G.j === c.moves.length;
     pg.querySelector('[data-name="move-words"]').textContent = !last
       ? say(c.moves[G.j])
@@ -369,14 +392,14 @@ const SOLVE = (() => {
   }
 
   // one move forwards (d = 1) or back (d = -1); at the end of a step, forwards goes on to the next step
-  async function go(d) {
+  async function go(d, k) {
     const c = cur();
     if (!c) return;
     if (d > 0) {
       if (G.j < c.moves.length) {
         const m = c.moves[G.j++];
         drawStep();
-        const p = CUBE3D.turn(G.view, m);
+        const p = CUBE3D.turn(G.view, m, k);
         markSeen();
         await p;
       } else if (G.k < G.steps.length - 1) {
@@ -420,52 +443,111 @@ const SOLVE = (() => {
     G.playing = true;
     drawStep();
     while (G.playing && G.j < cur().moves.length) {
-      await go(1);
-      const gap = MOTION.on() ? MOTION.dur('gentle') * 0.4 : MOTION.dur('gentle');
+      const sp = speedNow();
+      await go(1, sp.turn);
+      // with motion off the turn jumps, so the pause also takes the turn's time and the pace stays the same
+      const gap = (sp.gap + (MOTION.on() ? 0 : MOTION.dur('gentle') * sp.turn)) * (MOTION.speed() || 1);
       if (gap > 0 && G.playing && G.j < cur().moves.length) await new Promise((r) => setTimeout(r, gap));
     }
     G.playing = false;
     drawStep();
   }
 
+  // the speed picker shows the saved speed
+  function drawSpeed() {
+    const now = speedNow().id;
+    $('pgStep').querySelectorAll('.ll-speeds button').forEach((b) => {
+      b.classList.toggle('on', b.dataset.speed === now);
+      b.setAttribute('aria-pressed', String(b.dataset.speed === now));
+    });
+    Parts.refresh();
+  }
+
   /* tap zones (D18, D19, D21), from prototype 1.3: the whole guided step, like stories. Left half back, right half
-     next. Buttons and other controls keep their own taps; a finger that moves more than the kit's 10 pt is a swipe
-     (so the kit's swipe back still works). The half lights up, its chevron shows and the cube leans 4 pt that way on the
-     kit's press and release springs (all in app.css, kit values only). */
-  const LEAN = 4;
+     next. The half lights up and its chevron shows (in app.css, kit values only); the cube stays still (Ivan, 20 Dec
+     2026: the nudge was distracting).
+     Sloppy taps count (Ivan, 20 Dec 2026): a finger that drags before it lets go is still a tap on the half it went
+     down on, and the half stays lit while it's held, so the tap always feels taken. Only a real scroll of the page
+     cancels it. The kit's swipe back works from the left edge (.ll-backedge) and the back button, not from the middle of
+     the page, so a drag can never close the guided step by mistake.
+     Next move, Back and Play are the same: let go anywhere near the button (within SLOP) and it counts, even after a
+     drag off it. Keyboard presses still come as clicks. */
+  const SLOP = 24;
   function tapZones(pg) {
     let t = null;
+    let swallow = null; // the button whose own click to ignore, because its press already counted
     const zl = pg.querySelector('.ll-zl'),
-      zr = pg.querySelector('.ll-zr'),
-      lean = pg.querySelector('.ll-lean');
-    const own = (el) => el.closest('button, a, input, .pk-btn, .pk-seg, .pk-switch, [data-own-gesture]');
+      zr = pg.querySelector('.ll-zr');
+    const own = (el) => el.closest('a, input, .pk-seg, .pk-switch, [data-pop], .ll-backedge');
+    const ACTS = '#pgStep [data-act="next"], #pgStep [data-act="back"], #pgStep [data-act="play"]';
     const clear = () => {
-      if (!t) return;
-      t.z.classList.remove('ll-down');
-      lean.classList.remove('ll-press');
-      lean.style.translate = '0 0';
+      if (t && t.z) t.z.classList.remove('ll-down');
       t = null;
+    };
+    const fire = (tt) => {
+      if (tt.b) {
+        swallow = { b: tt.b, at: Date.now() };
+        act(tt.b.dataset.act);
+      } else {
+        stop();
+        go(tt.d);
+      }
     };
     pg.addEventListener('pointerdown', (e) => {
       if (e.button > 0 || own(e.target)) return;
+      const b = e.target.closest('button');
+      if (b && !b.matches(ACTS)) return;
       const r = pg.getBoundingClientRect(),
         d = e.clientX - r.left < r.width / 2 ? -1 : 1;
-      t = { d, x: e.clientX, y: e.clientY, z: d < 0 ? zl : zr };
-      t.z.classList.add('ll-down');
-      lean.classList.add('ll-press');
-      lean.style.translate = d * LEAN + 'px 0';
+      t = { id: e.pointerId, d, b, z: b ? null : d < 0 ? zl : zr, top: pg.scrollTop };
+      if (t.z) t.z.classList.add('ll-down');
     });
-    pg.addEventListener('pointermove', (e) => {
-      if (t && Math.hypot(e.clientX - t.x, e.clientY - t.y) > ((Parts.N && Parts.N.holdMove) || 10)) clear();
-    });
-    pg.addEventListener('pointerup', () => {
-      if (!t) return;
-      const d = t.d;
+    pg.addEventListener('pointerup', (e) => {
+      if (!t || e.pointerId !== t.id) return;
+      const tt = t;
       clear();
-      stop();
-      go(d);
+      if (Math.abs(pg.scrollTop - tt.top) > 2) return;
+      if (tt.b) {
+        const r = tt.b.getBoundingClientRect();
+        if (e.clientX < r.left - SLOP || e.clientX > r.right + SLOP || e.clientY < r.top - SLOP || e.clientY > r.bottom + SLOP) return;
+      }
+      fire(tt);
     });
-    pg.addEventListener('pointercancel', clear);
+    // the browser took the finger (it may be starting a scroll): count it unless the page really scrolled
+    pg.addEventListener('pointercancel', (e) => {
+      if (!t || e.pointerId !== t.id) return;
+      const tt = t;
+      clear();
+      setTimeout(() => {
+        if (Math.abs(pg.scrollTop - tt.top) <= 2) fire(tt);
+      }, 120);
+    });
+    // a button's click after its press already counted is ignored; a click with no press (a keyboard) counts
+    pg.addEventListener(
+      'click',
+      (e) => {
+        const b = e.target.closest && e.target.closest(ACTS);
+        if (!b) return;
+        e.stopPropagation();
+        if (swallow && swallow.b === b && Date.now() - swallow.at < 800) {
+          swallow = null;
+          return;
+        }
+        act(b.dataset.act);
+      },
+      true
+    );
+  }
+  function act(a) {
+    if (a === 'next') {
+      stop();
+      go(1);
+    }
+    if (a === 'back') {
+      stop();
+      go(-1);
+    }
+    if (a === 'play') play();
   }
 
   function wire() {
@@ -515,21 +597,17 @@ const SOLVE = (() => {
         } else checkEntered();
       }
       if (act === 'check-last') checkLast();
-      if (act === 'next') {
-        stop();
-        go(1);
-      }
-      if (act === 'back') {
-        stop();
-        go(-1);
-      }
-      if (act === 'play') play();
     });
     $('pgStep').addEventListener('pk:pop', () => stop());
+    $('pgStep').addEventListener('pk:change', (ev) => {
+      if (!ev.target.closest('.ll-speeds')) return;
+      SET.put('playSpeed', SPEEDS[ev.detail.index].id);
+      drawSpeed();
+    });
     document.addEventListener('pk:push', dockAway);
     document.addEventListener('pk:pop', dockAway);
     tapZones($('pgStep'));
   }
 
-  return { mount, openEnter, openLast, openLesson, LESSON_OF, FACES, LL_AT, G, E, L, go, say };
+  return { mount, openEnter, openLast, openLesson, LESSON_OF, FACES, LL_AT, SPEEDS, G, E, L, go, say };
 })();

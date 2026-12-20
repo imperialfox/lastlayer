@@ -69,8 +69,9 @@ const CUBE3D = (() => {
     if (v.busy) v.busy();
   }
 
-  // turn one move ({ m, n } from CUBE.parse) from the cube v shows; resolves once it has landed and been repainted
-  function turn(v, mv) {
+  // turn one move ({ m, n } from CUBE.parse) from the cube v shows; resolves once it has landed and been repainted.
+  // k (Play's speed, from 0.6 to 1.6) stretches the gentle spring's length; left out, it's the spring as it is
+  function turn(v, mv, k) {
     settle(v);
     const after = CUBE.apply(v.s, mv.m + ['', '', '2', "'"][mv.n]);
     const t = CUBE.turnOf(mv.m);
@@ -91,7 +92,9 @@ const CUBE3D = (() => {
         done();
       };
       v.busy = finish;
-      a = MOTION.animate(group, [{ transform: 'rotate3d(0,1,0,0deg)' }, { transform: cssTurn(t.axis, mv.n) }], { spring: 'gentle', fill: 'forwards' });
+      const o = { spring: 'gentle', fill: 'forwards' };
+      if (k && k !== 1 && MOTION.speed() > 0) Object.assign(o, { ms: (MOTION.dur('gentle') / MOTION.speed()) * k, easing: MOTION.ease('gentle') });
+      a = MOTION.animate(group, [{ transform: 'rotate3d(0,1,0,0deg)' }, { transform: cssTurn(t.axis, mv.n) }], o);
       if (a) a.onfinish = finish;
       else finish();
     });

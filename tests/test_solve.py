@@ -37,6 +37,12 @@ def run(b, t):
     t.ok(not bad, 'every move turns the 3D cube the way CUBE turns the squares' + (f': {bad}' if bad else ''))
     t.ok(pg.evaluate("document.querySelectorAll('#pgStep .ll-sticker').length") == 54, 'the 3D cube has 54 stickers')
 
+    # ---- LL-007 · the bars round each face: the colours of the centres next to it, as you hold it (0.5.1) ----
+    bad = pg.evaluate("""(()=>{const out=[];SOLVE.FACES.forEach(F=>{const f=CUBE.FACES.indexOf(F.f);
+      [1,5,7,3].forEach((i,k)=>{const P=CUBE.POS[f*9+i],N=CUBE.NRM[f*9+i];const d=P.map((v,j)=>v-N[j]);
+        const g=CUBE.FACES.findIndex((_,h)=>CUBE.NRM[h*9+4].join()===d.join());if(CUBE.SOLVED[g*9+4]!==F.edges[k])out.push(F.c+k)})});return out})()""")
+    t.ok(not bad, 'each face’s edge bars match the cube as the words say to hold it' + (f': {bad}' if bad else ''))
+
     # ---- LL-007 · Enter your cube, square by square ----
     pg.click('[data-name="solve-button"]')
     t.ok(pg.evaluate(OPEN) == 'LL-007', 'Solve my cube opens LL-007 · Enter your cube')
@@ -76,8 +82,18 @@ def run(b, t):
     first = pg.evaluate("CUBE.print(CUBE.parse(SOLVE.G.steps[0].step.moves).slice(0,1))")
     t.ok(pg.evaluate("SOLVE.G.view.s") == pg.evaluate(f"CUBE.apply('{before}', \"{first}\")"), f'Next move turns the 3D cube by the first move ({first})')
     t.ok(pg.evaluate("getComputedStyle(document.querySelector('#pgStep .ll-prog .pk-progress i')).getPropertyValue('--pk-v').trim()") == '100', 'its bar fills')
+    st = pg.evaluate("[...document.querySelectorAll('#pgStep .ll-moves span')].slice(0,2).map(e=>e.className)")
+    t.ok(st[0] == 'll-done' and (len(st) == 1 or st[1] == 'll-now'), f'a move lights up once Next is pressed for it, and the dot moves to the next one ({st})')
     pg.click('#pgStep [data-act="back"]')
     t.ok(pg.evaluate("SOLVE.G.view.s") == before, 'Back turns it back')
+    dot = pg.evaluate("(()=>{const e=document.querySelector('#pgStep .ll-moves .ll-now');const d=getComputedStyle(e,'::before');return [e.parentElement.firstElementChild===e, d.content!=='none'&&d.width==='7px', getComputedStyle(e).color===getComputedStyle(document.querySelector('#pgStep .ll-moves .ll-next')||e).color]})()")
+    t.ok(dot[0] and dot[1], 'the move to make now has the grey dot above it, and is not lit until Next (0.5.1)')
+    sel = pg.evaluate("[getComputedStyle(document.querySelector('#pgStep [data-name=\"move-words\"]')).userSelect, getComputedStyle(document.querySelector('#pgStep [data-name=\"explanation\"]')).userSelect]")
+    t.ok(sel == ['none', 'none'], f'the move text and explanation can’t be selected by a long press ({sel})')
+    order = pg.evaluate("[...document.querySelectorAll('#pgStep .ll-pushbody > *')].map(e=>e.dataset.name||e.className).filter(n=>/next-move|transport|speed/.test(n))")
+    t.ok(order[0] == 'next-move-button', f'Next move sits above Back and Play ({order})')
+    lean = pg.evaluate("getComputedStyle(document.querySelector('#pgStep .ll-lean')).transitionProperty")
+    t.ok('translate' not in lean, 'the cube no longer leans when a half is tapped')
 
     # tap zones (D18, D21): the right half is next, the left half back; a drag is not a tap
     box = pg.locator('#pgStep .ll-stage').bounding_box()
@@ -87,10 +103,24 @@ def run(b, t):
     pg.mouse.click(box['x'] + 20, y)
     t.ok(pg.evaluate("SOLVE.G.j") == 0, 'tapping the left half goes back')
     pg.mouse.move(box['x'] + box['width'] - 20, y); pg.mouse.down(); pg.mouse.move(box['x'] + box['width'] - 20, y + 40, steps=4); pg.mouse.up()
-    t.ok(pg.evaluate("SOLVE.G.j") == 0, 'a finger that moves more than 10 pt is not a tap')
+    t.ok(pg.evaluate("SOLVE.G.j") == 1, 'a tap that drags before letting go still counts, on the half it went down on (0.5.1)')
+    pg.click('#pgStep [data-act="back"]')
     pg.mouse.click(box['x'] + box['width'] / 2 + 10, box['y'] - 30)
     t.ok(pg.evaluate("SOLVE.G.j") == 1, 'the zones cover the whole screen, not just the cube')
     pg.click('#pgStep [data-act="back"]')
+
+    # a press on Next that drags off it before letting go still counts (0.5.1)
+    nb = pg.locator('#pgStep [data-act="next"]').bounding_box()
+    pg.mouse.move(nb['x'] + 30, nb['y'] + 20); pg.mouse.down(); pg.mouse.move(nb['x'] + 30, nb['y'] + nb['height'] + 14, steps=4); pg.mouse.up()
+    t.ok(pg.evaluate("SOLVE.G.j") == 1, 'a press on Next move that slides just off it still counts, once')
+    pg.click('#pgStep [data-act="back"]')
+    t.ok(pg.evaluate("SOLVE.G.j") == 0, 'and Back counts once too')
+
+    # Play's speed: four speeds, Normal at first, saved (0.5.1)
+    t.ok(pg.locator('#pgStep .ll-speeds button.on').inner_text() == 'Normal', 'Play speed starts at Normal')
+    pg.click('#pgStep .ll-speeds button[data-speed="fast"]')
+    t.ok(json.loads(pg.evaluate(READ, 'lastlayer'))['settings'].get('playSpeed') == 'fast', 'a speed picked is saved')
+    t.ok(pg.locator('#pgStep .ll-speeds button.on').inner_text() == 'Fast', 'and shows as picked')
 
     # Play plays the rest of the step, then stops (D16)
     pg.click('#pgStep [data-act="play"]')

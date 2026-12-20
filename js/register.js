@@ -18,7 +18,7 @@ const REGISTER = {
     { id: 'LL-002', name: 'Learn', key: 'learn', area: 'Learn tab', code: 'js/app.js › drawLearn', aliases: ['E · Learn'], docs: 'MAINTAINING.md#home-learn-and-settings-q04', status: 'Live',
       parts: ['large-title', 'level-heading', 'stage-widget'] },
     { id: 'LL-003', name: 'Settings', key: 'settings', area: 'Settings sheet', code: 'js/settings.js › openSettings', aliases: ['Settings sheet'], docs: 'MAINTAINING.md#home-learn-and-settings-q04', status: 'Live',
-      parts: ['start-row', 'levels-row', 'version-line'] },
+      parts: ['start-row', 'levels-row', 'screen-ids-switch', 'version-line'] },
     { id: 'LL-004', name: 'Levels', key: 'levels', area: 'Settings', code: 'js/settings.js › openLevels', aliases: [], docs: 'MAINTAINING.md#home-learn-and-settings-q04', status: 'Live',
       parts: ['expert-switch'] },
     { id: 'LL-005', name: 'First open', key: 'first-open', area: 'Full-screen cover', code: 'js/settings.js › firstOpen', aliases: ['G · First open'], docs: 'MAINTAINING.md#home-learn-and-settings-q04', status: 'Live',
@@ -26,11 +26,11 @@ const REGISTER = {
     { id: 'LL-006', name: 'Widget explanation', key: 'explain', area: 'Popover', code: 'js/app.js › explain', aliases: [], docs: 'MAINTAINING.md#home-learn-and-settings-q04', status: 'Live',
       parts: ['explanation-text'] },
     { id: 'LL-007', name: 'Enter your cube', key: 'enter', area: 'Pushed page from Solve', code: 'js/solve.js › drawEnter', aliases: ['B · Enter your cube'], docs: 'MAINTAINING.md#enter-cube-and-guided-step-q05', status: 'Live',
-      parts: ['back-button', 'face-pill', 'face-instruction', 'face-hint', 'check-message', 'face-squares', 'faces-entered', 'colour-palette', 'next-button'] },
+      parts: ['back-button', 'face-pill', 'face-instruction', 'face-hint', 'check-message', 'face-squares', 'edge-cue', 'faces-entered', 'colour-palette', 'next-button'] },
     { id: 'LL-008', name: 'Just the last layer', key: 'last-layer', area: 'Pushed page from Solve', code: 'js/solve.js › drawLast', aliases: ['C · Just the last layer'], docs: 'MAINTAINING.md#enter-cube-and-guided-step-q05', status: 'Live',
       parts: ['back-button', 'square-count-pill', 'check-message', 'last-layer-squares', 'colour-palette', 'check-button'] },
     { id: 'LL-009', name: 'Guided step', key: 'step', area: 'Pushed page', code: 'js/solve.js › drawStep', aliases: ['D · Guided step'], docs: 'MAINTAINING.md#enter-cube-and-guided-step-q05', status: 'Live',
-      parts: ['back-button', 'stage-pill', 'tap-zones', 'move-bars', 'skipped-banner', 'stage-title', 'cube-area', 'cube-3d', 'moves', 'move-words', 'explanation', 'back-tile', 'play-tile', 'next-move-button'] },
+      parts: ['back-button', 'stage-pill', 'tap-zones', 'move-bars', 'skipped-banner', 'stage-title', 'cube-area', 'cube-3d', 'moves', 'move-words', 'explanation', 'next-move-button', 'back-tile', 'play-tile', 'speed-picker', 'swipe-back-edge'] },
   ],
   // the tab bar and the gear circle are on every tab; they are named parts of LL-001 and LL-002 in the code
   // (tab-bar, settings-button)
@@ -51,5 +51,50 @@ const SCR = {
     el.setAttribute('data-screen', s ? s.id : REGISTER.prefix + '-???');
     el.setAttribute('data-screen-key', key);
     return s;
+  },
+  /* Show screen IDs (Settings, LL-003; 0.5.1, as in Vocal Sessions' Settings › Appearance): every screen showing, by
+     ID, in a small grey label in the top corner just below the bar (#scrid), bottom to top: the tab, then any pushed
+     pages, then a sheet, cover or popover over them ("LL-001 · LL-007 · LL-009"). Off unless switched on. It follows
+     the page by itself (one watcher on the document), so no screen has to remember to update it. */
+  shown() {
+    const vis = (el) => el && !el.hidden && !el.classList.contains('pk-leaving');
+    const out = [];
+    const tab = ['pgHome', 'pgLearn'].map((id) => document.getElementById(id)).find(vis);
+    if (tab && tab.dataset.screen) out.push(tab.dataset.screen);
+    document.querySelectorAll('#pages .pk-push.pk-on[data-screen]').forEach((el) => out.push(el.dataset.screen));
+    const layer = document.getElementById('layer');
+    if (layer) layer.querySelectorAll('[data-screen]').forEach((el) => vis(el) && out.push(el.dataset.screen));
+    return out;
+  },
+  watcher: null,
+  label() {
+    let el = document.getElementById('scrid');
+    const on = typeof SET !== 'undefined' && SET.showIds();
+    if (!on) {
+      if (el) el.remove();
+      if (SCR.watcher) SCR.watcher.disconnect();
+      SCR.watcher = null;
+      return;
+    }
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'scrid';
+      el.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(el);
+    }
+    const text = SCR.shown().join(' · ');
+    if (el.textContent !== text) el.textContent = text;
+    if (!SCR.watcher) {
+      let queued = false;
+      SCR.watcher = new MutationObserver(() => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          queued = false;
+          SCR.label();
+        });
+      });
+      SCR.watcher.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'data-screen'] });
+    }
   },
 };

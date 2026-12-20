@@ -113,12 +113,14 @@ body {
 }
 
 /* the small face pictures: the cube's colours are Lastlayer's own named values (Apple's system colours, as in the
-   prototype), and a square that doesn't matter is the kit's fill */
+   prototype, except yellow and orange), and a square that doesn't matter is the kit's fill. 0.5.1: yellow is a
+   lemon yellow and orange a deeper orange, pulled apart because Apple's two were hard to tell apart on a cube
+   (Ivan, 20 Dec 2026) */
 :root {
-  --ll-y: #ffcc00;
+  --ll-y: #ffe100;
   --ll-w: #ffffff;
   --ll-r: #ff3b30;
-  --ll-o: #ff9500;
+  --ll-o: #ff7a00;
   --ll-g: #34c759;
   --ll-b: #007aff;
 }
@@ -167,6 +169,25 @@ body {
   margin: 0;
   font-size: 15px;
   line-height: 1.4;
+}
+
+/* Show screen IDs (Settings, LL-003; as in Vocal Sessions): the screens showing, by ID, in a small grey label in the
+   top corner just below the bar. Taps go through it */
+#scrid {
+  position: fixed;
+  top: calc(var(--sat) + 60px);
+  right: max(8px, env(safe-area-inset-right, 0px));
+  z-index: 300;
+  pointer-events: none;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: var(--fg2);
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
 }
 
 /* LL-003 · Settings */
@@ -315,14 +336,45 @@ body {
 }
 
 /* the cube's colours on squares, stickers and the small net: data-c is a colour letter, n not filled in */
-:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button)[data-c='n'] { background: var(--fill); }
-:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button)[data-c='x'] { background: var(--sep); }
-:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button)[data-c='y'] { background: var(--ll-y); }
-:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button)[data-c='w'] { background: var(--ll-w); }
-:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button)[data-c='r'] { background: var(--ll-r); }
-:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button)[data-c='o'] { background: var(--ll-o); }
-:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button)[data-c='g'] { background: var(--ll-g); }
-:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button)[data-c='b'] { background: var(--ll-b); }
+:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button, .ll-edge-cue)[data-c='n'] { background: var(--fill); }
+:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button, .ll-edge-cue)[data-c='x'] { background: var(--sep); }
+:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button, .ll-edge-cue)[data-c='y'] { background: var(--ll-y); }
+:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button, .ll-edge-cue)[data-c='w'] { background: var(--ll-w); }
+:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button, .ll-edge-cue)[data-c='r'] { background: var(--ll-r); }
+:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button, .ll-edge-cue)[data-c='o'] { background: var(--ll-o); }
+:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button, .ll-edge-cue)[data-c='g'] { background: var(--ll-g); }
+:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button, .ll-edge-cue)[data-c='b'] { background: var(--ll-b); }
+
+/* which way round the face is: a thin bar on each side in the colour of the centre next to it (0.5.1) */
+.ll-face-frame {
+  position: relative;
+  align-self: center;
+  padding: 12px;
+}
+.ll-face-frame .ll-face-big {
+  margin: 0;
+}
+.ll-edge-cue {
+  position: absolute;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 0.5px var(--sep);
+}
+.ll-cue-top,
+.ll-cue-bottom {
+  left: 24px;
+  right: 24px;
+  height: 5px;
+}
+.ll-cue-top { top: 2px; }
+.ll-cue-bottom { bottom: 2px; }
+.ll-cue-left,
+.ll-cue-right {
+  top: 24px;
+  bottom: 24px;
+  width: 5px;
+}
+.ll-cue-left { left: 2px; }
+.ll-cue-right { right: 2px; }
 
 /* colour entry: 72 pt squares (D17: big, for a hand holding a cube), the centre fixed */
 .ll-face-big {
@@ -485,21 +537,13 @@ body {
   background: var(--surface);
   overflow: hidden;
 }
-/* the cube leans 4 pt toward the tapped half: out on the kit's press spring, back on its release spring (D19) */
+/* the cube's holder: it stays still when a half is tapped (0.5.1, Ivan: the 4 pt lean of D19 was distracting) */
 .ll-lean {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  translate: 0 0;
-  transition: translate var(--dur-release) var(--ease-release);
-}
-.ll-lean.ll-press {
-  transition: translate var(--dur-press) var(--ease-press);
-}
-.motion-reduced .ll-lean {
-  translate: 0 0 !important;
 }
 .ll-scene {
   width: 200px;
@@ -553,11 +597,72 @@ body {
   font-size: 22px;
   gap: 4px 10px;
 }
+.ll-moves > span {
+  position: relative;
+  padding-top: 10px;
+}
+/* 0.5.1: a move lights up once Next has been pressed for it; the move to make now is plain, with a grey dot pulsing
+   above it; the moves still to come are dimmer */
 .ll-moves .ll-done {
-  color: var(--fg3);
+  color: var(--accent);
 }
 .ll-moves .ll-now {
-  color: var(--accent);
+  color: var(--fg);
+}
+.ll-moves .ll-next {
+  color: var(--fg2);
+}
+.ll-moves .ll-now::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: var(--fg3);
+  animation: ll-pulse calc(1400ms * var(--pk-speed)) var(--ease-out) infinite alternate;
+}
+@keyframes ll-pulse {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0.35; transform: scale(0.7); }
+}
+.motion-reduced .ll-moves .ll-now::before,
+.motion-off .ll-moves .ll-now::before {
+  animation: none;
+}
+/* the guided step's words can't be selected or called up by a long press: taps on them are next and back */
+.ll-nosel,
+.ll-nosel * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* the kit's swipe back starts from this strip down the left edge (and the back button), not mid-page */
+.ll-backedge {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 20px;
+  z-index: 5;
+}
+/* Play's speed: the kit's segmented control under Back and Play */
+.ll-speed {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  z-index: 4;
+}
+.ll-speed-label {
+  font-size: 13px;
+  color: var(--fg2);
+  white-space: nowrap;
+}
+.ll-speeds {
+  flex: 1;
 }
 .ll-movetext {
   text-align: center;

@@ -29,4 +29,16 @@ def run(b, t):
     # an unregistered key stamps LL-??? and warns, so a missing entry shows up
     r = pg.evaluate("(()=>{const e=document.createElement('div');SCR.mark(e,'test:missing');return e.dataset.screen})()")
     t.ok(r == 'LL-???', 'a screen missing from the register shows LL-???')
+    # Show screen IDs (0.5.1): off at first; switched on in Settings, a label names every screen showing
+    t.ok(pg.locator('#scrid').count() == 0, 'no screen ID label until Show screen IDs is on')
+    pg.click('#dock .ll-gear')
+    pg.click('[data-name="screen-ids-switch"]')
+    pg.wait_for_timeout(100)
+    t.ok(pg.locator('#scrid').inner_text() == 'LL-001 · LL-003', f'Show screen IDs labels the screen and the sheet ({pg.locator("#scrid").inner_text()})')
+    t.ok(pg.evaluate("D.settings.showIds") is True, 'and is saved')
+    pg.reload(); pg.wait_for_function("READY")
+    pg.wait_for_timeout(100)
+    t.ok(pg.locator('#scrid').inner_text() == 'LL-001', 'it stays on after a reload, following the screen')
+    pg.evaluate("SOLVE.openLesson('foundation.cross')"); pg.wait_for_timeout(100)
+    t.ok(pg.locator('#scrid').inner_text() == 'LL-001 · LL-009', f'pushed pages join the label ({pg.locator("#scrid").inner_text()})')
     pg.context.close()

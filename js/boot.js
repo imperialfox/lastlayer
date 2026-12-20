@@ -11,6 +11,7 @@ async function boot() {
   const loading = loadData().catch(() => {});
   await Promise.race([loading, new Promise((r) => setTimeout(r, BOOT.CAP))]);
   render();
+  SCR.label(); // Show screen IDs, if it's on
   const s = $('splash'),
     k = MOTION.speed();
   if (s && k === 0) s.remove();
