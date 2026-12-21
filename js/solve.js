@@ -308,7 +308,7 @@ const SOLVE = (() => {
       if (at < 0) continue;
       const before = r.stages.slice(0, at).map((st) => st.moves).join(' ');
       const stages = r.stages.slice(at).filter((st) => LESSON_OF[level][st.id] === id);
-      const banner = at > 0 || f.L.stages[0].id !== id ? 'A sample cube, with the stages before this one already solved.' : 'A sample cube, mixed at random.';
+      const banner = at > 0 || f.L.stages[0].id !== id ? 'This is a sample cube with the stages before this one solved.' : 'This is a sample cube, mixed at random.';
       begin(CUBE.apply(mixed, before), level, stages, banner, id);
       return true;
     }
@@ -362,7 +362,7 @@ const SOLVE = (() => {
     if (!D.seen.some((r) => r.id === id)) {
       const d = new Date();
       D.seen.push({ id, date: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') });
-      if (!save()) Parts.toast('This change couldn’t be saved on this device.', { name: 'Save failed toast' });
+      if (!save()) Parts.toast("Lastlayer couldn't save this change on this device.", { name: 'Save failed toast' });
       drawHome();
       drawLearn();
     }

@@ -204,7 +204,7 @@ const SOLVER = (() => {
           return { moves: [y, u, ...Array(times).fill(ALGS.foundation.corner)].join(' '), a, b, times };
         });
         const best = cheapest(tries);
-        run.step(best.moves, `Places the white, ${C(best.a)} and ${C(best.b)} corner. Above its slot, repeat R U R' U' until it sits white side down.`, { alg: ALGS.foundation.corner, times: best.times });
+        run.step(best.moves, `Places the white, ${C(best.a)} and ${C(best.b)} corner. With the corner above its slot, repeat R U R' U' until it sits white side down.`, { alg: ALGS.foundation.corner, times: best.times });
       } else {
         // every corner left is in the bottom layer but wrong: lift one out to the top first
         const sq = todo[0];
@@ -264,8 +264,8 @@ const SOLVER = (() => {
       const made = goals.topCross(apply(s, pre + ' ' + ALGS.foundation.yellowCross)) ? 'completes the cross' : shape === 'dot' ? 'makes an L shape' : 'makes a line';
       const text = {
         dot: `With no yellow edges on top, F R U R' U' F' ${made}.`,
-        L: `${pre ? 'Turns the top until the yellow L points to the back and left' : 'With the yellow L at the back and left'}, F R U R' U' F' ${made}.`,
-        line: `${pre ? 'Turns the top until the yellow line goes from left to right' : 'With the yellow line going from left to right'}, F R U R' U' F' ${made}.`,
+        L: pre ? `Turns the top until the yellow L points to the back and left. F R U R' U' F' then ${made}.` : `With the yellow L at the back and left, F R U R' U' F' ${made}.`,
+        line: pre ? `Turns the top until the yellow line goes from left to right. F R U R' U' F' then ${made}.` : `With the yellow line going from left to right, F R U R' U' F' ${made}.`,
       }[shape];
       run.step(pre + ' ' + ALGS.foundation.yellowCross, text, { alg: ALGS.foundation.yellowCross, times: 1 });
     }

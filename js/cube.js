@@ -105,16 +105,16 @@ const CUBE = (() => {
           continue;
         }
         if (ch === ')' || ch === ']') {
-          if (ch !== close) fail('“' + ch + '” closes a bracket that was never opened.');
+          if (ch !== close) fail('"' + ch + '" closes a bracket that was never opened.');
           i++;
           return out;
         }
         let m = ch;
         if ('XYZ'.includes(m)) m = m.toLowerCase();
-        if (!LIKE[m]) fail('“' + ch + '” is not a move.');
+        if (!LIKE[m]) fail('"' + ch + '" is not a move.');
         i++;
         if (s[i] === 'w') {
-          if (!'URFDLB'.includes(m)) fail('“' + m + 'w” is not a move.');
+          if (!'URFDLB'.includes(m)) fail('"' + m + 'w" is not a move.');
           m = m.toLowerCase();
           i++;
         }
@@ -130,7 +130,7 @@ const CUBE = (() => {
         }
         if (n) out.push({ m, n });
       }
-      if (close) fail('A bracket was opened and never closed.');
+      if (close) fail('A bracket is never closed.');
       return out;
     }
     return seq('');

@@ -19,7 +19,7 @@ const SET = {
   // change one setting and save it
   put(k, v) {
     D.settings[k] = v;
-    if (!save()) Parts.toast('This change couldn’t be saved on this device.', { name: 'Save failed toast' });
+    if (!save()) Parts.toast("Lastlayer couldn't save this change on this device.", { name: 'Save failed toast' });
   },
 };
 
@@ -39,7 +39,7 @@ function openSettings() {
       '</span><span class="pk-chev" aria-hidden="true"></span></button>' +
       '<button class="pk-row" data-name="levels-row" data-act="levels"><span class="pk-row-text">Levels</span><span class="pk-chev" aria-hidden="true"></span></button>' +
       '</div>' +
-      '<div class="pk-section-foot">Where you start is your answer to “Can you solve a cube?”.</div>' +
+      '<div class="pk-section-foot">Where you start is your answer to "Can you solve a cube?"</div>' +
       '<p class="ll-version" data-name="version-line">Lastlayer ' + esc(APP_VERSION) + ' · ' + esc(RELEASE_DATE) + '</p>' +
       '</div>',
   });
@@ -65,7 +65,7 @@ function openLevels() {
     html:
       '<div class="pk-list"><div class="pk-row pk-switch-row" data-name="Row: Show Expert level"><span class="pk-row-text">Show Expert level</span>' +
       '<span class="pk-switch' + (SET.showExpert() ? ' on' : '') + '" role="switch" aria-checked="' + SET.showExpert() + '" aria-label="Show Expert level" data-name="expert-switch"><span class="pk-switch-knob"></span></span></div></div>' +
-      '<div class="pk-section-foot">Blindfolded solving and full last-layer sets. For players who can already solve the cube with ease.</div>',
+      '<div class="pk-section-foot">Adds blindfolded solving and the larger last layer sets, for people who already solve the cube with ease.</div>',
   });
   SCR.mark(s.el, 'levels');
   s.body.querySelector('.pk-switch').addEventListener('pk:change', (e) => {

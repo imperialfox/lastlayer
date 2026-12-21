@@ -110,14 +110,14 @@ const CUBE_CHECK = (() => {
       if (quick) return true;
       const dup = CENTRES.find((i, k) => CENTRES.slice(0, k).some((j) => s[j] === s[i]));
       if (dup !== undefined)
-        return fail('centres', dup, 'Two centre squares are ' + colour(s[dup]) + '. Each face’s centre is a different colour, so ' + where(dup) + ' looks wrong.');
+        return fail('centres', dup, 'Two centre squares are ' + colour(s[dup]) + ". Each face's centre is a different colour, so " + where(dup) + ' looks wrong.');
       // six colours, wrongly placed: name the centre whose swap with another puts them right
       let i = CENTRES[0];
       for (const a of CENTRES) for (const b of CENTRES) if (a < b && centresOk(swap(s, a, b)) && i === CENTRES[0]) i = a;
       return fail(
         'centres',
         i,
-        'The centres can’t sit like this on a standard cube, where white is opposite yellow, green opposite blue and red opposite orange. Check ' +
+        "The centres can't sit like this on a standard cube, where white is opposite yellow, green opposite blue and red opposite orange. Check " +
           where(i) +
           '.'
       );
@@ -151,7 +151,7 @@ const CUBE_CHECK = (() => {
       const pick = bestSwap(s, bad.sq);
       const why =
         bad.bad === 'mirror'
-          ? 'The ' + named(s, bad.sq) + ' corner has its colours in an order a real corner can’t have.'
+          ? 'The ' + named(s, bad.sq) + " corner has its colours in an order a real corner can't have."
           : 'No ' + bad.kind + ' on a real cube is ' + named(s, bad.sq) + '.';
       return fail('piece', pick.square, why + ' ' + cap(where(pick.square)) + ' looks wrong.');
     }
@@ -164,7 +164,7 @@ const CUBE_CHECK = (() => {
     }
 
     // what a cube put back together wrongly can do, but turning never can
-    const apart = ' A turned cube can’t do this, so a square was probably tapped wrongly.';
+    const apart = " A turned cube can't do this, so you probably tapped a square wrongly.";
     const corners = r.corners,
       edges = r.edges;
     if (edges.reduce((a, e) => a + e.flip, 0) % 2) {
@@ -240,7 +240,7 @@ const CUBE_CHECK = (() => {
     if (!p) return { ok: true, cube: s };
     const k = LL_SQUARES.indexOf(p.square);
     // a problem the 21 squares can't show (it would need a square in the first two layers) is still named on one of them
-    return { ...p, square: k >= 0 ? k : 4, text: p.text.replace(/([Tt])he (top|middle|bottom)-(left|middle|right) square on the (front|right|back|left) face/g, (m, t, row, col, f) => (row === 'top' ? t + 'he ' + col + ' square of the ' + f + ' face’s top row' : m)) };
+    return { ...p, square: k >= 0 ? k : 4, text: p.text.replace(/([Tt])he (top|middle|bottom)-(left|middle|right) square on the (front|right|back|left) face/g, (m, t, row, col, f) => (row === 'top' ? t + 'he ' + col + ' square of the ' + f + " face's top row" : m)) };
   }
 
   return { cube, lastLayer, LL_SQUARES, where };
