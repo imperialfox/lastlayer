@@ -235,7 +235,7 @@ The tests drive the real app, served from `localhost` as GitHub Pages would serv
 
 - The offline helper can take control after the page's last load on a busy machine; `test_offline.py` loads once more, as a phone would (from Suki).
 - Playwright can't block a web worker's own downloads (`route` doesn't see them), and a missing file is a console error in WebKit, so `test_cube.py` swaps in a worker that reports cubejs didn't load, to test the stand-in.
-- `test_solve.py`'s lesson check for the Foundation last layer now and then sees "Last layer · 2 of 4": the random sample cube already had its yellow cross. A rerun passes.
+- A lesson's sample cube is random, so the Foundation last layer can start at "Last layer · 2 of 4" when the yellow cross is already there; `test_solve.py` accepts any part of 4 there.
 - WebKit on GitHub's machines now and then falls over by itself; `run.py` gives a file whose browser fell over one more go there, shown as a warning (from Suki's Q32).
 
 ## Releasing
