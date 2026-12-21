@@ -55,6 +55,8 @@ Everything stays on the device. `js/storage.js` loads it, checks it and saves it
 | `lastlayer` › `settings` › `start` | The first open answer: `new`, `last-layer` or `solver` (unset until answered) | 0.4.0 | yes | |
 | `lastlayer` › `settings` › `level` | Home's level picker: `foundation`, `intermediate` or `advanced` | 0.4.0 | yes | |
 | `lastlayer` › `settings` › `showExpert` | Settings › Levels › Show Expert level: `true` or `false` (absent = off) | 0.4.0 | yes | |
+| `lastlayer` › `settings` › `showIds` | Settings › Show screen IDs: `true` or `false` (absent = off) | 0.5.3 | yes | |
+| `lastlayer` › `settings` › `playSpeed` | Play's speed on the guided step: `slow`, `steady`, `normal` or `fast` (absent = normal) | 0.5.3 | yes | |
 | `lastlayer` › `seen` | `[{ id, date }]`: stages (a `LESSONS` stage id, from 0.5.0) and cases (from Q06) marked Seen; date is `YYYY-MM-DD`, local | 0.1.0 | yes | |
 | `lastlayer` › `tests` | `[{ id, date, scramble, solves: [{ ms, splits? }] }]`: speed tests (from Q07) | 0.1.0 | yes | |
 | `lastlayer` › `warmups` | `[{ date }]`: days a warm-up was done, for the weekly count (from Q08) | 0.1.0 | yes | |
@@ -79,6 +81,7 @@ Every screen, sheet and overlay has a permanent ID, `LL-001` onwards, in `js/reg
 - IDs are never reused or renumbered. Anything removed stays, marked Retired. Renaming or moving a screen changes only its line.
 - Part names are lower case with hyphens and say what the part is, not where it sits (`done-button`, not `bottom-right-button`).
 - Every version's CHANGELOG section has a `Screens:` line listing the screens it changed, or `none`.
+- **Show screen IDs** (Settings, `settings.showIds`, D33): `SCR.label()` keeps `#scrid`, a small grey label in the top corner just below the bar, listing the screens showing bottom to top (`LL-001 · LL-007 · LL-009`). One watcher on the document keeps it up to date, so screens don't have to. Taps go through it.
 
 ## Parts kit
 
@@ -111,10 +114,10 @@ The decisions from the wireframes, flow and Blueprint (16 Nov to 18 Dec 2026). T
 | D15 | Practise is in version 1, last layer cases only |
 | D16 | The guided step waits for Next, with Play for autoplay |
 | D17 | Controls used mid-solve are big, so a hand holding a cube can't miss them |
-| D18 | Guided step tap zones: right half next move, left half back, with a subtle highlight and nudge |
+| D18 | Guided step tap zones: right half next move, left half back, with a subtle highlight (the cube's nudge was taken out in 0.5.3: Ivan found it distracting) |
 | D19 | Tap zone motion uses only the kit's curves and durations |
 | D20 | Every part takes its motion from the kit, with no differences; the cube turn uses the `gentle` spring |
-| D21 | Tap zones cover the whole guided step; a move over 10 pt is a swipe |
+| D21 | Tap zones cover the whole guided step. From 0.5.3 a tap that drags still counts, on the half it went down on, unless the page scrolled; swipe back starts only from the left edge or the back button |
 | D22 | Move progress bars at the top of the guided step, one per move |
 | D23 | Main buttons are boxy, with `--r-medium` corners |
 | D24 | Back and Play on the guided step are widget tiles |
@@ -126,6 +129,12 @@ The decisions from the wireframes, flow and Blueprint (16 Nov to 18 Dec 2026). T
 | D30 | Daily warm-up: 3 untimed cases, a weekly count, no streak, no reminders |
 | D31 | Home order: level picker, warm-up, Solve my cube, Just the last layer, Your path, Your time |
 | D32 | The warm-up has the guided step's tap zones |
+| D33 | Settings › Show screen IDs (off by default) puts the IDs of the screens showing in a small grey label in the corner, as in Vocal Sessions (0.5.3) |
+| D34 | The cube's yellow is #ffe100 and its orange #ff7a00, so the two are easy to tell apart (0.5.3) |
+| D35 | On the guided step, the move to make has a grey pulsing dot above it and is plain; a move lights up only once Next has been pressed for it (0.5.3) |
+| D36 | Next move sits above Back and Play; the move text can't be selected (0.5.3) |
+| D37 | Play has four speeds (Slow, Steady, Normal, Fast), saved, folded into one small button under Back and Play that opens when tapped (0.5.3) |
+| D38 | Each face on Enter your cube has thin bars in the colours of the centres next to it, so it can only be read one way round (0.5.3) |
 
 ## Cube model and check (Q02)
 
@@ -182,14 +191,14 @@ From prototype 1.3's screens B, C and D. Every part is a parts kit part; the onl
 | LL-009 | Guided step: stage pill, move bars (D22), the 3D cube, moves, the move in words, the step's explanation (D12), Back and Play tiles (D24), Next move (D16), whole-screen tap zones (D18, D19, D21) | A good cube from LL-007 or LL-008, or a Foundation or Intermediate widget (a lesson) |
 
 - **Pages:** the kit's pushed pages (10) in `#pages`, a fixed layer above the app; each is pushed over the page below it (the app's `.wrap`, or LL-007 / LL-008 under LL-009), so Back from the guided step returns to the colours you tapped in. The tab bar fades aside (`ll-away`) while one is open. Done pops them all and clears the colours.
-- **Entering:** faces are asked for as the prototype does: yellow on top and green facing you, then green, orange, blue and red turning the cube left, then white tipped towards you (green at the top), which is CUBE's own reading order for each face. The centre is fixed. Colours stay while the app is open and aren't saved (Q05 default).
+- **Entering:** each face has edge bars in its neighbours' colours (`FACES[].edges`, top, right, bottom, left; D38, checked against CUBE by the tests). Faces are asked for as the prototype does: yellow on top and green facing you, then green, orange, blue and red turning the cube left, then white tipped towards you (green at the top), which is CUBE's own reading order for each face. The centre is fixed. Colours stay while the app is open and aren't saved (Q05 default).
 - **The check:** `CUBE_CHECK.cube` (or `.lastLayer` with green in front). Its answer's text shows in a banner on the page, and its square is marked (`ll-wrong`) on the face it's on, which opens. Changing a square clears both.
 - **Solving:** `SOLVER.solve` at Home's level; Advanced uses Intermediate (Q05 default). A solved cube says so in a toast. The banner names the lesson stages already solved ("Already solved: Cross, Corners and Middle layer. Starting at Last layer.").
-- **The guided step** (`SOLVE.G`) holds every step of the run (`steps`), the step showing (`k`) and how many of its moves are done (`j`). Next does the next move; at a step's end it moves on (Next step, Next stage, then Done). Back undoes a move, or goes to the end of the step before. Play plays the rest of the step and stops (D16), waiting 0.4 of the gentle spring between moves. The pill names the lesson stage and its part (Last layer · 2 of 4); the line above the cube names the solver stage and step.
+- **The guided step** (`SOLVE.G`) holds every step of the run (`steps`), the step showing (`k`) and how many of its moves are done (`j`). Next does the next move; at a step's end it moves on (Next step, Next stage, then Done). Back undoes a move, or goes to the end of the step before. Play plays the rest of the step and stops (D16) at the saved speed (`SOLVE.SPEEDS`, D37): each sets how long a turn takes, as a share of the gentle spring, and the pause after it. The moves show done (lit), now (plain, with the pulsing dot) and still to come (dimmer) (D35). The pill names the lesson stage and its part (Last layer · 2 of 4); the line above the cube names the solver stage and step.
 - **Lesson stages:** `SOLVE.LESSON_OF` maps each solver stage (`CUBE.STAGES`) to its `LESSONS` stage: Foundation's last layer has four parts, Intermediate's OLL and PLL two each. A lesson is a random scramble solved up to the stage before, showing only that stage's parts; it ends "Now try it on your own cube."
 - **Seen:** when the last part of a lesson stage in the run is played to its end, its id goes into `seen` once (with the local date), and Home and Learn redraw.
 - **The 3D cube** (`CUBE3D`): 26 pieces of six faces each, 46 px apart, held tipped to show the top, front and right (`rotateX(-27deg) rotateY(-36deg)`, as the prototype). Each sticker is the face for one CUBE square (`CUBE.POS`, `CUBE.NRM`). A turn moves the pieces in the move's layers (`CUBE.turnOf`) into a group, turns it with `MOTION.animate`, then puts them back and repaints from `CUBE.apply`, so the picture can never drift from the model. A tap during a turn finishes it at once. CSS has y pointing down, so a turn about (x, y, z) is written `rotate3d(x, −y, z, 90° × n)`; `test_solve.py` checks every move against CUBE.
-- **Tap zones:** from the prototype: pointer down on the page (not a control) lights its half and leans the cube 4 pt on the press spring; moving over the kit's 10 pt cancels (the kit's swipe back takes over); pointer up is next or back. Reduce Motion: the light only.
+- **Tap zones:** pointer down on the page (not a control) lights its half; letting go anywhere is next or back for that half, unless the page scrolled (D21). The body is `data-own-gesture`, so the kit's swipe back starts only from the `.ll-backedge` strip on the left edge. Next move, Back and Play count on pointer up within 24 pt of the button, even after a drag, and ignore the click that follows; a keyboard's click still counts.
 - **Words for moves** (`SOLVE.say`): formal, one sentence each, for all 18 letters and half turns ("Turn the right side up.").
 
 ## Offline
@@ -226,6 +235,7 @@ The tests drive the real app, served from `localhost` as GitHub Pages would serv
 
 - The offline helper can take control after the page's last load on a busy machine; `test_offline.py` loads once more, as a phone would (from Suki).
 - Playwright can't block a web worker's own downloads (`route` doesn't see them), and a missing file is a console error in WebKit, so `test_cube.py` swaps in a worker that reports cubejs didn't load, to test the stand-in.
+- `test_solve.py`'s lesson check for the Foundation last layer now and then sees "Last layer · 2 of 4": the random sample cube already had its yellow cross. A rerun passes.
 - WebKit on GitHub's machines now and then falls over by itself; `run.py` gives a file whose browser fell over one more go there, shown as a warning (from Suki's Q32).
 
 ## Releasing

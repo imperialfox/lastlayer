@@ -2,6 +2,21 @@
 
 All notable changes to Lastlayer, newest first. Version numbers follow **major.minor.patch**: major = redesign, minor = features (each queue item takes the next minor version), patch = fixes. Each version's headline ends with its queue ID, and its **Screens** line lists every screen it changed by ID, or says none.
 
+## 0.5.3 · 21 Dec 2026
+*A calmer, clearer guided step after the first real test (Ivan's feedback, no queue item)*
+
+- On the guided step, the move to make has a grey dot pulsing above it. A move lights up only once you tap Next for it, so lit means done.
+- The cube no longer nudges when you tap the screen. The half you tap still lights up.
+- A tap that drags still counts, on the side your finger went down on, and that side stays lit while you hold. On Next move, Back and Play, letting go just off the button still counts. Swiping back now starts only from the left edge, so a sloppy tap can't close the page.
+- The move text and explanation can't be selected by holding on them.
+- Next move now sits above Back and Play.
+- Play has four speeds: Slow, Steady, Normal and Fast. They're folded into one small button under Back and Play that opens when tapped, and your choice is remembered.
+- Each face on Enter your cube has thin bars in the colours of the faces next to it, so it can only be read one way round (green above white, for example).
+- The cube's yellow is a lemon yellow and its orange a deeper orange, so they're easier to tell apart.
+- Settings has a Show screen IDs switch. When it's on, a small grey label in the corner shows the ID of each screen that's open.
+
+Screens: LL-003, LL-007, LL-009
+
 ## 0.5.2 · 21 Dec 2026
 *Moves and algorithms go by the names cubers use (Ivan's ask, no queue item)*
 
