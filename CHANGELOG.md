@@ -2,6 +2,16 @@
 
 All notable changes to Lastlayer, newest first. Version numbers follow **major.minor.patch**: major = redesign, minor = features (each queue item takes the next minor version), patch = fixes. Each version's headline ends with its queue ID, and its **Screens** line lists every screen it changed by ID, or says none.
 
+## 0.5.1 · 21 Dec 2026
+*Plainer wording across the app (Ivan's /unslop ask, no queue item)*
+
+- Stage explanations on Home and Learn say what each stage does in plainer words. Expert's subtitle is now Beyond CFOP.
+- The yellow cross step no longer runs two sentences together when it turns the top first.
+- Messages about a cube that can't be real now say "you probably tapped a square wrongly", and use straight quotes.
+- The save failed message, the lesson banners and Settings › Levels read as whole sentences.
+
+Screens: LL-002, LL-003, LL-004, LL-006, LL-007, LL-008, LL-009
+
 ## 0.5.0 · 19 Dec 2026
 *Tap in your cube and be walked to solved, step by step (Q05)*
 
