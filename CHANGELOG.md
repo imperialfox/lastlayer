@@ -2,6 +2,15 @@
 
 All notable changes to Lastlayer, newest first. Version numbers follow **major.minor.patch**: major = redesign, minor = features (each queue item takes the next minor version), patch = fixes. Each version's headline ends with its queue ID, and its **Screens** line lists every screen it changed by ID, or says none.
 
+## 0.5.2 · 21 Dec 2026
+*Moves and algorithms go by the names cubers use (Ivan's ask, no queue item)*
+
+- The guided step says each move by its standard name first, then which way it goes: "U prime · Up face anticlockwise, so the top layer turns to the right." Slices, wide moves and rotations use their standard names too (M slice, Wide R, cube rotation).
+- The 2-look PLL cases are now T perm, Y perm, Ua perm, Ub perm, H perm and Z perm.
+- Steps that use a named trigger or algorithm say its name: the sexy move for the white corners, the Sune for lining up the edges, and the Niklas for placing the corners.
+
+Screens: LL-009
+
 ## 0.5.1 · 21 Dec 2026
 *Plainer wording across the app (Ivan's /unslop ask, no queue item)*
 

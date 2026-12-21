@@ -86,13 +86,13 @@ const ALGS = {
     { id: 'oll-bowtie', look: 2, name: 'Bowtie', alg: "F' r U R' U' r' F R" },
   ],
 
-  // 2-look PLL: first the corners, then the edges. Six algorithms.
+  // 2-look PLL: first the corners, then the edges. Six algorithms, named as cubers name them (Ivan, 21 Dec 2026).
   pll: [
-    { id: 'pll-adjacent', look: 1, name: 'Corners swapped beside', alg: "R U R' U' R' F R2 U' R' U' R U R' F'" },
-    { id: 'pll-diagonal', look: 1, name: 'Corners swapped across', alg: "F R U' R' U' R U R' F' R U R' U' R' F R F'" },
-    { id: 'pll-ua', look: 2, name: 'Edges anticlockwise', alg: "R U' R U R U R U' R' U' R2" },
-    { id: 'pll-ub', look: 2, name: 'Edges clockwise', alg: "R2 U R U R' U' R' U' R' U R'" },
-    { id: 'pll-h', look: 2, name: 'Edges swapped across', alg: "M2 U M2 U2 M2 U M2" },
-    { id: 'pll-z', look: 2, name: 'Edges swapped beside', alg: "M' U M2 U M2 U M' U2 M2 U'" },
+    { id: 'pll-adjacent', look: 1, name: 'T perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'" },
+    { id: 'pll-diagonal', look: 1, name: 'Y perm', alg: "F R U' R' U' R U R' F' R U R' U' R' F R F'" },
+    { id: 'pll-ua', look: 2, name: 'Ua perm', alg: "R U' R U R U R U' R' U' R2" },
+    { id: 'pll-ub', look: 2, name: 'Ub perm', alg: "R2 U R U R' U' R' U' R' U R'" },
+    { id: 'pll-h', look: 2, name: 'H perm', alg: "M2 U M2 U2 M2 U M2" },
+    { id: 'pll-z', look: 2, name: 'Z perm', alg: "M' U M2 U M2 U M' U2 M2 U'" },
   ],
 };

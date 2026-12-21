@@ -2,6 +2,7 @@
 the tap zones, Play, lessons on a sample cube and Seen marks. A cube tapped in square by square is walked to solved,
 an impossible one names and marks its square, and every move's turn on the 3D cube lands where CUBE says."""
 import json
+import re
 from harness import READ, BAD_TEXT
 
 OPEN = "[...document.querySelectorAll('.pk-push.pk-on')].map(e=>e.dataset.screen).join()"
@@ -69,7 +70,7 @@ def run(b, t):
     # ---- the guided step: Next, Back, the bars, the words ----
     n = pg.evaluate("SOLVE.G.steps[0].moves.length")
     t.ok(pg.locator('#pgStep .ll-prog .pk-progress').count() == n, f'one progress bar per move of the step (D22, {n})')
-    t.ok(TXT(pg, 'move-words').startswith('Turn ') and TXT(pg, 'move-words').endswith('.'), f'the move is said in words ({TXT(pg, "move-words")})')
+    t.ok(re.match(r"^[UDRLFBMESudrlfbxyz](2| prime)? · \w", TXT(pg, 'move-words')) is not None and TXT(pg, 'move-words').endswith('.'), f'the move is said by its standard name, then in words ({TXT(pg, "move-words")})')
     t.ok(TXT(pg, 'explanation') and 'Why' not in TXT(pg, 'explanation'), 'the step’s explanation shows, with no "Why" label (D12)')
     before = pg.evaluate("SOLVE.G.view.s")
     pg.click('#pgStep [data-act="next"]')

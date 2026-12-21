@@ -28,27 +28,32 @@ const SOLVE = (() => {
   const solveLevel = () => (SET.level() === 'intermediate' || SET.level() === 'advanced' ? 'intermediate' : 'foundation');
 
   // ---------- the moves in words (formal, D12) ----------
+  // Each move is said by its standard name, as cubers say it (U, U prime, U2; wide, slice and rotation names), then
+  // which way it goes on the cube in front of you. Ivan, 21 Dec 2026: name the moves the way the community does.
+  // [clockwise, anticlockwise, the name for a half turn]
   const SAY = {
-    U: ['Turn the top layer to the left', 'Turn the top layer to the right', 'Turn the top layer'],
-    D: ['Turn the bottom layer to the right', 'Turn the bottom layer to the left', 'Turn the bottom layer'],
-    R: ['Turn the right side up', 'Turn the right side down', 'Turn the right side'],
-    L: ['Turn the left side down', 'Turn the left side up', 'Turn the left side'],
-    F: ['Turn the front face clockwise', 'Turn the front face anticlockwise', 'Turn the front face'],
-    B: ['Turn the back face clockwise, as seen from behind', 'Turn the back face anticlockwise, as seen from behind', 'Turn the back face'],
-    M: ['Turn the middle slice down', 'Turn the middle slice up', 'Turn the middle slice'],
-    E: ['Turn the middle layer to the right', 'Turn the middle layer to the left', 'Turn the middle layer'],
-    S: ['Turn the middle slice clockwise, as seen from the front', 'Turn the middle slice anticlockwise, as seen from the front', 'Turn the middle slice'],
-    u: ['Turn the top two layers to the left', 'Turn the top two layers to the right', 'Turn the top two layers'],
-    d: ['Turn the bottom two layers to the right', 'Turn the bottom two layers to the left', 'Turn the bottom two layers'],
-    r: ['Turn the right two layers up', 'Turn the right two layers down', 'Turn the right two layers'],
-    l: ['Turn the left two layers down', 'Turn the left two layers up', 'Turn the left two layers'],
-    f: ['Turn the front two layers clockwise', 'Turn the front two layers anticlockwise', 'Turn the front two layers'],
-    b: ['Turn the back two layers clockwise, as seen from behind', 'Turn the back two layers anticlockwise, as seen from behind', 'Turn the back two layers'],
-    x: ['Turn the whole cube so the front goes to the top', 'Turn the whole cube so the front goes to the bottom', 'Turn the whole cube over, top to bottom'],
-    y: ['Turn the whole cube to the left', 'Turn the whole cube to the right', 'Turn the whole cube round'],
-    z: ['Tip the whole cube to the right', 'Tip the whole cube to the left', 'Turn the whole cube over, left to right'],
+    U: ['Up face clockwise, so the top layer turns to the left', 'Up face anticlockwise, so the top layer turns to the right', 'Up face'],
+    D: ['Down face clockwise, so the bottom layer turns to the right', 'Down face anticlockwise, so the bottom layer turns to the left', 'Down face'],
+    R: ['Right face clockwise, so the right side turns up', 'Right face anticlockwise, so the right side turns down', 'Right face'],
+    L: ['Left face clockwise, so the left side turns down', 'Left face anticlockwise, so the left side turns up', 'Left face'],
+    F: ['Front face clockwise', 'Front face anticlockwise', 'Front face'],
+    B: ['Back face clockwise, as seen from behind', 'Back face anticlockwise, as seen from behind', 'Back face'],
+    M: ['M slice, turned like L, so the middle slice moves down', 'M slice, turned like L prime, so the middle slice moves up', 'M slice'],
+    E: ['E slice, turned like D, so the middle layer moves to the right', 'E slice, turned like D prime, so the middle layer moves to the left', 'E slice'],
+    S: ['S slice, turned like F, so the middle slice turns clockwise as seen from the front', 'S slice, turned like F prime, so the middle slice turns anticlockwise as seen from the front', 'S slice'],
+    u: ['Wide U clockwise, so the top two layers turn to the left', 'Wide U anticlockwise, so the top two layers turn to the right', 'Wide U'],
+    d: ['Wide D clockwise, so the bottom two layers turn to the right', 'Wide D anticlockwise, so the bottom two layers turn to the left', 'Wide D'],
+    r: ['Wide R clockwise, so the right two layers turn up', 'Wide R anticlockwise, so the right two layers turn down', 'Wide R'],
+    l: ['Wide L clockwise, so the left two layers turn down', 'Wide L anticlockwise, so the left two layers turn up', 'Wide L'],
+    f: ['Wide F clockwise, so the front two layers turn clockwise', 'Wide F anticlockwise, so the front two layers turn anticlockwise', 'Wide F'],
+    b: ['Wide B clockwise, as seen from behind', 'Wide B anticlockwise, as seen from behind', 'Wide B'],
+    x: ['Cube rotation, turned like R, so the front goes to the top', 'Cube rotation, turned like R prime, so the front goes to the bottom', 'Cube rotation, turned like R'],
+    y: ['Cube rotation, turned like U, so the front goes to the left', 'Cube rotation, turned like U prime, so the front goes to the right', 'Cube rotation, turned like U'],
+    z: ['Cube rotation, turned like F, so the top goes to the right', 'Cube rotation, turned like F prime, so the top goes to the left', 'Cube rotation, turned like F'],
   };
-  const say = (mv) => (mv.n === 2 ? SAY[mv.m][2] + ' half a turn' : SAY[mv.m][mv.n === 1 ? 0 : 1]) + '.';
+  // the move's name as said aloud: R, R prime, R2
+  const spoken = (mv) => mv.m + ['', '', '2', ' prime'][mv.n];
+  const say = (mv) => spoken(mv) + ' · ' + (mv.n === 2 ? SAY[mv.m][2] + ', half a turn' : SAY[mv.m][mv.n === 1 ? 0 : 1]) + '.';
   const label = (mv) => mv.m + ['', '', '2', "'"][mv.n];
 
   // ---------- icons ----------

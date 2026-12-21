@@ -204,7 +204,7 @@ const SOLVER = (() => {
           return { moves: [y, u, ...Array(times).fill(ALGS.foundation.corner)].join(' '), a, b, times };
         });
         const best = cheapest(tries);
-        run.step(best.moves, `Places the white, ${C(best.a)} and ${C(best.b)} corner. With the corner above its slot, repeat R U R' U' until it sits white side down.`, { alg: ALGS.foundation.corner, times: best.times });
+        run.step(best.moves, `Places the white, ${C(best.a)} and ${C(best.b)} corner. With the corner above its slot, repeat the sexy move, R U R' U', until it sits white side down.`, { alg: ALGS.foundation.corner, times: best.times });
       } else {
         // every corner left is in the bottom layer but wrong: lift one out to the top first
         const sq = todo[0];
@@ -288,8 +288,8 @@ const SOLVER = (() => {
         if (fin != null) tries.push({ moves: [a, y, ALGS.foundation.lineUpEdges, fin].join(' ') });
       }
       const best = cheapest(tries);
-      if (best) run.step(best.moves, 'Holds the two matching edges at the back and right, then R U R\' U R U2 R\' swaps the other two.', { alg: ALGS.foundation.lineUpEdges, times: 1 });
-      else run.step(ALGS.foundation.lineUpEdges, 'With only opposite edges matching, R U R\' U R U2 R\' sets up two matching edges side by side.', { alg: ALGS.foundation.lineUpEdges, times: 1 });
+      if (best) run.step(best.moves, 'Holds the two matching edges at the back and right, then the Sune, R U R\' U R U2 R\', swaps the other two.', { alg: ALGS.foundation.lineUpEdges, times: 1 });
+      else run.step(ALGS.foundation.lineUpEdges, 'With only opposite edges matching, the Sune, R U R\' U R U2 R\', sets up two matching edges side by side.', { alg: ALGS.foundation.lineUpEdges, times: 1 });
     }
   }
   const placedCorner = (s, sq) => sq.map((i) => s[i]).sort().join() === sq.map((i) => centreAt(s, NRM[i])).sort().join();
@@ -304,8 +304,8 @@ const SOLVER = (() => {
         if (goals.cornersPlaced(apply(t, Array(times).fill(A).join(' ')))) tries.push({ moves: [y, ...Array(times).fill(A)].join(' '), times });
       }
       const best = cheapest(tries);
-      if (best) run.step(best.moves, `Holds the corner already in its place at the front right, then repeats U R U' L' U R' U' L until the other three are in place.`, { alg: A, times: best.times });
-      else run.step(A, 'With no corner in its place yet, U R U\' L\' U R\' U\' L puts one there.', { alg: A, times: 1 });
+      if (best) run.step(best.moves, `Holds the corner already in its place at the front right, then repeats the Niklas, U R U' L' U R' U' L, until the other three are in place.`, { alg: A, times: best.times });
+      else run.step(A, 'With no corner in its place yet, the Niklas, U R U\' L\' U R\' U\' L, puts one there.', { alg: A, times: 1 });
     }
   }
   function twistCorners(run) {
@@ -412,8 +412,8 @@ const SOLVER = (() => {
     const list = ALGS.pll.filter((r) => r.look === (goal === 'cornersMatched' ? 1 : 2));
     const best = look(s, list, goal, goal === 'solved');
     if (best) run.step(best.moves, goal === 'cornersMatched'
-      ? `Recognises the corners as "${best.name.toLowerCase()}" and swaps them into the right order.`
-      : `Recognises the edges as "${best.name.toLowerCase()}" and moves them into place.`, { case: best.case });
+      ? `Recognises a ${best.name} and swaps the corners into the right order.`
+      : `Recognises ${best.name[0] === 'H' ? 'an' : 'a'} ${best.name} and moves the edges into place.`, { case: best.case });
   }
 
   // ---- the stages in order ----
