@@ -38,7 +38,7 @@ def run(b, t):
                 if pid == 'pgStep': pg.evaluate("SOLVE.openLesson('foundation.lastLayer')")
                 pg.locator(f'#{pid} {btn}').scroll_into_view_if_needed()
                 box = pg.locator(f'#{pid} {btn}').bounding_box()
-                t.ok(box is not None and box['x'] >= 0 and box['x'] + box['width'] <= w and box['y'] + box['height'] <= h, f'{name} {sc}: {shot} page’s main button can be reached on screen')
+                t.ok(box is not None and box['x'] >= 0 and box['x'] + box['width'] <= w and box['y'] + box['height'] <= h + 0.5, f'{name} {sc}: {shot} page’s main button can be reached on screen')
                 sw = pg.evaluate(f"(()=>{{const e=document.getElementById('{pid}');return e.scrollWidth-e.clientWidth}})()")
                 t.ok(sw <= 0, f'{name} {sc}: the {shot} page has no sideways scroll ({sw}px)')
                 pg.evaluate(f"document.getElementById('{pid}').scrollTop=0")

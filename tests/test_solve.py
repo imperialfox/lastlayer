@@ -89,7 +89,8 @@ def run(b, t):
     t.ok(pg.evaluate("SOLVE.G.view.s") == before, 'Back turns it back')
     dot = pg.evaluate("(()=>{const e=document.querySelector('#pgStep .ll-moves .ll-now');const d=getComputedStyle(e,'::before');return [e.parentElement.firstElementChild===e, d.content!=='none'&&d.width==='7px', getComputedStyle(e).color===getComputedStyle(document.querySelector('#pgStep .ll-moves .ll-next')||e).color]})()")
     t.ok(dot[0] and dot[1], 'the move to make now has the grey dot above it, and is not lit until Next (0.5.1)')
-    sel = pg.evaluate("[getComputedStyle(document.querySelector('#pgStep [data-name=\"move-words\"]')).userSelect, getComputedStyle(document.querySelector('#pgStep [data-name=\"explanation\"]')).userSelect]")
+    # WebKit only knows the prefixed name
+    sel = pg.evaluate("['move-words', 'explanation'].map(n=>{const c=getComputedStyle(document.querySelector('#pgStep [data-name='+n+']'));return c.userSelect||c.webkitUserSelect})")
     t.ok(sel == ['none', 'none'], f'the move text and explanation can’t be selected by a long press ({sel})')
     order = pg.evaluate("[...document.querySelectorAll('#pgStep .ll-pushbody > *')].map(e=>e.dataset.name||e.className).filter(n=>/next-move|transport|speed/.test(n))")
     t.ok(order[0] == 'next-move-button', f'Next move sits above Back and Play ({order})')
