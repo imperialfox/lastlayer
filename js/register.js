@@ -9,16 +9,17 @@
    - A part is written 'LL-001 › solve-button': lower case with hyphens, what it is, never where it sits.
    - Flows: { id: 'F-01', name, steps: ['LL-005', 'answer-not-yet', 'LL-001', …], status }.
    - Public: screen names and code keys only, never personal data.
-   Q04 (0.4.0) built the first screens, LL-001 to LL-006; Q05 (0.5.0) LL-007 to LL-009 and flows F-01 and F-02. */
+   Q04 (0.4.0) built the first screens, LL-001 to LL-006; Q05 (0.5.0) LL-007 to LL-009 and flows F-01 and F-02; Q10 (0.6.0) LL-016 to
+   LL-018 and flow F-03. */
 const REGISTER = {
   prefix: 'LL',
   screens: [
     { id: 'LL-001', name: 'Solve', key: 'home', area: 'Solve tab', code: 'js/app.js › drawHome', aliases: ['Home', 'A · Solve'], docs: 'MAINTAINING.md#home-learn-and-settings-q04', status: 'Live',
-      parts: ['level-picker', 'solve-button', 'last-layer-button', 'path-widgets', 'stage-widget', 'hold-hint'] },
+      parts: ['level-picker', 'solve-button', 'last-layer-button', 'hands-card', 'hands-card-open', 'hands-card-close', 'path-widgets', 'stage-widget', 'hold-hint'] },
     { id: 'LL-002', name: 'Learn', key: 'learn', area: 'Learn tab', code: 'js/app.js › drawLearn', aliases: ['E · Learn'], docs: 'MAINTAINING.md#home-learn-and-settings-q04', status: 'Live',
       parts: ['large-title', 'level-heading', 'stage-widget'] },
     { id: 'LL-003', name: 'Settings', key: 'settings', area: 'Settings sheet', code: 'js/settings.js › openSettings', aliases: ['Settings sheet'], docs: 'MAINTAINING.md#home-learn-and-settings-q04', status: 'Live',
-      parts: ['start-row', 'levels-row', 'screen-ids-switch', 'version-line'] },
+      parts: ['start-row', 'levels-row', 'finger-labels-switch', 'screen-ids-switch', 'version-line'] },
     { id: 'LL-004', name: 'Levels', key: 'levels', area: 'Settings', code: 'js/settings.js › openLevels', aliases: [], docs: 'MAINTAINING.md#home-learn-and-settings-q04', status: 'Live',
       parts: ['expert-switch'] },
     { id: 'LL-005', name: 'First open', key: 'first-open', area: 'Full-screen cover', code: 'js/settings.js › firstOpen', aliases: ['G · First open'], docs: 'MAINTAINING.md#home-learn-and-settings-q04', status: 'Live',
@@ -31,12 +32,20 @@ const REGISTER = {
       parts: ['back-button', 'square-count-pill', 'check-message', 'last-layer-squares', 'colour-palette', 'check-button'] },
     { id: 'LL-009', name: 'Guided step', key: 'step', area: 'Pushed page', code: 'js/solve.js › drawStep', aliases: ['D · Guided step'], docs: 'MAINTAINING.md#enter-cube-and-guided-step-q05', status: 'Live',
       parts: ['back-button', 'stage-pill', 'tap-zones', 'move-bars', 'skipped-banner', 'stage-title', 'cube-area', 'cube-3d', 'moves', 'move-words', 'explanation', 'next-move-button', 'back-tile', 'play-tile', 'speed-picker', 'swipe-back-edge'] },
+    // LL-010 to LL-015 are kept for Practise, the speed test and the warm-up (Q06 to Q08), as the Blueprint planned
+    { id: 'LL-016', name: 'Hands and moves', key: 'hands', area: 'Pushed page from Solve or Learn', code: 'js/hands.js › drawHands', aliases: [], docs: 'MAINTAINING.md#hands-and-moves-q10', status: 'Live',
+      parts: ['back-button', 'title-pill', 'home-grip', 'mirror-button', 'mirror', 'demo-cube', 'cube-3d', 'move-caption', 'finger-table', 'cube-note', 'video-link', 'notation-door', 'drills-door', 'done-button'] },
+    { id: 'LL-017', name: 'Notation', key: 'notation', area: 'Pushed page from Hands and moves', code: 'js/hands.js › drawNotation', aliases: [], docs: 'MAINTAINING.md#hands-and-moves-q10', status: 'Live',
+      parts: ['back-button', 'title-pill', 'demo-cube', 'cube-3d', 'move-caption', 'triggers'] },
+    { id: 'LL-018', name: 'Move drills', key: 'drills', area: 'Pushed page from Hands and moves', code: 'js/hands.js › drawDrills', aliases: ['Name the move', 'Read and turn'], docs: 'MAINTAINING.md#hands-and-moves-q10', status: 'Live',
+      parts: ['back-button', 'title-pill', 'drill-picker', 'drill', 'round-count', 'cube-area', 'cube-3d', 'result', 'choices', 'show-button', 'line', 'beat-row', 'beat-dot', 'beat-switch', 'beat-speed', 'line-button'] },
   ],
   // the tab bar and the gear circle are on every tab; they are named parts of LL-001 and LL-002 in the code
   // (tab-bar, settings-button)
   flows: [
     { id: 'F-01', name: 'First solve help', steps: ['LL-005', 'answer-not-yet', 'LL-001', 'solve-button', 'LL-007', 'next-button', 'LL-009', 'next-move-button'], status: 'Live' },
     { id: 'F-02', name: 'Stuck on the last layer', steps: ['LL-005', 'answer-last-layer', 'LL-001', 'last-layer-button', 'LL-008', 'check-button', 'LL-009', 'next-move-button'], status: 'Live' },
+    { id: 'F-03', name: 'Hands first', steps: ['LL-005', 'answer-not-yet', 'LL-001', 'stage-widget', 'LL-016', 'notation-door', 'LL-017', 'back-button', 'LL-016', 'drills-door', 'LL-018', 'back-button', 'LL-016', 'done-button'], status: 'Live' },
   ],
 };
 

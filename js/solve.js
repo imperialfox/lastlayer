@@ -317,7 +317,7 @@ const SOLVE = (() => {
     // the lesson stages already finished before the first stage to do
     const first = LESSON_OF[level][r.stages[0].id];
     const L0 = LESSONS.levels.find((x) => x.id === level);
-    const done = L0.stages.slice(0, L0.stages.findIndex((x) => x.id === first)).map((x) => x.name);
+    const done = L0.stages.slice(0, L0.stages.findIndex((x) => x.id === first)).filter((x) => !x.page).map((x) => x.name); // not Hands and moves: it solves nothing
     const banner = done.length ? 'Already solved: ' + listOf(done) + '. Starting at ' + lessonName(first) + '.' : '';
     begin(s, level, r.stages, banner, null);
   }
@@ -327,6 +327,7 @@ const SOLVE = (() => {
   function openLesson(id) {
     const f = stageOf(id);
     if (!f || f.L.soon) return false;
+    if (f.s.page === 'hands') return HANDS.open(), true; // Q10: a lesson of its own, not a solve
     const level = f.L.id;
     for (let tries = 0; tries < 40; tries++) {
       const mixed = CUBE.apply(CUBE.SOLVED, SCRAMBLE.get().moves);
@@ -336,7 +337,7 @@ const SOLVE = (() => {
       if (at < 0) continue;
       const before = r.stages.slice(0, at).map((st) => st.moves).join(' ');
       const stages = r.stages.slice(at).filter((st) => LESSON_OF[level][st.id] === id);
-      const banner = at > 0 || f.L.stages[0].id !== id ? 'This is a sample cube with the stages before this one solved.' : 'This is a sample cube, mixed at random.';
+      const banner = at > 0 || f.L.stages.find((x) => !x.page).id !== id ? 'This is a sample cube with the stages before this one solved.' : 'This is a sample cube, mixed at random.';
       begin(CUBE.apply(mixed, before), level, stages, banner, id);
       return true;
     }
@@ -363,7 +364,7 @@ const SOLVE = (() => {
     const mv = pg.querySelector('[data-name="moves"]');
     mv.classList.toggle('ll-many', c.moves.length > 8);
     // a move lights up once you've pressed Next for it (done); the one to make now has a grey pulsing dot above it
-    mv.innerHTML = c.moves.map((m, i) => '<span class="' + (i < G.j ? 'll-done' : i === G.j ? 'll-now' : 'll-next') + '">' + esc(label(m)) + '</span>').join('');
+    mv.innerHTML = c.moves.map((m, i) => '<span class="' + (i < G.j ? 'll-done' : i === G.j ? 'll-now' : 'll-next') + '">' + esc(label(m)) + FINGERS.tag(label(m)) + '</span>').join('');
     const last = G.j === c.moves.length;
     pg.querySelector('[data-name="move-words"]').textContent = !last
       ? say(c.moves[G.j])
@@ -388,6 +389,10 @@ const SOLVE = (() => {
     const later = G.steps.slice(G.k + 1).some((x) => LESSON_OF[G.level][x.stage.id] === id);
     if (later || G.done[id]) return;
     G.done[id] = true;
+    markStage(id);
+  }
+  // one LESSONS stage is Seen, once, with today's date
+  function markStage(id) {
     if (!D.seen.some((r) => r.id === id)) {
       const d = new Date();
       D.seen.push({ id, date: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') });
@@ -632,5 +637,5 @@ const SOLVE = (() => {
     tapZones($('pgStep'));
   }
 
-  return { mount, openEnter, openLast, openLesson, LESSON_OF, FACES, LL_AT, SPEEDS, G, E, L, go, say };
+  return { mount, openEnter, openLast, openLesson, push, bar, markStage, LESSON_OF, FACES, LL_AT, SPEEDS, G, E, L, go, say, spoken };
 })();

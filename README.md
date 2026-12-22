@@ -1,8 +1,8 @@
 # Lastlayer
 
-![Version 0.5.3](https://img.shields.io/badge/version-0.5.3-blue)
+![Version 0.6.0](https://img.shields.io/badge/version-0.6.0-blue)
 
-**Current version: 0.5.3 · 21 Dec 2026.** See the [changelog](CHANGELOG.md) for what's new.
+**Current version: 0.6.0 · 22 Dec 2026.** See the [changelog](CHANGELOG.md) for what's new.
 
 Lastlayer teaches you to solve a Rubik's cube yourself, step by step, starting at the stage you're stuck on: the beginner layer-by-layer method first, then 2-look CFOP. It's a Home Screen web app for iPhone, iPad and Mac, and works offline.
 
@@ -14,8 +14,9 @@ Help you solve the cube yourself, a little faster each week, without looking any
 
 ## What it does
 
-Version 0.4.0 opens with one question, "Can you solve a cube?", then shows two tabs and a Settings gear beside them: **Solve**, with the level picker and Your path, and **Learn**, with every level's stages. Touch and hold a stage to see what it does. Behind them are the cube model and the teaching solver. The rest arrives one queue item at a time ([RENDER_QUEUE.md](RENDER_QUEUE.md)):
+Lastlayer opens with one question, "Can you solve a cube?", then shows two tabs and a Settings gear beside them: **Solve**, with the level picker and Your path, and **Learn**, with every level's stages. Touch and hold a stage to see what it does. Behind them are the cube model and the teaching solver. The rest arrives one queue item at a time ([RENDER_QUEUE.md](RENDER_QUEUE.md)):
 
+- **Hands and moves:** how to hold the cube, which finger turns each move, the notation, and two short drills. The finger for each move shows under it everywhere in the app, unless you switch that off in Settings.
 - **Solve my cube:** tap in your cube's colours and be walked through it, one move at a time, from the first stage that isn't solved.
 - **Just the last layer:** tap in only the top, for when the first two layers are done.
 - **Learn:** Foundation (the beginner method) and Intermediate (2-look CFOP), each stage shown on a 3D cube, then tried on your own.
@@ -47,6 +48,8 @@ The launch images in `splash/` are made from `icon-512.png` by `python tools/spl
 ## Your data and privacy
 
 - Everything stays on your device, in the browser's storage. There's no account, server or cloud sync, and Lastlayer never contacts anything but its own website.
+- The mirror in Hands and moves shows the front camera on screen only while it's open. Nothing is recorded, saved or sent.
+- One link in Hands and moves opens a video page on another website, only when you tap it.
 - iOS can clear a website's storage if it isn't opened for a few weeks. Backups arrive with Q09.
 - This repository and its website are public. Don't add private or licensed content.
 

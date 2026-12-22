@@ -195,7 +195,7 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 ## Q10 · Learn: Hands and moves
 
 > **Render:** 22 Dec 2026, 21:37 · Ivan: "Render and build with the defaults" · scope: exactly as below, from the plan doc *Lastlayer plan: Algorithms, notation and hands* (20 Dec 2026) and its prototype, with the plan's defaults for every open decision.
-> **Build:** 22 Dec 2026, 21:37 · given in the same message.
+> **Build:** 22 Dec 2026, 21:37 · given in the same message · shipped as 0.6.0.
 
 **Builder:** Claude · **Repo:** imperialfox/lastlayer, `main` at 0.5.3 · **Needs:** Q05 (shipped as 0.5.0) · **Effort guessed:** Medium to heavy · **Version:** 0.6.0
 
@@ -221,6 +221,16 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 **Done when:** a new "Not yet" learner sees Hands and moves as Start here and can mark it Seen; the other two answers see the one-time card; every row and key plays its move; both drills run a full round; labels show under every move and hide from Settings through a reload; every screen carries its ID; the full suite passes on GitHub.
 
 **Checks:** quick tests while building, a new `tests/test_hands.py`, `test_data.py` for the new settings, the full suite once before pushing. For Ivan's phone: the mirror, the beat, labels while holding a cube.
+
+### Debrief
+
+- **How it was built:** `js/fingers.js` (`FINGERS`) is the one finger table; `js/hands.js` (`HANDS`) holds LL-016 to LL-018 as pushed pages beside solve.js's. `SOLVE.drawStep` puts the labels on LL-009. Decisions D39 to D44.
+- **Changed from the prototype:** the words for U and U' said the finger pushes the back edge the wrong way; they now say the back corner comes towards you, and a test checks every direction against `CUBE`. Name the move can show the same move again, and always offers its opposite. The "Already solved" and "sample cube" banners leave Hands and moves out.
+- **Within scope:** B moves can turn up in a cross, so B has ring finger labels; E and S, only on Notation, have the builder's choice of finger. The video link is J Perm's finger tricks page.
+- **Screens changed:** LL-001, LL-002, LL-003, LL-009; new LL-016, LL-017, LL-018 and flow F-03.
+- **Tests:** new `test_hands.py`; `test_data.py`, `test_home.py`, `test_solve.py` and `test_layout.py` extended. Full suite in Chromium locally; WebKit on GitHub.
+- **For your iPhone:** the mirror opens and asks for the camera; the beat sounds with silent mode off; the finger labels are readable with a cube in your hands; the finger table matches how your hands really move; the lesson pages on their side.
+- **Left for later:** a very long step on a small iPhone (375 × 667) needs a scroll to reach Next move; tapping the right half still works. Per-case fingers and regrips come with the Algorithms tab (Q11, not rendered).
 
 ## Template
 

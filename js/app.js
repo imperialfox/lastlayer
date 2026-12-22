@@ -13,6 +13,14 @@ const ICON = {
   book: 'M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4V4zM5 16a4 4 0 0 1 4-4h10',
   gear: 'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM19.4 13.5l1.6 1.2-2 3.4-1.9-.7a7.6 7.6 0 0 1-2 1.2L14.8 21h-4l-.4-2.4a7.6 7.6 0 0 1-2-1.2l-1.9.7-2-3.4 1.6-1.2a7.6 7.6 0 0 1 0-2.6L4.5 9.7l2-3.4 1.9.7a7.6 7.6 0 0 1 2-1.2L10.8 3h4l.4 2.4a7.6 7.6 0 0 1 2 1.2l1.9-.7 2 3.4-1.6 1.2a7.6 7.6 0 0 1 0 2.6z',
 };
+// Q10: the Hands and moves stage and its doors
+Object.assign(ICON, {
+  hand: 'M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10V4.5a1.5 1.5 0 0 1 3 0V11M14 10.5V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-.5A5.5 5.5 0 0 1 5 14.5V12a1.5 1.5 0 0 1 3 0',
+  letters: 'M4 18l4-12 4 12M5.5 14h5M16 6h2.5a2.5 2.5 0 0 1 0 5H16V6zM16 11h3a3.5 3.5 0 0 1 0 7h-3v-7z',
+  repeat: 'M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5',
+  camera: 'M4 8h3l2-2h6l2 2h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  close: 'M6 6l12 12M18 6L6 18',
+});
 const icon = (n, s) =>
   '<svg width="' + (s || 24) + '" height="' + (s || 24) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ICON[n] + '"/></svg>';
 
@@ -36,7 +44,7 @@ function startHere(level) {
   if (!L || L.soon) return null;
   const st = SET.start();
   if (level === 'foundation' && st === 'solver') return null;
-  const from = level === 'foundation' && st === 'last-layer' ? 3 : 0;
+  const from = level === 'foundation' && st === 'last-layer' ? L.stages.findIndex((x) => x.id === 'foundation.lastLayer') : 0;
   const seen = seenIds();
   const s = L.stages.slice(from).find((x) => !seen.has(x.id));
   return s ? s.id : null;
@@ -46,7 +54,7 @@ function widget(L, s, here) {
   const sub = L.soon ? 'Coming in a later version' : seenIds().has(s.id) ? 'Seen' : s.id === here ? 'Start here' : s.count || '–';
   return (
     '<div class="pk-row pk-tap pk-hold ll-widget' + (s.id === here ? ' ll-here' : '') + '" role="button" tabindex="0" data-stage="' + s.id + '" data-name="stage-widget" aria-label="' + esc(s.name + ', ' + sub) + '">' +
-    facePic(s.pic) +
+    (s.icon ? '<span class="ll-wicon">' + icon(s.icon, 40) + '</span>' : facePic(s.pic)) +
     '<span class="ll-wname">' + esc(s.name) + '</span><span class="ll-wsub">' + esc(sub) + '</span></div>'
   );
 }
@@ -54,6 +62,14 @@ const stageOf = (id) => {
   for (const L of LESSONS.levels) for (const s of L.stages) if (s.id === id) return { L, s };
   return null;
 };
+
+// Q10 (D40): people who don't start at the beginning get one card pointing to Hands and moves. Opening the lesson or
+// closing the card puts it away for good
+const handsCard = () =>
+  SET.showHandsCard()
+    ? '<div class="ll-handscard" data-name="hands-card"><button class="pk-row pk-tap" data-act="hands" data-name="hands-card-open"><span class="ll-wicon">' + icon('hand', 32) + '</span><span class="pk-row-text"><b>Hands and moves</b><small>How to hold the cube, and which finger turns each move.</small></span></button>' +
+      '<button class="pk-btn ll-cardclose" data-act="hands-close" data-name="hands-card-close" aria-label="Close">' + icon('close', 18) + '</button></div>'
+    : '';
 
 // LL-001 · Solve (Home), in the order of D31. No date line and no large title (D01)
 function drawHome() {
@@ -70,6 +86,7 @@ function drawHome() {
     '</div>' +
     '<button class="pk-btn pk-cta pk-solid pk-press-solid ll-cta" data-act="solve" data-name="solve-button">Solve my cube</button>' +
     '<button class="pk-btn pk-cta pk-glass pk-press ll-cta" data-act="last" data-name="last-layer-button">Just the last layer</button>' +
+    handsCard() +
     '<div class="ll-head">Your path</div>' +
     '<div class="ll-grid" data-name="path-widgets">' + L.stages.map((s) => widget(L, s, here)).join('') + '</div>' +
     '<p class="ll-foot" data-name="hold-hint">Touch and hold a stage to see what it does.</p>';
@@ -117,7 +134,9 @@ function render() {
     );
     wire();
     SOLVE.mount();
+    HANDS.mount();
   }
+  SET.applyFingers();
   drawHome();
   drawLearn();
   document.querySelectorAll('#dock .pk-tab').forEach((b, i) => b.classList.toggle('on', TABS[i].key === U.tab));
@@ -145,6 +164,8 @@ function wire() {
     if (!b) return;
     if (b.dataset.act === 'solve') return SOLVE.openEnter();
     if (b.dataset.act === 'last') return SOLVE.openLast();
+    if (b.dataset.act === 'hands') return HANDS.open();
+    if (b.dataset.act === 'hands-close') return SET.closeHandsCard();
     // a hold that just opened the explanation isn't also a tap (as in prototype 1.3)
     if (b._pkHeld && performance.now() - b._pkHeld < 900) return;
     const f = stageOf(b.dataset.stage);

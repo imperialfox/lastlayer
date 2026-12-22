@@ -15,7 +15,7 @@ def toast(pg):
 
 def run(b, t):
     # a fresh start asks "Can you solve a cube?" (D25); each answer sets the level and where the path starts
-    for ans, level, here in (('new', 'foundation', 'foundation.cross'), ('last-layer', 'foundation', 'foundation.lastLayer'), ('solver', 'intermediate', 'intermediate.cross')):
+    for ans, level, here in (('new', 'foundation', 'foundation.hands'), ('last-layer', 'foundation', 'foundation.lastLayer'), ('solver', 'intermediate', 'intermediate.cross')):
         pg = t.page(b, data=None)
         t.ok(pg.locator('[data-screen="LL-005"]').count() == 1, f'{ans}: a fresh start opens LL-005 · First open')
         t.ok(pg.locator('[data-screen="LL-005"] [data-start]').count() == 3, f'{ans}: with three answers')
@@ -30,12 +30,13 @@ def run(b, t):
 
     pg = t.page(b, data={'format': 1, 'settings': {'start': 'new'}, 'seen': [{'id': 'foundation.cross', 'date': '2026-12-01'}], 'tests': [], 'warmups': []})
     # LL-001 · Home in the order of D31, no large title (D01)
+    t.ok(pg.locator('[data-name="hands-card"]').count() == 0, 'no Hands and moves card for "Not yet": it is already Start here')
     order = pg.evaluate("[...document.querySelectorAll('#pgHome > *')].map(e=>e.dataset.name||e.className).filter(Boolean)")
     t.ok([o for o in order if o in ('level-picker', 'solve-button', 'last-layer-button', 'path-widgets', 'hold-hint')] == ['level-picker', 'solve-button', 'last-layer-button', 'path-widgets', 'hold-hint'],
          f'Home: level picker, Solve my cube, Just the last layer, Your path, the hold hint ({order})')
     t.ok(pg.locator('#pgHome .pk-large-title').count() == 0, 'Home has no large title (D01)')
     subs = pg.evaluate("[...document.querySelectorAll('#pgHome .ll-widget .ll-wsub')].map(e=>e.innerText)")
-    t.ok(subs == ['Seen', 'Start here', '–', '4 parts'], f'Your path shows Seen, Start here, a dash and the count ({subs})')
+    t.ok(subs == ['Start here', 'Seen', '–', '–', '4 parts'], f'Your path shows Seen, Start here, a dash and the count ({subs})')
     t.ok(pg.evaluate(SHOWN) == ['LL-001'], f'only LL-001 is showing ({pg.evaluate(SHOWN)})')
 
     # the level picker (D13) is saved, and Your path follows it

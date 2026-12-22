@@ -150,10 +150,10 @@ def run(b, t):
     pg.wait_for_timeout(50)
     t.ok(not pg.evaluate("document.getElementById('dock').classList.contains('ll-away')"), 'and the tab bar comes back')
     subs = pg.evaluate("[...document.querySelectorAll('#pgHome .ll-widget .ll-wsub')].map(e=>e.innerText)")
-    t.ok(subs == ['Seen'] * 4, f'Home shows every Foundation stage Seen ({subs})')
+    t.ok(subs == ['Start here'] + ['Seen'] * 4, f'Home shows every Foundation stage it solved Seen ({subs})')
     pg.reload(); pg.wait_for_function("READY&&!document.getElementById('splash')")
     subs = pg.evaluate("[...document.querySelectorAll('#pgHome .ll-widget .ll-wsub')].map(e=>e.innerText)")
-    t.ok(subs == ['Seen'] * 4, 'Seen survives a reload')
+    t.ok(subs == ['Start here'] + ['Seen'] * 4, 'Seen survives a reload')
 
     # Intermediate (and Advanced, which solves at Intermediate: the Q05 default)
     for lv in ('intermediate', 'advanced'):
@@ -235,6 +235,8 @@ def run(b, t):
     seen = [r['id'] for r in json.loads(pg.evaluate(READ, 'lastlayer'))['seen']]
     t.ok(seen == ['foundation.corners', 'foundation.middle', 'foundation.lastLayer'], f'each lesson played to its end is Seen ({seen})')
     pg.click('#pgHome .ll-widget[data-stage="foundation.cross"]')
+    ban = pg.locator('#pgStep [data-name="skipped-banner"]').inner_text().strip()
+    t.ok(ban == 'This is a sample cube, mixed at random.', f'the cross, the first stage that solves anything, starts from a mixed cube ({ban})')
     pg.click('#pgStep [data-pop]'); pg.wait_for_function("!document.querySelector('.pk-push.pk-on')")
     seen = [r['id'] for r in json.loads(pg.evaluate(READ, 'lastlayer'))['seen']]
     t.ok('foundation.cross' not in seen, 'a lesson left before its end isn’t marked Seen')

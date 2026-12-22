@@ -708,6 +708,359 @@ body {
   z-index: 4;
 }
 
+/* ===== Hands and moves (LL-016), Notation (LL-017), Move drills (LL-018) and the finger labels, Q10 ===== */
+/* the finger under a move (D41), everywhere a move is shown; two short lines at most, so long steps stay compact */
+.ll-finger {
+  display: block;
+  max-width: 58px;
+  margin: 1px auto 0;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0;
+  text-align: center;
+  color: var(--fg2);
+}
+.ll-nofingers .ll-finger {
+  display: none;
+}
+.ll-moves > span {
+  text-align: center;
+}
+.ll-wicon {
+  display: flex;
+  color: var(--accent);
+}
+/* the one-time card on Home (D40): a list row that opens the lesson, with its own close button */
+.ll-handscard {
+  position: relative;
+}
+.ll-handscard .pk-row {
+  min-height: 72px;
+  padding-right: 52px;
+  border-radius: var(--r-card);
+}
+.ll-handscard b,
+.ll-push .pk-row-text b {
+  font-weight: 600;
+}
+.ll-cardclose {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  color: var(--fg2);
+}
+.ll-inset {
+  margin: 0 4px;
+}
+.ll-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+.ll-grippic {
+  width: 100%;
+  max-width: 320px;
+  align-self: center;
+}
+.ll-grippic text {
+  font-size: 11px;
+  fill: var(--fg2);
+}
+.ll-gcore { fill: var(--ll-core); }
+.ll-gy { fill: var(--ll-y); }
+.ll-gg { fill: var(--ll-g); }
+.ll-gthumb,
+.ll-gindex {
+  stroke: var(--ll-w);
+  stroke-width: 2;
+}
+.ll-gthumb { fill: var(--accent); }
+.ll-gindex { fill: var(--ll-r); }
+.ll-steps {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 24px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.ll-wide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  border-radius: var(--r-medium);
+  font-size: 16px;
+  font-weight: 600;
+}
+.ll-mirror {
+  display: grid;
+  gap: 8px;
+}
+.ll-mirror[hidden],
+.ll-mirror video[hidden] {
+  display: none;
+}
+.ll-mirror video {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transform: scaleX(-1); /* as a mirror shows it */
+  border-radius: var(--r-medium);
+  background: var(--ll-core);
+}
+/* the demonstration cube, pinned just under the top bar while its list scrolls (D43) */
+.ll-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ll-pin {
+  position: sticky;
+  top: calc(60px + var(--sat));
+  z-index: 3;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-floating);
+}
+.ll-pin.ll-pinned::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -16px;
+  right: -16px;
+  bottom: calc(100% - var(--r-card));
+  height: calc(60px + var(--sat) + var(--r-card));
+  background: var(--bg);
+}
+.ll-pin.ll-pinned::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--surface);
+}
+.ll-demo-cube {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 150px;
+  overflow: hidden;
+}
+.ll-demo-cube .ll-scene {
+  flex: none;
+  transform: scale(0.62);
+}
+.ll-caption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 12px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+.ll-frow.pk-row {
+  align-items: flex-start;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+.ll-fmove {
+  flex: none;
+  width: 34px;
+  font-size: 20px;
+  font-weight: 700;
+}
+.ll-frow small + small {
+  margin-top: 4px;
+}
+.ll-frow em {
+  font-style: normal;
+  color: var(--danger);
+}
+.ll-push .pk-row.ll-picked .ll-fmove,
+.ll-push .ll-picked b {
+  color: var(--accent);
+}
+.ll-groups {
+  gap: 10px;
+}
+.ll-keys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* a move, its prime and its half turn */
+  gap: 8px;
+}
+.ll-keys.ll-pairs {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.ll-key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 58px;
+  padding: 4px;
+  border-radius: var(--r-medium);
+}
+.ll-key b,
+.ll-mv b {
+  font-size: 17px;
+  font-weight: 700;
+}
+.ll-trow.pk-row {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+.ll-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.ll-mv {
+  min-width: 24px;
+  text-align: center;
+}
+.ll-drill {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+}
+.ll-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg2);
+}
+.ll-result {
+  min-height: 22px;
+  margin: 0;
+  font-size: 15px;
+  text-align: center;
+}
+.ll-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-height: 136px;
+}
+.ll-choices .ll-key {
+  min-height: 64px;
+}
+.ll-choices .ll-key b {
+  font-size: 22px;
+}
+.ll-key.ll-right {
+  color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.ll-key.ll-spent {
+  color: var(--fg2);
+}
+.ll-read {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px 10px;
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+.ll-read .ll-mv b {
+  font-size: 22px;
+}
+.ll-trig,
+.ll-single {
+  padding: 6px 10px;
+  border-radius: var(--r-small);
+}
+.ll-trig {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.ll-single {
+  padding: 6px 2px;
+}
+.ll-beat {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.25;
+}
+a.pk-row {
+  text-decoration: none;
+}
+.ll-push .pk-seg[hidden] {
+  display: none;
+}
+/* a short screen (an iPhone on its side): the cube pins beside its list instead of over it */
+@media (orientation: landscape) and (max-height: 500px) {
+  #pgHands .ll-pushbody,
+  #pgNotation .ll-pushbody {
+    max-width: 760px;
+  }
+  .ll-demo {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    align-items: start;
+  }
+  .ll-pin.ll-pinned::before {
+    display: none;
+  }
+  /* Name the move: the cube on the left, the choices beside it, so both can be seen */
+  #pgDrills .ll-pushbody {
+    max-width: 760px;
+    padding-top: 0;
+  }
+  #pgDrills .ll-naming {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto auto auto 1fr;
+    align-items: start;
+    gap: 8px 16px;
+  }
+  #pgDrills .ll-naming .ll-stage {
+    grid-column: 1;
+    grid-row: 1 / 6;
+  }
+  #pgDrills .ll-naming > :not(.ll-stage) {
+    grid-column: 2;
+  }
+  #pgDrills .ll-naming .ll-spacer {
+    display: none;
+  }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  .ll-demo-cube {
+    height: 128px;
+  }
+  .ll-demo-cube .ll-scene {
+    transform: scale(0.52);
+  }
+  #pgDrills .ll-stage {
+    height: 190px;
+  }
+  #pgDrills .ll-stage .ll-scene {
+    transform: scale(0.78);
+  }
+}
+
 /* ===== Launch screen: the icon on the plain background, fading as soon as the data is in (Suki's) ===== */
 #splash {
   position: fixed;

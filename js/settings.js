@@ -3,6 +3,8 @@
    question (LL-005).
    - showIds (true | false, 0.5.1): Show screen IDs, the label in the corner (SCR.label, register.js). playSpeed
      ('slow' | 'steady' | 'normal' | 'fast', 0.5.1): Play's speed on the guided step (SOLVE.SPEEDS).
+   - showFingers (true | false, 0.6.0): the finger labels under every move, on unless switched off. handsCard ('closed',
+     0.6.0): the one-time Hands and moves card on Home has been opened or closed.
    - Settings saved: start ('new' | 'last-layer' | 'solver', the first open answer, D25), level ('foundation' |
      'intermediate' | 'advanced', Home's level picker, D13) and showExpert (true | false, D04). A value this version
      doesn't know reads as unset, but stays saved as it is; unknown settings are kept (MAINTAINING › Saved data).
@@ -19,6 +21,16 @@ const SET = {
   },
   showExpert: () => D.settings.showExpert === true,
   showIds: () => D.settings.showIds === true, // 0.5.1, off unless switched on
+  showFingers: () => D.settings.showFingers !== false, // Q10 (D41), on unless switched off
+  // one class on <html> hides or shows every finger label at once, on pages already drawn too
+  applyFingers: () => document.documentElement.classList.toggle('ll-nofingers', !SET.showFingers()),
+  // Q10 (D40): the one-time Hands and moves card on Home, for the two answers that don't start with it
+  showHandsCard: () => (SET.start() === 'last-layer' || SET.start() === 'solver') && D.settings.handsCard !== 'closed' && !D.seen.some((r) => r.id === 'foundation.hands'),
+  closeHandsCard() {
+    if (!SET.showHandsCard()) return;
+    SET.put('handsCard', 'closed');
+    drawHome();
+  },
   // change one setting and save it
   put(k, v) {
     D.settings[k] = v;
@@ -43,6 +55,10 @@ function openSettings() {
       '<button class="pk-row" data-name="levels-row" data-act="levels"><span class="pk-row-text">Levels</span><span class="pk-chev" aria-hidden="true"></span></button>' +
       '</div>' +
       '<div class="pk-section-foot">Where you start is your answer to "Can you solve a cube?"</div>' +
+      '<div class="pk-section-head">Moves</div>' +
+      '<div class="pk-list"><div class="pk-row pk-switch-row" data-name="Row: Show finger labels"><span class="pk-row-text">Show finger labels</span>' +
+      '<span class="pk-switch' + (SET.showFingers() ? ' on' : '') + '" role="switch" aria-checked="' + SET.showFingers() + '" aria-label="Show finger labels" data-name="finger-labels-switch"><span class="pk-switch-knob"></span></span></div></div>' +
+      '<div class="pk-section-foot">Shows the finger or wrist that turns each move, under the move.</div>' +
       '<div class="pk-section-head">Appearance</div>' +
       '<div class="pk-list"><div class="pk-row pk-switch-row" data-name="Row: Show screen IDs"><span class="pk-row-text">Show screen IDs</span>' +
       '<span class="pk-switch' + (SET.showIds() ? ' on' : '') + '" role="switch" aria-checked="' + SET.showIds() + '" aria-label="Show screen IDs" data-name="screen-ids-switch"><span class="pk-switch-knob"></span></span></div></div>' +
@@ -55,6 +71,10 @@ function openSettings() {
     SET.put('showIds', !!e.detail.on);
     e.target.setAttribute('aria-checked', String(!!e.detail.on));
     SCR.label();
+  });
+  s.body.querySelector('[data-name="finger-labels-switch"]').addEventListener('pk:change', (e) => {
+    SET.put('showFingers', !!e.detail.on);
+    SET.applyFingers();
   });
   s.body.addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-act]');

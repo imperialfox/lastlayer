@@ -28,6 +28,8 @@ How the app is built, for whoever works on it next. Facts about this app live he
 | `js/solver.js` | `SOLVER`: solves a cube stage by stage the way the lessons teach, with a line of explanation per step |
 | `js/scramble.js`, `js/scramble.worker.js` | `SCRAMBLE`: scrambles from cubejs in a web worker, with a stand-in until it's ready |
 | `js/cube3d.js` | `CUBE3D`: the 3D cube on the guided step, painted from a CUBE string and turned one move at a time ([Enter cube and guided step](#enter-cube-and-guided-step-q05)) |
+| `js/fingers.js` | `FINGERS`: which finger or wrist turns each move, and the label under every move ([Hands and moves](#hands-and-moves-q10)) |
+| `js/hands.js` | `HANDS`: Hands and moves (LL-016), Notation (LL-017), Move drills (LL-018), the mirror and the beat |
 | `js/content.js` | `LESSONS`: every level's stages, their permanent ids, pictures and explanations, and the first open answers ([Home, Learn and Settings](#home-learn-and-settings-q04)) |
 | `js/settings.js` | `SET` (the saved settings), Settings (LL-003), Levels (LL-004) and First open (LL-005) |
 | `js/solve.js` | `SOLVE`: Enter your cube (LL-007), Just the last layer (LL-008), the guided step (LL-009), lessons and Seen marks |
@@ -42,7 +44,7 @@ How the app is built, for whoever works on it next. Facts about this app live he
 
 ### Load order
 
-`register.js` → `parts-kit.js` → `parts.settings.js` → `motion.js` → `storage.js` → `helpers.js` → `cube.js` → `check.js` → `algs.js` → `solver.js` → `scramble.js` → `cube3d.js` → `content.js` → `settings.js` → `solve.js` → `app.js` → `boot.js`. The worker and the cubejs files are listed in `index.html` as `prefetch` links with their `?v=`, so the offline copy saves them with each version. New feature files go before `boot.js`.
+`register.js` → `parts-kit.js` → `parts.settings.js` → `motion.js` → `storage.js` → `helpers.js` → `cube.js` → `check.js` → `algs.js` → `solver.js` → `scramble.js` → `cube3d.js` → `content.js` → `settings.js` → `fingers.js` → `solve.js` → `hands.js` → `app.js` → `boot.js`. The worker and the cubejs files are listed in `index.html` as `prefetch` links with their `?v=`, so the offline copy saves them with each version. New feature files go before `boot.js`.
 
 ## Saved data
 
@@ -57,6 +59,8 @@ Everything stays on the device. `js/storage.js` loads it, checks it and saves it
 | `lastlayer` › `settings` › `showExpert` | Settings › Levels › Show Expert level: `true` or `false` (absent = off) | 0.4.0 | yes | |
 | `lastlayer` › `settings` › `showIds` | Settings › Show screen IDs: `true` or `false` (absent = off) | 0.5.3 | yes | |
 | `lastlayer` › `settings` › `playSpeed` | Play's speed on the guided step: `slow`, `steady`, `normal` or `fast` (absent = normal) | 0.5.3 | yes | |
+| `lastlayer` › `settings` › `showFingers` | Settings › Show finger labels: `true` or `false` (absent = on) | 0.6.0 | yes | |
+| `lastlayer` › `settings` › `handsCard` | `closed` once Home's Hands and moves card has been opened or closed (absent = not yet) | 0.6.0 | yes | |
 | `lastlayer` › `seen` | `[{ id, date }]`: stages (a `LESSONS` stage id, from 0.5.0) and cases (from Q06) marked Seen; date is `YYYY-MM-DD`, local | 0.1.0 | yes | |
 | `lastlayer` › `tests` | `[{ id, date, scramble, solves: [{ ms, splits? }] }]`: speed tests (from Q07) | 0.1.0 | yes | |
 | `lastlayer` › `warmups` | `[{ date }]`: days a warm-up was done, for the weekly count (from Q08) | 0.1.0 | yes | |
@@ -74,7 +78,7 @@ Everything stays on the device. `js/storage.js` loads it, checks it and saves it
 
 ## Screen IDs
 
-Every screen, sheet and overlay has a permanent ID, `LL-001` onwards, in `js/register.js`; its main parts have names (`LL-001 › solve-button`) and the main journeys have flow IDs (`F-01`). Q04 built LL-001 to LL-006 and Q05 LL-007 to LL-009 with flows F-01 and F-02; later screens take the next numbers in the order planned in [HANDOFF › Version 1 Blueprint](HANDOFF.md#version-1-blueprint).
+Every screen, sheet and overlay has a permanent ID, `LL-001` onwards, in `js/register.js`; its main parts have names (`LL-001 › solve-button`) and the main journeys have flow IDs (`F-01`). Q04 built LL-001 to LL-006 and Q05 LL-007 to LL-009 with flows F-01 and F-02; Q10 LL-016 to LL-018 with F-03 (LL-010 to LL-015 are kept for Q06 to Q08); later screens take the next numbers in the order planned in [HANDOFF › Version 1 Blueprint](HANDOFF.md#version-1-blueprint).
 
 - Each screen's root element gets `data-screen` from `SCR.mark(el, key)`; a key missing from the register shows `LL-???` and a console warning.
 - Each entry: `id`, `name`, `key`, `area`, `code`, `aliases`, `docs` (a heading in this file or the README), `status` (`Live` or `Retired in x.y`) and `parts`.
@@ -135,6 +139,12 @@ The decisions from the wireframes, flow and Blueprint (16 Nov to 18 Dec 2026). T
 | D36 | Next move sits above Back and Play; the move text can't be selected (0.5.3) |
 | D37 | Play has four speeds (Slow, Steady, Normal, Fast), saved, folded into one small button under Back and Play that opens when tapped (0.5.3) |
 | D38 | Each face on Enter your cube has thin bars in the colours of the centres next to it, so it can only be read one way round (0.5.3) |
+| D39 | Hands and moves is the first Foundation stage and Start here for "Not yet"; nothing is locked (0.6.0) |
+| D40 | For the other two first open answers, Home shows one card pointing to Hands and moves, until it's opened or closed (0.6.0) |
+| D41 | Every move the app shows has its finger under it, from one table, on by default, with a switch in Settings (0.6.0) |
+| D42 | One standard grip for everyone, no left-handed set (0.6.0) |
+| D43 | The demonstration cube stays pinned in view while its list scrolls (Ivan, 21 Dec 2026; 0.6.0) |
+| D44 | On Notation, the cube turns to show the back, left or bottom before playing a move there (0.6.0) |
 
 ## Cube model and check (Q02)
 
@@ -201,6 +211,25 @@ From prototype 1.3's screens B, C and D. Every part is a parts kit part; the onl
 - **Tap zones:** pointer down on the page (not a control) lights its half; letting go anywhere is next or back for that half, unless the page scrolled (D21). The body is `data-own-gesture`, so the kit's swipe back starts only from the `.ll-backedge` strip on the left edge. Next move, Back and Play count on pointer up within 24 pt of the button, even after a drag, and ignore the click that follows; a keyboard's click still counts.
 - **Words for moves** (`SOLVE.say`): formal, one sentence each, for all 18 letters and half turns ("Turn the right side up.").
 
+## Hands and moves (Q10)
+
+The first Foundation stage, from the prototype *Algorithms, notation and hands*. Every part is a parts kit part; the only motion is the kit's `gentle` spring (the cube) and `ripple` (the beat's dot).
+
+| ID | Screen | How it opens |
+|---|---|---|
+| LL-016 | Hands and moves: the grip picture and steps, the mirror, the finger table with its pinned cube, a note on the cube, the video link, doors to the other two, Done | The Hands and moves widget (LL-001, LL-002) or Home's one-time card (D40) |
+| LL-017 | Notation: all 18 letters in four groups and three triggers, each played on the pinned cube | LL-016 › notation-door |
+| LL-018 | Move drills: Name the move, and Read and turn with its beat | LL-016 › drills-door |
+
+- **The stage** has `page: 'hands'` in `LESSONS`, so `SOLVE.openLesson` hands it to `HANDS.open`. It solves nothing: leave `page` stages out of anything that lists solved stages (the skipped banner does). Only Done marks it Seen (`SOLVE.markStage`).
+- **Finger labels:** `FINGERS.tag(label)` goes under every move, wherever moves are drawn; a new screen that shows moves must use it. `html.ll-nofingers` (`SET.applyFingers`) hides them all. Moves named inside a sentence have none. `FINGERS.of` gives the full entry. `test_hands.py` checks all 54 moves have one, and that each finger pulls the way `CUBE` turns that layer. The prototype's words for U and U' had the direction reversed; these are corrected.
+- **B, E and S** aren't in the plan's table. B uses the ring fingers ("if one has it, a ring finger on the back"). E and S are the builder's choice (middle and index fingers) and appear only on Notation.
+- **The pinned cube** (`.ll-pin`) is sticky inside `.ll-demo`, so it lets go when its list ends. `ll-pinned` adds a plain strip behind the top bar. On a phone on its side it pins beside the list.
+- **Playing a move** (`HANDS.play`): each tap raises `v.run`, so a newer tap ends the older one, and always starts from a solved cube.
+- **The mirror** asks for the camera only when tapped, video only, and stops it on close, on leaving the page, in the background, and if it answers after closing.
+- **Name the move** always offers the move's opposite among the four. **Read and turn**'s lines are `HANDS.LINES`; `chunks` boxes the triggers. Neither is saved.
+- **The beat** is made with Web Audio at the switch's tap (iOS needs one) and stops on leaving, changing drill or going to the background. The iPhone's silent switch mutes it; the dot still blinks.
+
 ## Offline
 
 `sw.js` is Suki's service worker. Opening the app answers from the saved copy at once and saves the newest version in the background for the next launch; an update check (pull to refresh, from Q04) goes to the network first. A version is only saved once the page and every `?v=` file it lists have downloaded. With no signal, or no answer within 4 s, the saved copy is used. `CACHE` is `lastlayer-v1`; raise it only when the cache's shape changes. Files under `vendor/` are saved like `js/` and `css/` when `index.html` lists them with `?v=` (Q02).
@@ -226,10 +255,11 @@ The tests drive the real app, served from `localhost` as GitHub Pages would serv
 | `test_data.py` | A fresh start, every record type and unknown fields through a load and save, bad records dropped one by one, wrong shapes, unreadable data copied aside, a newer format, no save before loading |
 | `test_home.py` | First open and its three answers, Home's order and Your path, the level picker, holding a widget, the toasts, Learn and Show Expert, Settings, settings through a reload and with unknown values, pull to refresh's redraw and version check |
 | `test_solve.py` | Every move's 3D turn against CUBE; a cube tapped in square by square, checked and walked to solved at Foundation, Intermediate and Advanced; Next, Back, Play, the bars, the tap zones and a drag; Seen marks through a reload; an impossible cube marked; a solved cube; Just the last layer in two taps; lessons on sample cubes; a turn with motion on |
+| `test_hands.py` | A finger for every move, pulling the way CUBE turns; the table, every notation key and trigger; the mirror with a stand-in camera; both drills through a full round; the beat; Done and Seen; labels on every algorithm and 30 solves, hidden through a reload; Home's one-time card; the cube turning to the back and a tap cutting in, with motion on |
 | `test_cube.py` | Every move and its inverse, 1,000 random sequences against cubejs, notation in and out, the stage goals held different ways, real cubes passing the check and every kind of impossible cube naming a square, the 21-square view, scrambles from the worker and the stand-in when it can't start |
 | `test_solver.py` | Every algorithm in `js/algs.js` solving its case, the 41 F2L cases where the table says, where the solver starts, white turned underneath, impossible cubes refused, 2,000 random cubes at each level with every stage ending in its goal and only moves a person makes, the planned cross at most 8 moves |
 | `test_offline.py` | Opening with no connection after one visit, scrambles from the worker offline, a new version opening on the next launch, and working offline too |
-| `test_layout.py` | iPhone (390, 375, on its side), iPad both ways and Mac, light and dark: no sideways scroll, no undefined, NaN or null, the launch screen gone, the kit's background, Solve my cube, the tab bar and gear on screen with the gear 8 pt away, Learn too, Enter your cube and the guided step reachable; a screenshot each |
+| `test_layout.py` | iPhone (390, 375, on its side), iPad both ways and Mac, light and dark: no sideways scroll, no undefined, NaN or null, the launch screen gone, the kit's background, Solve my cube, the tab bar and gear on screen with the gear 8 pt away, Learn too, Enter your cube and the guided step reachable, the pinned cube in view on LL-016 and LL-017, the drill's cube and choices on screen together; a screenshot each |
 
 ### Known test issues
 

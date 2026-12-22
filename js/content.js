@@ -6,6 +6,8 @@
    - pic: a 3 × 3 face read row by row, in the colour letters of CUBE (W Y G B R O) with . for a square that doesn't
      matter (shown grey), the stage's goal as seen from above.
    - count: shown on the widget instead of a dash (a case count, or "4 parts").
+   - page: the stage is a page of its own (Hands and moves, Q10, js/hands.js) rather than a solve on the guided step;
+     icon: an ICON name (js/app.js) shown instead of pic.
    - soon: Advanced and Expert are not taught in version 1 (Blueprint decision 1a); their widgets say so.
    Plain script (not a module): files share one global scope and load in the order listed in index.html. */
 const LESSONS = {
@@ -15,6 +17,7 @@ const LESSONS = {
       name: 'Foundation',
       sub: 'Beginner method',
       stages: [
+        { id: 'foundation.hands', name: 'Hands and moves', page: 'hands', icon: 'hand', text: 'Shows how to hold the cube and which finger turns each move. Good habits are easier to learn on the first solve than to correct later.' },
         { id: 'foundation.cross', name: 'Cross', pic: '.W.WWW.W.', text: 'Builds a white cross on one face, with each edge lined up with the centre beside it. Every later stage starts from it.' },
         { id: 'foundation.corners', name: 'Corners', pic: 'WWWWWWWWW', text: 'Places the four white corners between the cross edges. This completes the first layer.' },
         { id: 'foundation.middle', name: 'Middle layer', pic: '...RRRRRR', text: 'Moves the four middle edges into place without disturbing the first layer. After this stage, two layers are complete.' },

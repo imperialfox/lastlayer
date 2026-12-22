@@ -2,6 +2,19 @@
 
 All notable changes to Lastlayer, newest first. Version numbers follow **major.minor.patch**: major = redesign, minor = features (each queue item takes the next minor version), patch = fixes. Each version's headline ends with its queue ID, and its **Screens** line lists every screen it changed by ID, or says none.
 
+## 0.6.0 · 22 Dec 2026
+*Learn the grip, the fingers and the notation before any algorithm (Q10)*
+
+- Foundation has a new first stage, Hands and moves. It shows the home grip in a picture and five steps, then which finger or wrist turns each move, how, and what to avoid.
+- Tap a move to see it on a 3D cube, which stays in view while the list scrolls.
+- Check my grip in a mirror shows the front camera as a mirror. Nothing is recorded or saved.
+- Notation shows every face turn, wide move, slice and rotation on the cube. For the back, left and bottom, the cube turns to show that side first. It also has three triggers to read as one move: the sexy move, the sledgehammer and the Sune.
+- Move drills has two short drills. In Name the move, the cube makes a turn and you pick it from four, ten a round. In Read and turn, you do a line on your own cube, with an optional steady beat at 40, 60 or 80 a minute.
+- Every move on the guided step now has its finger under it. Settings has a Show finger labels switch to hide them.
+- If you start at the last layer or at Intermediate, Home shows one card pointing to Hands and moves. It goes for good once you open or close it.
+
+Screens: LL-001, LL-002, LL-003, LL-009, LL-016, LL-017, LL-018
+
 ## 0.5.3 · 21 Dec 2026
 *A calmer, clearer guided step after the first real test (Ivan's feedback, no queue item)*
 

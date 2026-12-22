@@ -48,6 +48,20 @@ def run(b, t):
          'and its unknown fields and format survive a save in this version')
     pg.context.close()
 
+    # Q10's settings: on and not closed when absent, kept through a save; a value this version doesn't know reads as unset
+    pg = t.page(b)
+    t.ok(pg.evaluate("[SET.showFingers(),SET.showHandsCard()].join()") == 'true,true', 'without them saved, finger labels show and so does the Hands and moves card')
+    pg.context.close()
+    o = sample(); o['settings'].update(showFingers=False, handsCard='closed')
+    pg = t.page(b, data=o)
+    pg.evaluate("save()")
+    t.ok(json.loads(pg.evaluate(READ, 'lastlayer')) == o and pg.evaluate("[SET.showFingers(),SET.showHandsCard()].join()") == 'false,false', 'showFingers and handsCard are read and kept')
+    pg.context.close()
+    o['settings'].update(showFingers='no', handsCard='later')
+    pg = t.page(b, data=o)
+    t.ok(pg.evaluate("[SET.showFingers(),SET.showHandsCard()].join()") == 'true,true', 'values it does not know read as unset')
+    pg.context.close()
+
     # nothing saves before loading has finished
     pg = t.page(b)
     t.ok(pg.evaluate("(()=>{READY=false;const r=save();READY=true;return r})()") is False, 'save() refuses before loading has finished')
