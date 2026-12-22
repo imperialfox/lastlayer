@@ -18,12 +18,19 @@ The plan for version 1 is the Blueprint of 18 Dec 2026 (summarised in [HANDOFF.m
 | Q07 | Speed test: Test, timer, results | Awaiting Render | Medium | same | LL-012 to LL-014, the suggestion rule, Your time widget. Needs Q02 and Q04 |
 | Q08 | Warm-up: Daily warm-up | Awaiting Render | Medium | same | LL-015, case picking, weekly count. Needs Q06 |
 | Q09 | Release: Backups and full check | Awaiting Render | Medium | none | Backup export and import, reset, the full check, Atlas states. 1.0.0. Needs Q01 to Q08 |
+| Q10 | Learn: Hands and moves | Approved — awaiting Build | Medium to heavy | [Algorithms, notation and hands](https://claude.ai/artifact/CkKh8ixcWKJ5xib9bz7HjJ) | LL-016 to LL-018: grip, one finger per move, notation, move drills, finger labels under every move. Builds before Q06. Needs Q05 |
 
 ## Release order
 
 Build top to bottom; each still needs its own **render** and **build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first.
 
-Nothing approved and waiting. The next items to Render are Q06 (needs Q05, shipped as 0.5.0) and Q07 (needs Q02 and Q04, both shipped).
+1. Q10 — the grip, fingers and notation come before Practise, so no case is drilled with the wrong habits; needs Q05 (shipped as 0.5.0) (Ivan, 22 Dec 2026)
+
+The next items to Render after that are Q06 (needs Q05) and Q07 (needs Q02 and Q04, both shipped).
+
+## Q10 · Learn: Hands and moves
+
+Approved — awaiting Build. Render 22 Dec 2026, 21:37 (Ivan: "Render and build with the defaults"). Scope, defaults and Done when: [HANDOFF › Q10](HANDOFF.md#q10--learn-hands-and-moves). Plan: the doc *Lastlayer plan: Algorithms, notation and hands* (20 Dec 2026, private to Ivan); prototype: [Algorithms, notation and hands](https://claude.ai/artifact/CkKh8ixcWKJ5xib9bz7HjJ). The Algorithms tab (Q11 in the plan) is not part of this Render.
 
 ## Decided
 

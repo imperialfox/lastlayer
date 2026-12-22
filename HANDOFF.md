@@ -192,6 +192,36 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 - **For your iPhone:** tap in a real scrambled cube (are the hold instructions clear, especially the white face?); follow the guided step with the cube in your hands, using the screen halves; does the turn speed feel right, and is Play's pace comfortable; swipe back from each page; on its side the guided step needs scrolling.
 - **Left for later:** Practise (Q06) and the warm-up's "Show me on the 3D cube" (Q08) can open LL-009 with `SOLVE`'s `begin`. Long steps (white corners repeated five times) wrap their moves onto two lines.
 
+## Q10 · Learn: Hands and moves
+
+> **Render:** 22 Dec 2026, 21:37 · Ivan: "Render and build with the defaults" · scope: exactly as below, from the plan doc *Lastlayer plan: Algorithms, notation and hands* (20 Dec 2026) and its prototype, with the plan's defaults for every open decision.
+> **Build:** 22 Dec 2026, 21:37 · given in the same message.
+
+**Builder:** Claude · **Repo:** imperialfox/lastlayer, `main` at 0.5.3 · **Needs:** Q05 (shipped as 0.5.0) · **Effort guessed:** Medium to heavy · **Version:** 0.6.0
+
+**Goal:** before any algorithm, teach how the best solvers hold the cube, which finger or wrist turns each move, and how to read the moves, so good habits go into muscle memory from the first solve.
+
+**Purpose check:** Ivan's words: "drill that in from the get go without making the mistake of ingraining the wrong technique". Turning with the right fingers is what makes later practice faster.
+
+**Agreed:**
+1. **Hands and moves is the first Foundation stage** (stage id `foundation.hands`, plan decision 2a). It is "Start here" for "Not yet". For "I get stuck on the last layer" and "Yes", Home shows a one-time card pointing to it, which closes for good when opened or dismissed. Nothing is locked.
+2. **LL-016 · Hands and moves**, a pushed page: the home grip as a drawing of the cube with dots for thumbs and index fingers, and five numbered steps; the finger table (R, R′, L, L′, U, U′, U2, F, F′, D, D′, M′, x), each row with its finger, how it moves and one line to avoid (addition 4); tapping a row plays the move on a 3D cube that stays pinned in view while the list scrolls (Ivan, 21 Dec 2026); "Check my grip in a mirror", the front camera shown mirrored, nothing recorded or saved (addition 5); a short note on the cube itself (addition 11); one plain link to an online finger-tricks video page, for when there is signal (plan decision 5a); doors to Notation and Move drills; Done marks the stage Seen.
+3. **LL-017 · Notation**, a pushed page: faces, wide moves, slices and rotations, each playable on the pinned 3D cube; for B, L and D the cube first turns to show that side (addition 15); the three triggers (sexy move, sledgehammer, Sune) to read as one move.
+4. **LL-018 · Move drills**, a pushed page: *Name the move* (the cube makes one turn, you pick from four, ten a round) and *Read and turn* (a line to do on your own cube with triggers boxed, from single moves up to a whole algorithm, untimed), with an optional steady beat at 40, 60 or 80 a minute, off by default (addition 9).
+5. **Finger labels** under every move the app shows, including the guided step (LL-009), from one shared table; on by default, with **Settings › Show finger labels** to hide them (plan decision 3a). A test fails if any move shown has no label (addition 12).
+6. **One standard grip** for everyone (plan decision 7a).
+7. **Register:** LL-016 to LL-018, keeping LL-010 to LL-015 for Q06 to Q08 as planned.
+
+**Out of scope:** the Algorithms tab and case pages (Q11 in the plan, not rendered); per-case starting grip and regrip marks; recognition drills; finger reps in the warm-up (Q08); a left-handed mirror set.
+
+**Where to look:** the prototype's `js/proto.js` (project files, `lastlayer/proto-algs-notation-hands/`), MAINTAINING › Enter cube and guided step, Home, Learn and Settings, Decisions.
+
+**Risks:** the camera on an iPhone Home Screen app (permission prompt, no camera); finger labels crowding long steps on the guided step at 375 px; the pinned cube on short screens and on its side; the beat needing a tap before sound can play.
+
+**Done when:** a new "Not yet" learner sees Hands and moves as Start here and can mark it Seen; the other two answers see the one-time card; every row and key plays its move; both drills run a full round; labels show under every move and hide from Settings through a reload; every screen carries its ID; the full suite passes on GitHub.
+
+**Checks:** quick tests while building, a new `tests/test_hands.py`, `test_data.py` for the new settings, the full suite once before pushing. For Ivan's phone: the mirror, the beat, labels while holding a cube.
+
 ## Template
 
 Copy this into the new chat. Fill in what applies and delete what doesn't.
