@@ -115,6 +115,17 @@ def run(b, t):
     t.ok(True, 'pull to refresh redraws from the saved data')
     t.ok(pg.evaluate("[newer('0.10.0','0.9.9'),newer('1.0.0','0.9.0'),newer('0.4.0','0.4.0'),newer('0.3.9','0.4.0')].join()") == 'true,true,false,false',
          'versions compare as major.minor.patch')
+    # 0.6.1: a pull iOS takes over (a call, a system gesture) lets the spinner go and doesn't refresh
+    r = pg.evaluate("""() => { const h = document.querySelector('#app h1');
+      const send = (type, y) => h.dispatchEvent(Object.assign(new Event(type, { bubbles: true }), { touches: y === null ? [] : [{ clientY: y }] }));
+      const o = () => +getComputedStyle(document.getElementById('ptr')).opacity;
+      send('touchstart', 100); send('touchmove', 300); const pulled = o(); send('touchcancel', null); return [pulled, o()]; }""")
+    t.ok(r[0] > 0 and r[1] == 0, f'a pull that is interrupted puts the spinner away ({r})')
+    # 0.6.1: nothing starts the scramble worker at launch, and every switch in Settings can be reached with a keyboard
+    pg.wait_for_timeout(1700)
+    t.ok(pg.evaluate("SCRAMBLE.state()") == 'idle', 'opening the app starts no scramble worker')
+    pg.evaluate("openSettings()")
+    t.ok(pg.evaluate("[...document.querySelectorAll('#layer .pk-switch')].map((s) => s.tabIndex).join()") == '0,0', 'the switches in Settings can be focused')
     pg.context.close()
 
     # settings this version doesn't know read as unset, and stay saved as they were

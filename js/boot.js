@@ -20,8 +20,6 @@ async function boot() {
     setTimeout(() => s.remove(), ((MOTION.reduced() ? 100 : 200) + 20) * k);
   }
   registerSW();
-  // Q02: the scramble worker gets cubejs ready a moment after opening, so it never competes with the launch
-  setTimeout(SCRAMBLE.start, 1500);
 }
 
 function registerSW() {

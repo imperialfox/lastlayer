@@ -57,11 +57,11 @@ function openSettings() {
       '<div class="pk-section-foot">Where you start is your answer to "Can you solve a cube?"</div>' +
       '<div class="pk-section-head">Moves</div>' +
       '<div class="pk-list"><div class="pk-row pk-switch-row" data-name="Row: Show finger labels"><span class="pk-row-text">Show finger labels</span>' +
-      '<span class="pk-switch' + (SET.showFingers() ? ' on' : '') + '" role="switch" aria-checked="' + SET.showFingers() + '" aria-label="Show finger labels" data-name="finger-labels-switch"><span class="pk-switch-knob"></span></span></div></div>' +
+      '<span class="pk-switch' + (SET.showFingers() ? ' on' : '') + '" role="switch" tabindex="0" aria-checked="' + SET.showFingers() + '" aria-label="Show finger labels" data-name="finger-labels-switch"><span class="pk-switch-knob"></span></span></div></div>' +
       '<div class="pk-section-foot">Shows the finger or wrist that turns each move, under the move.</div>' +
       '<div class="pk-section-head">Appearance</div>' +
       '<div class="pk-list"><div class="pk-row pk-switch-row" data-name="Row: Show screen IDs"><span class="pk-row-text">Show screen IDs</span>' +
-      '<span class="pk-switch' + (SET.showIds() ? ' on' : '') + '" role="switch" aria-checked="' + SET.showIds() + '" aria-label="Show screen IDs" data-name="screen-ids-switch"><span class="pk-switch-knob"></span></span></div></div>' +
+      '<span class="pk-switch' + (SET.showIds() ? ' on' : '') + '" role="switch" tabindex="0" aria-checked="' + SET.showIds() + '" aria-label="Show screen IDs" data-name="screen-ids-switch"><span class="pk-switch-knob"></span></span></div></div>' +
       '<div class="pk-section-foot">Shows each screen\'s ID, such as LL-001, in a small label in the corner, so you can point to a screen in a note.</div>' +
       '<p class="ll-version" data-name="version-line">Lastlayer ' + esc(APP_VERSION) + ' · ' + esc(RELEASE_DATE) + '</p>' +
       '</div>',
@@ -96,7 +96,7 @@ function openLevels() {
     name: 'LL-004 · Levels',
     html:
       '<div class="pk-list"><div class="pk-row pk-switch-row" data-name="Row: Show Expert level"><span class="pk-row-text">Show Expert level</span>' +
-      '<span class="pk-switch' + (SET.showExpert() ? ' on' : '') + '" role="switch" aria-checked="' + SET.showExpert() + '" aria-label="Show Expert level" data-name="expert-switch"><span class="pk-switch-knob"></span></span></div></div>' +
+      '<span class="pk-switch' + (SET.showExpert() ? ' on' : '') + '" role="switch" tabindex="0" aria-checked="' + SET.showExpert() + '" aria-label="Show Expert level" data-name="expert-switch"><span class="pk-switch-knob"></span></span></div></div>' +
       '<div class="pk-section-foot">Adds blindfolded solving and the larger last layer sets, for people who already solve the cube with ease.</div>',
   });
   SCR.mark(s.el, 'levels');

@@ -123,25 +123,37 @@ const SOLVER = (() => {
   const FACE_MOVES = [];
   for (const f of 'URFDLB') for (const n of ['', '2', "'"]) FACE_MOVES.push(f + n);
   const TABLES = {};
+  // Where each move takes the cross edges, by edge number: ONE[m][e] for one edge, and TWO[m][e * 24 + f] for two at once,
+  // so a table's code for up to four edges is moved with two lookups. Built once, with the first table.
+  let ONE = null, TWO = null;
+  function edgeMaps() {
+    if (ONE) return;
+    ONE = FACE_MOVES.map((m) => Int32Array.from(EDGE_SQ, (sq) => EDGE_NO[fwd(m)[sq]]));
+    TWO = ONE.map((to) => Int32Array.from({ length: 576 }, (_, c) => to[(c / 24) | 0] * 24 + to[c % 24]));
+  }
   // A distance table for some of the cross edges (mask: which of F R B L), built the first time it's needed. Each entry
-  // is the number of moves to put those edges in place, counted from where they are.
+  // is the number of moves to put those edges in place, counted from where they are. The biggest has 331,776 entries and
+  // the first lesson waits for it, so it's worked out on plain numbers.
   function crossTable(mask) {
     if (TABLES[mask]) return TABLES[mask];
+    edgeMaps();
     const which = [0, 1, 2, 3].filter((k) => mask & (1 << k));
     const size = 24 ** which.length;
     const d = new Int8Array(size).fill(-1);
     const code = (pos) => pos.reduce((a, p) => a * 24 + EDGE_NO[p], 0);
-    const maps = FACE_MOVES.map(fwd);
-    let front = [which.map((k) => CROSS_GOAL[k])];
-    d[code(front[0])] = 0;
-    for (let k = 1; front.length; k++) {
-      const next = [];
-      for (const pos of front)
-        for (const f of maps) {
-          const t = pos.map((p) => f[p]), c = code(t);
-          if (d[c] < 0) { d[c] = k; next.push(t); }
-        }
-      front = next;
+    // a code is split into its last two edges (or its only one) and the edges before them
+    const split = which.length > 1 ? 576 : 24;
+    const low = which.length > 1 ? TWO : ONE;
+    const high = which.length > 3 ? TWO : which.length > 2 ? ONE : FACE_MOVES.map(() => [0]);
+    const queue = new Int32Array(size);
+    let end = 0;
+    d[(queue[end++] = code(which.map((k) => CROSS_GOAL[k])))] = 0;
+    for (let i = 0; i < end; i++) {
+      const c = queue[i], hi = (c / split) | 0, lo = c % split;
+      for (let m = 0; m < FACE_MOVES.length; m++) {
+        const t = high[m][hi] * split + low[m][lo];
+        if (d[t] < 0) { d[t] = d[c] + 1; queue[end++] = t; }
+      }
     }
     return (TABLES[mask] = { d, code, which });
   }

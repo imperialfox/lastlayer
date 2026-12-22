@@ -2,6 +2,19 @@
 
 All notable changes to Lastlayer, newest first. Version numbers follow **major.minor.patch**: major = redesign, minor = features (each queue item takes the next minor version), patch = fixes. Each version's headline ends with its queue ID, and its **Screens** line lists every screen it changed by ID, or says none.
 
+## 0.6.1 · 22 Dec 2026
+*Fixes and a faster first lesson from a full audit (Ivan's ask, no queue item)*
+
+- The first lesson or solve after opening the app starts about seven times faster. The steps it teaches are exactly the same.
+- Opening the app no longer spends a second or two preparing scrambles that nothing uses yet, which saves battery.
+- Pressing Play, Pause and Play again no longer plays the moves at double speed.
+- Opening another lesson while the cube is still turning no longer shows the last lesson's cube.
+- Touching the guided step with two fingers no longer leaves half the screen lit.
+- If a pull to refresh is interrupted, its spinner goes away.
+- With VoiceOver or a keyboard: buttons behind an open page can't be reached, a square you colour keeps its place, a message about a wrong square is read out, and the Settings switches can be focused.
+
+Screens: LL-001, LL-002, LL-003, LL-004, LL-007, LL-008, LL-009, LL-016, LL-017, LL-018
+
 ## 0.6.0 · 22 Dec 2026
 *Learn the grip, the fingers and the notation before any algorithm (Q10)*
 

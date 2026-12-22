@@ -222,6 +222,12 @@ function pullToRefresh() {
     },
     { passive: true }
   );
+  // iOS took the finger (a call, a system gesture): let the spinner go, and don't refresh
+  document.addEventListener('touchcancel', () => {
+    if (y0 === null) return;
+    y0 = null;
+    set(0);
+  });
   document.addEventListener('touchend', () => {
     if (y0 === null) return;
     y0 = null;

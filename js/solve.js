@@ -96,7 +96,7 @@ const SOLVE = (() => {
       '<section class="pk-push ll-push" id="pgEnter">' + bar('pgEnter', 'face-pill') +
       '<div class="ll-pushbody">' +
       '<p class="ll-t2" data-name="face-instruction"></p><p class="ll-sub" data-name="face-hint"></p>' +
-      '<div class="ll-banner ll-wrong-banner" data-name="check-message" hidden><span class="ll-dot"></span><span></span></div>' +
+      '<div class="ll-banner ll-wrong-banner" data-name="check-message" role="alert" hidden><span class="ll-dot"></span><span></span></div>' +
       '<div class="ll-face-frame"><div class="ll-face-big" data-name="face-squares"></div>' +
       ['top', 'right', 'bottom', 'left'].map((e) => '<i class="ll-edge-cue ll-cue-' + e + '" data-name="edge-cue" aria-hidden="true"></i>').join('') +
       '</div>' +
@@ -111,7 +111,7 @@ const SOLVE = (() => {
       '<div class="ll-pushbody">' +
       '<p class="ll-t2">Look down at the top layer</p>' +
       '<p class="ll-sub">Hold yellow on top with green facing you. Enter the top face and the top row of each side; the first two layers stay as they are.</p>' +
-      '<div class="ll-banner ll-wrong-banner" data-name="check-message" hidden><span class="ll-dot"></span><span></span></div>' +
+      '<div class="ll-banner ll-wrong-banner" data-name="check-message" role="alert" hidden><span class="ll-dot"></span><span></span></div>' +
       '<div class="ll-ll" data-name="last-layer-squares"></div>' +
       palette() +
       '<div class="ll-spacer"></div>' +
@@ -160,8 +160,16 @@ const SOLVE = (() => {
     pg.scrollTop = 0;
     Parts.push(pg, { under: under() });
   }
-  // the tab bar steps aside while a pushed page is open (prototype 1.3, the kit's fade)
-  const dockAway = () => setTimeout(() => $('dock') && $('dock').classList.toggle('ll-away', !!top()), 0);
+  // the tab bar steps aside while a pushed page is open (prototype 1.3, the kit's fade), and everything under the top
+  // page is inert, so VoiceOver and a keyboard can't reach the buttons behind it
+  const dockAway = () =>
+    setTimeout(() => {
+      const t = top();
+      $('dock').classList.toggle('ll-away', !!t);
+      $('dock').inert = !!t;
+      document.querySelector('.wrap').inert = !!t;
+      pages.querySelectorAll('.pk-push').forEach((pg) => (pg.inert = pg.classList.contains('pk-on') && pg !== t));
+    }, 0);
 
   // ---------- LL-007 · Enter your cube ----------
   // the faces in the order they're asked for, how to hold the cube for each, and the CUBE face each one is
@@ -186,6 +194,19 @@ const SOLVE = (() => {
       b.setAttribute('aria-checked', String(b.dataset.k === k));
     });
   }
+  // draws html into el, keeping the elements already there when their number hasn't changed, so the square just tapped
+  // keeps VoiceOver's and the keyboard's place
+  function redraw(el, html) {
+    const next = document.createElement('div');
+    next.innerHTML = html;
+    const was = el.querySelectorAll('*'),
+      now = next.querySelectorAll('*');
+    if (was.length !== now.length) return void (el.innerHTML = html);
+    now.forEach((n, i) => {
+      [...was[i].attributes].forEach((a) => n.hasAttribute(a.name) || was[i].removeAttribute(a.name));
+      [...n.attributes].forEach((a) => was[i].getAttribute(a.name) !== a.value && was[i].setAttribute(a.name, a.value));
+    });
+  }
   function message(pg, text) {
     const m = pg.querySelector('[data-name="check-message"]');
     m.hidden = !text;
@@ -198,18 +219,20 @@ const SOLVE = (() => {
     pg.querySelector('[data-name="face-instruction"]').textContent = F.title;
     pg.querySelector('[data-name="face-hint"]').textContent = F.hint;
     pg.querySelectorAll('.ll-edge-cue').forEach((el, k) => (el.dataset.c = dc(F.edges[k])));
-    pg.querySelector('[data-name="face-squares"]').innerHTML = E.faces[E.face]
+    const squares = E.faces[E.face]
       .map((k, i) => {
         const fixed = i === 4,
           wrong = E.wrong === i;
         return '<button class="ll-sq' + (fixed ? ' ll-fixed' : '') + (wrong ? ' ll-wrong' : '') + '" data-i="' + i + '" data-c="' + dc(k) + '" aria-label="' + (fixed ? 'Centre, ' + CUBE.COLOURS[k] : 'Square ' + (i + 1) + ', ' + (CUBE.COLOURS[k] || 'empty')) + '"' + (fixed ? ' aria-disabled="true"' : '') + '></button>';
       })
       .join('');
-    pg.querySelector('[data-name="faces-entered"]').innerHTML = FACES.map((f, fi) => {
+    redraw(pg.querySelector('[data-name="face-squares"]'), squares);
+    const net = FACES.map((f, fi) => {
       const open = fi <= E.furthest;
       return '<button class="ll-netface' + (fi === E.face ? ' ll-now' : '') + '" data-face="' + fi + '" style="grid-row:' + NET[f.f][0] + ';grid-column:' + NET[f.f][1] + '"' + (open ? '' : ' disabled') + ' aria-label="' + cap(CUBE.COLOURS[f.c]) + ' face">' +
         E.faces[fi].map((k) => '<i data-c="' + (open ? dc(k) : 'x') + '"></i>').join('') + '</button>';
     }).join('');
+    redraw(pg.querySelector('[data-name="faces-entered"]'), net);
     drawPalette(pg, E.paint);
     pg.querySelector('[data-act="next-face"]').textContent = E.face === 5 ? 'Check my cube' : 'Next face';
   }
@@ -249,12 +272,13 @@ const SOLVE = (() => {
   function drawLast() {
     const pg = $('pgLast');
     pg.querySelector('[data-name="square-count-pill"]').textContent = '21 squares';
-    pg.querySelector('[data-name="last-layer-squares"]').innerHTML = LL_AT.map((a, k) => {
+    const squares = LL_AT.map((a, k) => {
       const fixed = k === 4,
         side = a[2] !== 'top';
       return '<button class="ll-sq' + (side ? ' ll-edge ll-e-' + a[2] : '') + (fixed ? ' ll-fixed' : '') + (L.wrong === k ? ' ll-wrong' : '') + '" data-k="' + k + '" data-c="' + dc(L.s[k]) + '" style="grid-row:' + (a[0] + 1) + ';grid-column:' + (a[1] + 1) + '" aria-label="' +
         (fixed ? 'Top centre, yellow' : (side ? cap(a[2]) + ' side' : 'Top') + ' square, ' + (CUBE.COLOURS[L.s[k]] || 'empty')) + '"' + (fixed ? ' aria-disabled="true"' : '') + '></button>';
     }).join('');
+    redraw(pg.querySelector('[data-name="last-layer-squares"]'), squares);
     drawPalette(pg, L.paint);
   }
   function openLast() {
@@ -294,6 +318,7 @@ const SOLVE = (() => {
     G.k = 0;
     G.j = 0;
     G.done = {};
+    CUBE3D.settle(G.view); // a turn still running from the last run would paint its own cube over this one
     CUBE3D.paint(G.view, state);
     const b = $('pgStep').querySelector('[data-name="skipped-banner"]');
     b.hidden = !banner;
@@ -330,7 +355,7 @@ const SOLVE = (() => {
     if (f.s.page === 'hands') return HANDS.open(), true; // Q10: a lesson of its own, not a solve
     const level = f.L.id;
     for (let tries = 0; tries < 40; tries++) {
-      const mixed = CUBE.apply(CUBE.SOLVED, SCRAMBLE.get().moves);
+      const mixed = CUBE.apply(CUBE.SOLVED, SCRAMBLE.random());
       const r = SOLVER.solve(mixed, level);
       if (!r.ok) continue;
       const at = r.stages.findIndex((st) => LESSON_OF[level][st.id] === id);
@@ -446,20 +471,25 @@ const SOLVE = (() => {
       drawStep();
     }
   };
-  // Play: the rest of this step's moves one after another, waiting a spring's length between them (D16)
+  // Play: the rest of this step's moves one after another, waiting a spring's length between them (D16). Each Play has
+  // its own number, so one paused mid-wait ends there instead of carrying on beside the next
+  let playRun = 0;
   async function play() {
     if (G.playing) return stop();
     const c = cur();
     if (G.j >= c.moves.length) return;
+    const run = ++playRun,
+      mine = () => G.playing && run === playRun;
     G.playing = true;
     drawStep();
-    while (G.playing && G.j < cur().moves.length) {
+    while (mine() && G.j < cur().moves.length) {
       const sp = speedNow();
       await go(1, sp.turn);
       // with motion off the turn jumps, so the pause also takes the turn's time and the pace stays the same
       const gap = (sp.gap + (MOTION.on() ? 0 : MOTION.dur('gentle') * sp.turn)) * (MOTION.speed() || 1);
-      if (gap > 0 && G.playing && G.j < cur().moves.length) await new Promise((r) => setTimeout(r, gap));
+      if (gap > 0 && mine() && G.j < cur().moves.length) await new Promise((r) => setTimeout(r, gap));
     }
+    if (run !== playRun) return;
     G.playing = false;
     drawStep();
   }
@@ -518,6 +548,7 @@ const SOLVE = (() => {
       if (b && !b.matches(ACTS)) return;
       const r = pg.getBoundingClientRect(),
         d = e.clientX - r.left < r.width / 2 ? -1 : 1;
+      clear(); // a second finger takes over from the first, whose half mustn't stay lit
       t = { id: e.pointerId, d, b, z: b ? null : d < 0 ? zl : zr, top: pg.scrollTop };
       if (t.z) t.z.classList.add('ll-down');
     });

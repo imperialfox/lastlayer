@@ -259,4 +259,43 @@ def run(b, t):
     pg.wait_for_function("!document.querySelector('#pgStep .ll-turn')", timeout=5000)
     t.ok(pg.evaluate("SOLVE.G.view.s") == want, 'and lands on the cube CUBE gives')
     t.shot(pg, 'guided-step')
+
+    # ---- 0.6.1, from the audit: a lesson opened while the last one's cube is still turning shows its own cube ----
+    r = pg.evaluate("""async () => {
+      SOLVE.go(1);
+      document.querySelector('#pgStep [data-pop]').click();
+      SOLVE.openLesson('foundation.corners');
+      const own = SOLVE.G.view.s;
+      await new Promise((res) => setTimeout(res, 1200));
+      return SOLVE.G.view.s === own;
+    }""")
+    t.ok(r, 'a lesson opened mid-turn keeps its own cube')
+    pg.context.close()
+
+    # Play paused and pressed again carries on at one move a pause, not two
+    pg = t.page(b, data={**FRESH, 'settings': {**FRESH['settings'], 'playSpeed': 'slow'}})
+    pg.click('#pgHome .ll-widget[data-stage="foundation.lastLayer"]')
+    pg.evaluate("""() => { const G = SOLVE.G; G.steps = G.steps.filter((x) => x.moves.length > 5); G.k = 0; G.j = 0;
+      const play = document.querySelector('#pgStep [data-act="play"]'); play.click(); play.click(); play.click(); }""")
+    t.ok(pg.evaluate("SOLVE.G.j") == 2 and pg.evaluate("SOLVE.G.playing"), 'Play, Pause, Play makes one move for each Play')
+    pg.wait_for_function("SOLVE.G.j > 2", timeout=8000)
+    pg.wait_for_timeout(400)
+    t.ok(pg.evaluate("SOLVE.G.j") == 3, f'and then one move at a time ({pg.evaluate("SOLVE.G.j")})')
+    pg.evaluate("document.querySelector('#pgStep [data-act=\"play\"]').click()")
+    # two fingers down, one on each half: neither half stays lit
+    lit = pg.evaluate("""() => { const el = document.querySelector('#pgStep .ll-stage');
+      const e = (type, pointerId, clientX) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId, clientX, clientY: 300 }));
+      e('pointerdown', 11, 60); e('pointerdown', 12, 330); e('pointerup', 11, 60); e('pointerup', 12, 330);
+      return document.querySelectorAll('#pgStep .ll-zone.ll-down').length; }""")
+    t.ok(lit == 0, 'a tap with two fingers leaves neither half lit')
+    # what's behind an open page can't be reached, and comes back when it closes
+    t.ok(pg.evaluate("document.querySelector('.wrap').inert && document.getElementById('dock').inert && !document.getElementById('pgStep').inert"), 'behind an open page, Home and the tab bar are inert')
+    pg.click('#pgStep [data-pop]')
+    pg.wait_for_function("!document.querySelector('.wrap').inert && !document.getElementById('dock').inert")
+    t.ok(True, 'and they come back when it closes')
+    # tapping a square keeps its place for VoiceOver and the keyboard
+    kept = pg.evaluate("""() => { SOLVE.openEnter(); const q = document.querySelector('#pgEnter .ll-sq[data-i="1"]'); q.focus(); q.click();
+      return document.activeElement === q && q.dataset.c === 'y' && q.getAttribute('aria-label') === 'Square 2, yellow'; }""")
+    t.ok(kept, 'a tapped square is coloured and keeps the focus')
+    t.ok(pg.locator('#pages [data-name="check-message"][role="alert"]').count() == 2, 'the message about a wrong square is announced')
     pg.context.close()
