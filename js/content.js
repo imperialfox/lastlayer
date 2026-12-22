@@ -42,7 +42,7 @@ const LESSONS = {
       soon: true,
       stages: [
         { id: 'advanced.oll', name: 'Full OLL', pic: 'Y..YYY..Y', count: '57 cases', text: 'Makes the top face yellow in one step. Each of the 57 cases has its own algorithm.' },
-        { id: 'advanced.pll', name: 'Full PLL', pic: 'YYYYYYYYY', count: '21 cases', text: 'Finishes the cube in one step from any last layer. Each of the 21 cases has its own algorithm.' },
+        { id: 'advanced.pll', name: 'Full PLL', pic: 'YYYYYYYYY', count: '21 cases', text: 'Finishes the cube in one step once the top face is yellow. Each of the 21 cases has its own algorithm.' },
         { id: 'advanced.f2l', name: 'Faster F2L', pic: '...RRRRRR', text: 'Teaches shorter ways to pair and insert pieces, including from the back slots. Fewer turns mean faster solves.' },
         { id: 'advanced.lookAhead', name: 'Look ahead', pic: '....Y....', text: 'Trains you to find the next pair while solving the current one. This cuts the pauses between pairs, which is where most of the time goes.' },
       ],

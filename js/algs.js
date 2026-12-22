@@ -12,6 +12,9 @@ const ALGS = {
   foundation: {
     // white corners: with the corner above its slot at the front right, repeat until it is white side down
     corner: "R U R' U'",
+    // the same four moves backwards. With the corner's white square facing the front, this once equals the line above five
+    // times (0.6.2)
+    cornerBack: "U R U' R'",
     // middle layer: the edge at the front of the top layer goes down to the right or to the left
     edgeRight: "U R U' R' U' F' U F",
     edgeLeft: "U' L' U L U F U' F'",
@@ -23,6 +26,8 @@ const ALGS = {
     placeCorners: "U R U' L' U R' U' L",
     // twist corners: repeat until the front-right corner's yellow square faces up
     twistCorner: "R' D' R D",
+    // backwards: with the yellow square facing the front, this twice equals the line above four times (0.6.2)
+    twistCornerBack: "D' R' D R",
   },
 
   // Intermediate F2L: the corner and edge of the front-right slot, with the cross and other slots done. A case is where

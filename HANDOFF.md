@@ -230,7 +230,7 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 - **Screens changed:** LL-001, LL-002, LL-003, LL-009; new LL-016, LL-017, LL-018 and flow F-03.
 - **Tests:** new `test_hands.py`; `test_data.py`, `test_home.py`, `test_solve.py` and `test_layout.py` extended. Full suite in Chromium locally; WebKit on GitHub.
 - **For your iPhone:** the mirror opens and asks for the camera; the beat sounds with silent mode off; the finger labels are readable with a cube in your hands; the finger table matches how your hands really move; the lesson pages on their side.
-- **Left for later:** a very long step on a small iPhone (375 × 667) needs a scroll to reach Next move; tapping the right half still works. Per-case fingers and regrips come with the Algorithms tab (Q11, not rendered).
+- **Left for later:** a very long step on a small iPhone (375 × 667) needs a scroll to reach Next move; tapping the right half still works (fixed in 0.6.2, D45). Per-case fingers and regrips come with the Algorithms tab (Q11, not rendered).
 
 ## Template
 

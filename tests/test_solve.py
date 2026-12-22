@@ -299,3 +299,28 @@ def run(b, t):
     t.ok(kept, 'a tapped square is coloured and keeps the focus')
     t.ok(pg.locator('#pages [data-name="check-message"][role="alert"]').count() == 2, 'the message about a wrong square is announced')
     pg.context.close()
+
+    # ---- 0.6.2: Next move is always in view, and on its side it doesn't cover the cube (D45) ----
+    for w, h in ((375, 667), (390, 844), (852, 393)):
+        pg = t.page(b, w=w, h=h, data=FRESH)
+        r = pg.evaluate("""() => { SOLVE.openLesson('foundation.lastLayer'); const G = SOLVE.G, out = { n: 0, off: 0, over: 0 };
+          for (let k = 0; k < G.steps.length; k++) {
+            if (k) { G.k = k - 1; G.j = G.steps[k - 1].moves.length; SOLVE.go(1); }
+            const box = (q) => document.querySelector('#pgStep ' + q).getBoundingClientRect();
+            const n = box('[data-act="next"]'), c = box('.ll-stage');
+            out.n++;
+            if (n.bottom > innerHeight || n.top < 0) out.off++;
+            if (n.top < c.bottom && n.left < c.right && n.right > c.left) out.over++;
+          }
+          return out; }""")
+        t.ok(r['n'] > 0 and r['off'] == 0 and r['over'] == 0, f'{w}x{h}: Next move is in view on every step and clear of the cube ({r})')
+        pg.context.close()
+    # the thin side squares of Just the last layer take a tap 15 pt outside them, on the square beside the finger
+    pg = t.page(b, data=FRESH)
+    r = pg.evaluate("""() => { SOLVE.openLast(); return new Promise((res) => setTimeout(() => {
+      const at = { front: [0, 1], back: [0, -1], left: [-1, 0], right: [1, 0] };
+      res([...document.querySelectorAll('#pgLast .ll-edge')].filter((q) => { const b = q.getBoundingClientRect(), d = at[/ll-e-(\\w+)/.exec(q.className)[1]];
+        const x = b.left + b.width / 2 + d[0] * (b.width / 2 + 15), y = b.top + b.height / 2 + d[1] * (b.height / 2 + 15);
+        return document.elementFromPoint(x, y) === q; }).length); }, 300)); }""")
+    t.ok(r == 12, f'all 12 side squares have a tap area that reaches outwards ({r})')
+    pg.context.close()

@@ -103,7 +103,7 @@ body {
   color: var(--fg2);
 }
 .ll-here .ll-wsub {
-  color: var(--accent);
+  color: var(--ll-accent-text);
 }
 .ll-col {
   display: flex;
@@ -112,6 +112,17 @@ body {
   min-width: 0;
 }
 
+/* the kit's blue and red as small text: a little darker in light mode, so they reach 4.5 to 1 on white and grey (0.6.2) */
+:root {
+  --ll-accent-text: color-mix(in srgb, var(--accent) 82%, black);
+  --ll-danger-text: color-mix(in srgb, var(--danger) 78%, black);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ll-accent-text: var(--accent);
+    --ll-danger-text: var(--danger);
+  }
+}
 /* the small face pictures: the cube's colours are Lastlayer's own named values (Apple's system colours, as in the
    prototype, except yellow and orange), and a square that doesn't matter is the kit's fill. 0.5.1: yellow is a
    lemon yellow and orange a deeper orange, pulled apart because Apple's two were hard to tell apart on a cube
@@ -191,6 +202,9 @@ body {
 }
 
 /* LL-003 · Settings */
+.ll-settings .pk-section-foot + .pk-section-head {
+  margin-top: 20px; /* 0.6.2: a heading no longer touches the note above it */
+}
 .ll-version {
   text-align: center;
   font-size: 13px;
@@ -458,9 +472,20 @@ body {
   margin: 6px 0;
 }
 .ll-ll .ll-sq {
+  position: relative;
   width: 100%;
   height: 100%;
 }
+/* the side squares are 26 pt thin, so their tap area reaches 18 pt outwards, to 44 (0.6.2); they look the same */
+.ll-ll .ll-edge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.ll-ll .ll-e-back::after { top: -18px; }
+.ll-ll .ll-e-front::after { bottom: -18px; }
+.ll-ll .ll-e-left::after { left: -18px; }
+.ll-ll .ll-e-right::after { right: -18px; }
 
 /* the guided step */
 .ll-zones {
@@ -703,9 +728,21 @@ body {
 .ll-transport svg {
   pointer-events: none;
 }
+/* Next move stays in view: in its place above Back and Play when that's on the screen, else held at the bottom (D45) */
 #pgStep .ll-cta {
-  position: relative;
+  position: sticky;
+  bottom: calc(12px + var(--sab));
   z-index: 4;
+}
+/* while it's held there, the words scrolling under it don't show below it */
+#pgStep .ll-cta::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: calc(12px + var(--sab));
+  background: var(--bg);
 }
 
 /* ===== Hands and moves (LL-016), Notation (LL-017), Move drills (LL-018) and the finger labels, Q10 ===== */
@@ -888,7 +925,7 @@ body {
 }
 .ll-frow em {
   font-style: normal;
-  color: var(--danger);
+  color: var(--ll-danger-text);
 }
 .ll-push .pk-row.ll-picked .ll-fmove,
 .ll-push .ll-picked b {
@@ -1021,6 +1058,28 @@ a.pk-row {
     align-items: start;
   }
   .ll-pin.ll-pinned::before {
+    display: none;
+  }
+  /* the guided step: the cube stays on the left while its moves and Next move are beside it (D45) */
+  #pgStep .ll-pushbody {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(9, auto) 1fr;
+    align-items: start;
+    gap: 10px 16px;
+    max-width: 760px;
+    padding-top: 0;
+  }
+  #pgStep .ll-stage {
+    grid-column: 1;
+    grid-row: 1 / 11;
+    position: sticky;
+    top: calc(60px + var(--sat));
+  }
+  #pgStep .ll-pushbody > :not(.ll-stage) {
+    grid-column: 2;
+  }
+  #pgStep .ll-spacer {
     display: none;
   }
   /* Name the move: the cube on the left, the choices beside it, so both can be seen */

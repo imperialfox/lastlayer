@@ -15,7 +15,7 @@
    The lessons hold the cube white centre underneath, so the first step turns the whole cube that way if it isn't.
    After that, whole-cube turns are only ever y (round the up-down axis), so white stays underneath throughout.
 
-   Foundation: white cross (one edge at a time), white corners (R U R' U' until it's in), middle layer edges, then the
+   Foundation: white cross (one edge at a time), white corners (R U R' U' until it's in, or backwards once), middle layer edges, then the
    last layer in four parts: yellow cross, line up edges, place corners, twist corners.
    Intermediate: the cross planned all at once (at most 8 moves), F2L pairs from the case table, 2-look OLL, 2-look PLL.
 
@@ -205,7 +205,7 @@ const SOLVER = (() => {
       const upper = todo.filter((sq) => layer(sq) === 1);
       if (upper.length) {
         // each corner in the top layer: turn the cube so its slot is at the front right, turn the top until the corner
-        // is above it, then repeat R U R' U' until it drops in white side down
+        // is above it, then repeat R U R' U' until it drops in white side down (or do it backwards once)
         const tries = upper.map((sq) => {
           const [a, b] = cornerColours(s, sq).filter((c) => c !== 'W');
           const y = Y.find((r) => { const t = apply(s, r); return [a, b].includes(t[CF]) && [a, b].includes(t[CR]); });
@@ -213,10 +213,16 @@ const SOLVER = (() => {
           const u = AUF.find((r) => { const t = apply(t1, r); return ['W', a, b].every((c) => UFR.some((i) => t[i] === c)); });
           let t = apply(t1, u), times = 0;
           while (!solvedPiece(t, DFR) && times < 6) { t = apply(t, ALGS.foundation.corner); times++; }
-          return { moves: [y, u, ...Array(times).fill(ALGS.foundation.corner)].join(' '), a, b, times };
+          // white facing the front takes five; the same moves backwards do it in one (0.6.2)
+          const back = times === 5, alg = back ? ALGS.foundation.cornerBack : ALGS.foundation.corner;
+          if (back) times = 1;
+          return { moves: [y, u, ...Array(times).fill(alg)].join(' '), a, b, u, alg, back, times };
         });
         const best = cheapest(tries);
-        run.step(best.moves, `Places the white, ${C(best.a)} and ${C(best.b)} corner. With the corner above its slot, repeat the sexy move, R U R' U', until it sits white side down.`, { alg: ALGS.foundation.corner, times: best.times });
+        const how = best.back
+          ? `With the corner above its slot and its white square facing the front, do the sexy move backwards, U R U' R', once.${best.u ? ' Its first U joins the turn that lines the corner up.' : ''}`
+          : "With the corner above its slot, repeat the sexy move, R U R' U', until it sits white side down.";
+        run.step(best.moves, `Places the white, ${C(best.a)} and ${C(best.b)} corner. ${how}`, { alg: best.alg, times: best.times });
       } else {
         // every corner left is in the bottom layer but wrong: lift one out to the top first
         const sq = todo[0];
@@ -333,7 +339,12 @@ const SOLVER = (() => {
       for (let guard = 0; guard < 4 && twisted(run.s).length; guard++) {
         let times = 0, t = run.s;
         while (t[UFR_TOP] !== top && times < 4) { t = apply(t, A); times++; }
-        run.step(Array(times).fill(A).join(' '), 'Repeats R\' D\' R D until the yellow square faces up. The lower layers look mixed up until every corner is done.', { alg: A, times });
+        // yellow facing the front takes four; the same moves backwards take two (0.6.2)
+        const back = times === 4, alg = back ? ALGS.foundation.twistCornerBack : A;
+        if (back) times = 2;
+        run.step(Array(times).fill(alg).join(' '), (back
+          ? "With the yellow square facing the front, D' R' D R twice turns it to face up."
+          : "With the yellow square facing the right, R' D' R D twice turns it to face up.") + ' The lower layers look mixed up until every corner is done.', { alg, times });
         if (!twisted(run.s).length) break;
         const u = AUF.find((r) => colourOn(apply(run.s, r), UFR, UP) !== top);
         run.step(u, 'Turns only the top to bring the next twisted corner to the front right.');

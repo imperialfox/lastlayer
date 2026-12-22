@@ -2,6 +2,19 @@
 
 All notable changes to Lastlayer, newest first. Version numbers follow **major.minor.patch**: major = redesign, minor = features (each queue item takes the next minor version), patch = fixes. Each version's headline ends with its queue ID, and its **Screens** line lists every screen it changed by ID, or says none.
 
+## 0.6.2 · 22 Dec 2026
+*Shorter beginner solves, and Next move always in view (Ivan's go-ahead on the audit, no queue item)*
+
+- A beginner solve is about 28 moves shorter on average. When a white corner has its white square facing the front, the lesson does the sexy move backwards once instead of five times forwards. When a last corner has its yellow square facing the front, it does D' R' D R twice instead of R' D' R D four times.
+- On the guided step, Next move is always on the screen. If the step is too long to fit, the button stays at the bottom while the rest scrolls.
+- With the phone on its side, the guided step shows the cube on the left and the moves beside it.
+- The Full PLL explanation now says it works once the top face is yellow.
+- On Just the last layer, the thin squares round the sides are easier to tap. They look the same.
+- "Start here" and "Avoid" are slightly darker in light mode, so they're easier to read.
+- Settings has a gap above each heading.
+
+Screens: LL-001, LL-002, LL-003, LL-006, LL-008, LL-009, LL-016
+
 ## 0.6.1 · 22 Dec 2026
 *Fixes and a faster first lesson from a full audit (Ivan's ask, no queue item)*
 

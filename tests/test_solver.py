@@ -56,6 +56,9 @@ ALG_CASES = r"""() => {
   check('yellowCross', A.yellowCross, 'twoLayers', 'topCross');
   check('lineUpEdges', A.lineUpEdges, 'topCross', 'topEdges');
   check('placeCorners', A.placeCorners, 'topEdges', 'cornersPlaced');
+  // 0.6.2: the backwards versions do exactly what the longer repeats did
+  if (CUBE.apply(S, A.cornerBack) !== CUBE.apply(S, '(' + A.corner + ')5')) bad.push('cornerBack is not five corners');
+  if (CUBE.apply(S, '(' + A.twistCornerBack + ')2') !== CUBE.apply(S, '(' + A.twistCorner + ')4')) bad.push('twistCornerBack twice is not four twists');
   for (const r of ALGS.oll) check(r.id, r.alg, r.look === 1 ? 'twoLayers' : 'topCross', r.look === 1 ? 'topCross' : 'topFace');
   for (const r of ALGS.pll) check(r.id, r.alg, r.look === 1 ? 'topFace' : 'cornersMatched', r.look === 1 ? 'cornersMatched' : 'solved');
   // F2L: undoing a row's algorithm puts the front-right pair exactly where the row says, with everything else solved
