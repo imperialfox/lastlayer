@@ -192,6 +192,36 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 - **For your iPhone:** tap in a real scrambled cube (are the hold instructions clear, especially the white face?); follow the guided step with the cube in your hands, using the screen halves; does the turn speed feel right, and is Play's pace comfortable; swipe back from each page; on its side the guided step needs scrolling.
 - **Left for later:** Practise (Q06) and the warm-up's "Show me on the 3D cube" (Q08) can open LL-009 with `SOLVE`'s `begin`. Long steps (white corners repeated five times) wrap their moves onto two lines.
 
+## Q06 · Practise: Last layer cases
+
+> **Render:** 23 Dec 2026, 00:20 · Ivan: "lets act on those already planned. im happy with the build order", answering an offer to render and build Practise first · scope: exactly as below, from the version 1 Blueprint and prototype 1.3 (the Practise tab and screen F), with the documented defaults for open details.
+> **Build:** 23 Dec 2026, 00:20 · given in the same message · awaiting release.
+
+**Builder:** Claude · **Repo:** imperialfox/lastlayer, `main` at 0.6.2 · **Needs:** Q05 (shipped as 0.5.0) · **Effort guessed:** Medium · **Version:** 0.7.0
+
+**Goal:** drill the last layer cases, one at a time, until you know them without help.
+
+**Purpose check:** naming a case and doing its moves from memory is what takes you off the app, so it serves "without looking anything up" directly.
+
+**Agreed:**
+1. **LL-010 · Practise**, a third tab after Learn (prototype 1.3): the large title and three set widgets, Beginner last layer (4 parts), 2-look OLL (9 cases) and 2-look PLL (6 cases). Holding one explains it (LL-006). Last layer only (D15).
+2. **LL-011 · Practise a case** (screen F), a pushed page: the set's name in the pill, "Which case is this?", the case from above, Show the moves (its name and moves), and Next case as the big main button (D06, D17, D23).
+3. **Side stickers**: the picture has the top row of each side round it, so PLL cases can be told apart. Squares that don't matter to the case are grey.
+4. **Finger labels** under the moves (D41).
+5. **Seen**: a case is marked Seen in `lastlayer › seen` by its permanent id, and the set's widget counts them. No grading.
+6. **Defaults used for open details:** the cases of a set come in a mixed order, each once before any repeats, unseen ones first; a case counts as Seen once its moves are shown or you go on to the next; each is drawn as you hold it for its moves.
+7. **Register:** LL-010, LL-011 and the flow Practise a case.
+
+**Out of scope:** the warm-up widget and case picking (Q08); times at the top of Practise (Q07); the Algorithms tab (Q11); a mode that asks you to name the case and checks it, "I got lost" and camera scanning; Full OLL and Full PLL.
+
+**Where to look:** prototype 1.3 (the Practise tab, screen F), `js/algs.js`, MAINTAINING › Home, Learn and Settings, Hands and moves, Saved data.
+
+**Risks:** a picture that doesn't match its moves; H and Pi look the same from the top alone; the longest PLL with finger labels on a small iPhone; three tabs and the gear at 375 px.
+
+**Done when:** every case in all three sets shows a picture its moves really solve, and no two in a set look alike; a set runs through every case before repeating; Seen counts survive a reload; both screens carry their IDs; the full suite passes on GitHub.
+
+**Checks:** quick tests while building, a new `tests/test_practise.py`, the full suite once before pushing. For Ivan's phone: reading the pictures with a cube in hand, and the size of the buttons.
+
 ## Q10 · Learn: Hands and moves
 
 > **Render:** 22 Dec 2026, 21:37 · Ivan: "Render and build with the defaults" · scope: exactly as below, from the plan doc *Lastlayer plan: Algorithms, notation and hands* (20 Dec 2026) and its prototype, with the plan's defaults for every open decision.
