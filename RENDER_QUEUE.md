@@ -19,7 +19,7 @@ The plan for version 1 is the Blueprint of 18 Dec 2026 (summarised in [HANDOFF.m
 | Q08 | Warm-up: Daily warm-up | Shipped · 0.8.0 | Medium | same | LL-015, case picking, weekly count. Needs Q06 |
 | Q09 | Release: Backups and full check | Awaiting Render | Medium | none | Backup export and import, reset, the full check, Atlas states. 1.0.0. Needs Q01 to Q08 |
 | Q10 | Learn: Hands and moves | Shipped · 0.6.0 | Medium to heavy | [Algorithms, notation and hands](https://claude.ai/artifact/CkKh8ixcWKJ5xib9bz7HjJ) | LL-016 to LL-018: grip, one finger per move, notation, move drills, finger labels under every move. Needs Q05 |
-| Q11 | Learn: Algorithms tab | Awaiting Render | Medium | [Algorithms, notation and hands](https://claude.ai/artifact/CkKh8ixcWKJ5xib9bz7HjJ) | Every case in one place, with case pages. LL-019 and LL-020. Needs Q06 |
+| Q11 | Learn: Algorithms tab | Approved — awaiting Build | Heavy | [Algorithms, notation and hands](https://claude.ai/artifact/CkKh8ixcWKJ5xib9bz7HjJ) | Every case in one place, with case pages. LL-019 and LL-020. Needs Q06 |
 
 ## Release order
 
@@ -27,7 +27,7 @@ Build top to bottom; each still needs its own **render** and **build**. One line
 
 Ivan agreed this order on 23 Dec 2026 ("lets act on those already planned. im happy with the build order"). The warm-up now comes before the speed test. Each item is recorded and built in its own thread, once the one before has shipped.
 
-1. Q11 — every case in one place, as in the prototype; needs Q06 (shipped)
+1. Q11 — every case in one place, as in the prototype; needs Q06 (shipped) (Ivan, 23 Dec 2026)
 
 ## Decided
 
@@ -41,7 +41,6 @@ Ranked against [README › What it's for](README.md#what-its-for): does it get y
 **Priority 2 · Helps**
 - Camera scanning of the cube's faces (added 18 Dec 2026, from the Recon). *Why:* tapping in 54 colours is the slowest part of getting help.
 - "I got lost" on the guided step: mid-solve, enter only what looks wrong and carry on from there (added 23 Dec 2026; Ivan: "i got lost seems good", for after the planned items). *Why:* one slip today means tapping in the whole cube again.
-- Full OLL (57) and Full PLL (21) as Practise case lists (added 18 Dec 2026, Blueprint decision 1b). *Why:* the next step after 2-look.
 
 **Priority 3 · Polish**
 - The "shortest answer" computer solve as an extra (added 18 Dec 2026, from the Recon). *Why:* interesting, but it teaches nothing a person can follow.

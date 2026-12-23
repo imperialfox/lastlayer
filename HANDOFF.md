@@ -355,6 +355,39 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 - **For your iPhone:** the mirror opens and asks for the camera; the beat sounds with silent mode off; the finger labels are readable with a cube in your hands; the finger table matches how your hands really move; the lesson pages on their side.
 - **Left for later:** a very long step on a small iPhone (375 × 667) needs a scroll to reach Next move; tapping the right half still works (fixed in 0.6.2, D45). Per-case fingers and regrips come with the Algorithms tab (Q11, not rendered).
 
+## Q11 · Learn: Algorithms tab
+
+> **Render:** 23 Dec 2026, 00:20 · Ivan: "lets act on those already planned. im happy with the build order", answering a list whose fourth item was "Algorithms tab: every case in one place, as in the prototype" · scope: exactly as below, from the plan *Algorithms, notation and hands* (20 Dec 2026) and its prototype, with the plan's defaults for open details.
+> **Build:** 23 Dec 2026, 00:20 · given in the same message · awaiting.
+
+**Builder:** Claude · **Repo:** imperialfox/lastlayer, `main` at 0.9.0 · **Needs:** Q06 and Q10 (shipped as 0.7.0 and 0.6.0) · **Effort guessed:** Heavy (the plan's own guess) · **Version:** 0.10.0
+
+**Goal:** every algorithm Lastlayer knows in one place, to look up, learn and mark.
+
+**Purpose check:** the step after 2-look is knowing more cases by sight. Having them here, with the finger for each move, replaces looking them up on a website.
+
+**Agreed:**
+1. **LL-019 · Algorithms**, a fourth tab after Practise (plan decision 1a): doors to Notation and Hands and moves, then a picker for five sets: Foundation, 2-look (15), F2L (41), OLL (57) and PLL (21), each in groups.
+2. **Each case is a row:** a picture the app draws, its usual name and its moves. OLL and PLL rows say how often the case comes up.
+3. **Filter chips** with counts: All, Not started, Learning, Know it. No search (D10). OLL and PLL sort by shape, learning order or number.
+4. **LL-020 · Case**, a pushed page: the picture, the 3D cube with Reset, Step and Play, the moves with their fingers (D41), the starting grip and any regrip, how to spot it, moves that set it up on a solved cube, an alternative where a good one exists (at most one, decision 6a), and its reverse and mirror cases.
+5. **Your mark** on each case, Learning or Know it, set only by you. Practise and the daily warm-up draw from the marks.
+6. **Lastlayer's own list** in `js/algs.js`, from the standard community algorithms. Nothing is copied from SolveTheCube but the way cases are grouped. Every line, alternatives included, is tested.
+7. **Prototype problems to put right:** different cases with the same "How to spot it" words, starting grips on two cases only, and the reversed U and U' words (already right in `js/fingers.js`).
+8. **Register:** LL-019, LL-020 and the flow Look up a case.
+
+**Out of scope:** a timed recognition drill or a mode that checks your answer; Full OLL and Full PLL as lessons; "I got lost"; set-up moves inside Practise; backups of the marks (Q09); a left-handed set.
+
+**Replaces** the unscheduled "Full OLL (57) and Full PLL (21) as Practise case lists", as the plan says.
+
+**Where to look:** the [prototype](https://claude.ai/artifact/CkKh8ixcWKJ5xib9bz7HjJ), `js/algs.js`, `js/practise.js`, `js/warmup.js`, MAINTAINING › Hands and moves, Practise, Daily warm-up, Saved data.
+
+**Risks:** a case filed under the wrong name; the same case with two sets of moves in two places; four tabs and the gear at 375 px; the longest PLL with its fingers on a small iPhone.
+
+**Done when:** all 119 F2L, OLL and PLL cases and the Foundation and 2-look sets are listed, grouped and sortable; every algorithm passes the solve test; each case plays on the 3D cube; marks survive a reload; the full suite passes on GitHub.
+
+**Checks:** quick tests while building, a new `tests/test_algs.py`, the full suite once before pushing. For Ivan's phone: the four tabs, and learning one case with a cube in hand.
+
 ## Template
 
 Copy this into the new chat. Fill in what applies and delete what doesn't.
