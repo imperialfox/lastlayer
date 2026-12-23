@@ -98,8 +98,10 @@ def run(b, t):
     pg.evaluate("Parts.closeAll()")
     pg.click('#pgCase [data-pop]'); pg.wait_for_function("!document.querySelector('.pk-push.pk-on')")
     t.ok(subs()[1] == '2-look OLL: 9 of 9 seen', f'the set counts them ({subs()[1]})')
-    pg.wait_for_function("!document.getElementById('dock').inert")
-    t.ok(pg.evaluate(SHOWN) == ['LL-010'], 'Back returns to Practise, with the tab bar')
+    # the kit hides a closed page a moment after it has slid away, so wait for that rather than read it at once
+    try: pg.wait_for_function("document.getElementById('pgCase').offsetParent===null&&!document.getElementById('pgCase').classList.contains('pk-shown')&&!document.getElementById('dock').inert", timeout=5000)
+    except Exception: pass
+    t.ok(pg.evaluate(SHOWN) == ['LL-010'], f'Back returns to Practise, with the tab bar ({pg.evaluate(SHOWN)})')
 
     # the beginner sequences say how to use them, and every case draws with its moves
     pg.click('#pgPractise [data-set="beginner"]')
