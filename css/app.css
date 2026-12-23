@@ -729,13 +729,15 @@ body {
   pointer-events: none;
 }
 /* Next move stays in view: in its place above Back and Play when that's on the screen, else held at the bottom (D45) */
-#pgStep .ll-cta {
+#pgStep .ll-cta,
+.ll-held {
   position: sticky;
   bottom: calc(12px + var(--sab));
   z-index: 4;
 }
 /* while it's held there, the words scrolling under it don't show below it */
-#pgStep .ll-cta::before {
+#pgStep .ll-cta::before,
+.ll-held::before {
   content: '';
   position: absolute;
   left: 0;
@@ -1043,6 +1045,27 @@ body {
 a.pk-row {
   text-decoration: none;
 }
+
+/* ===== Practise (LL-010) and Practise a case (LL-011), Q06 ===== */
+/* the case from above: Just the last layer's grid, as a picture */
+.ll-casepic .ll-sq {
+  cursor: default;
+}
+.ll-answer-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  outline: none;
+}
+.ll-answer-box:empty {
+  display: none;
+}
+.ll-answer-box .ll-moves > span {
+  padding-top: 0; /* no pulsing dot here */
+}
+#pgCase [data-name='show-button'][hidden] {
+  display: none;
+}
 .ll-push .pk-seg[hidden] {
   display: none;
 }
@@ -1080,6 +1103,29 @@ a.pk-row {
     grid-column: 2;
   }
   #pgStep .ll-spacer {
+    display: none;
+  }
+  /* a case: its picture on the left, the moves and Next case beside it (Q06, as D45) */
+  #pgCase .ll-pushbody {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(5, auto) 1fr;
+    align-items: start;
+    gap: 10px 16px;
+    max-width: 760px;
+    padding-top: 0;
+  }
+  #pgCase .ll-casepic {
+    grid-column: 1;
+    grid-row: 1 / 7;
+    position: sticky;
+    top: calc(60px + var(--sat));
+    margin: 0;
+  }
+  #pgCase .ll-pushbody > :not(.ll-casepic) {
+    grid-column: 2;
+  }
+  #pgCase .ll-spacer {
     display: none;
   }
   /* Name the move: the cube on the left, the choices beside it, so both can be seen */

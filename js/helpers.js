@@ -5,5 +5,5 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) =>
   String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-// the on-screen state: which tab is open ('home' = Solve, LL-001, or 'learn', LL-002; Q04)
+// the on-screen state: which tab is open ('home' = Solve, LL-001, 'learn', LL-002, or 'practise', LL-010)
 const U = { tab: 'home' };

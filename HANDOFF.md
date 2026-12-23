@@ -195,7 +195,7 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 ## Q06 · Practise: Last layer cases
 
 > **Render:** 23 Dec 2026, 00:20 · Ivan: "lets act on those already planned. im happy with the build order", answering an offer to render and build Practise first · scope: exactly as below, from the version 1 Blueprint and prototype 1.3 (the Practise tab and screen F), with the documented defaults for open details.
-> **Build:** 23 Dec 2026, 00:20 · given in the same message · awaiting release.
+> **Build:** 23 Dec 2026, 00:20 · given in the same message · shipped as 0.7.0.
 
 **Builder:** Claude · **Repo:** imperialfox/lastlayer, `main` at 0.6.2 · **Needs:** Q05 (shipped as 0.5.0) · **Effort guessed:** Medium · **Version:** 0.7.0
 
@@ -221,6 +221,15 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 **Done when:** every case in all three sets shows a picture its moves really solve, and no two in a set look alike; a set runs through every case before repeating; Seen counts survive a reload; both screens carry their IDs; the full suite passes on GitHub.
 
 **Checks:** quick tests while building, a new `tests/test_practise.py`, the full suite once before pushing. For Ivan's phone: reading the pictures with a cube in hand, and the size of the buttons.
+
+### Debrief
+
+- **How it was built:** `js/practise.js` (`PRACTISE`) holds the sets, LL-010 and LL-011. Each picture is worked out from the case's own moves (a solved cube with them undone), so it can't disagree with them, on the same 21-square grid as Just the last layer. Cases come from `ALGS`; the beginner method's four sequences get permanent ids of their own (`beginner-cross` …).
+- **Within scope:** side stickers show on every set, not only PLL, because H and Pi look the same from the top alone. The question turns into the case's name when the moves show, so the longest case (17 moves) fits a small iPhone. Next case stays in view, as Next move does (D45). The flow is F-04, because Hands first took F-03; the speed test and warm-up flows take the next numbers. No new decisions.
+- **Screens changed:** LL-010 and LL-011 (new), LL-006 (explains sets too), LL-001 and LL-002 (the third tab).
+- **Tests:** new `test_practise.py`; `test_layout.py` covers both screens at every size. Full suite in Chromium locally; WebKit on GitHub.
+- **For your iPhone:** match a few pictures to a real cube; press Show the moves and Next case with the cube in your hands; hold a set for its explanation; check the three tabs feel easy to hit.
+- **Left for later:** set-up moves, to put a case on a solved cube before doing it; the warm-up picks from the cases marked Seen (Q08).
 
 ## Q10 · Learn: Hands and moves
 

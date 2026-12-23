@@ -2,6 +2,17 @@
 
 All notable changes to Lastlayer, newest first. Version numbers follow **major.minor.patch**: major = redesign, minor = features (each queue item takes the next minor version), patch = fixes. Each version's headline ends with its queue ID, and its **Screens** line lists every screen it changed by ID, or says none.
 
+## 0.7.0 · 23 Dec 2026
+*Practise the last layer cases until you know them (Q06)*
+
+- There's a new Practise tab with three sets: Beginner last layer (4 parts), 2-look OLL (9 cases) and 2-look PLL (6 cases). Touch and hold a set to see what it covers.
+- Each case shows its pattern from above and asks which one it is. Show the moves gives its name and moves, with the finger for each move underneath.
+- The picture includes the top row of each side, so cases that look the same from above can be told apart. Squares that don't matter to the case are grey.
+- A set comes in a mixed order, and every case comes up once before any repeats. Cases you haven't seen yet come first.
+- Each set counts the cases you've seen. Nothing is timed or graded.
+
+Screens: LL-001, LL-002, LL-006, LL-010, LL-011
+
 ## 0.6.2 · 22 Dec 2026
 *Shorter beginner solves, and Next move always in view (Ivan's go-ahead on the audit, no queue item)*
 

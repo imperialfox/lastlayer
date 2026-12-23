@@ -4,13 +4,14 @@
    (D09), widget explanations on hold (LL-006, D11), and pull to refresh. Settings and first open are in settings.js,
    the words and pictures in content.js. Every part is a parts kit part (D07, D20); nothing here writes a timing.
    Solve my cube, Just the last layer and the Foundation and Intermediate widgets open solve.js's pages (Q05). The
-   Practise tab arrives with Q06, the warm-up widget with Q08, Your time with Q07.
+   Practise tab (LL-010, Q06) is practise.js's. The warm-up widget arrives with Q08, Your time with Q07.
    Plain script (not a module): files share one global scope and load in the order listed in index.html. */
 
 // plain line icons (from prototype 1.3)
 const ICON = {
   cube: 'M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM12 12l8-4.5M12 12v9M12 12L4 7.5',
   book: 'M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4V4zM5 16a4 4 0 0 1 4-4h10',
+  target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
   gear: 'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM19.4 13.5l1.6 1.2-2 3.4-1.9-.7a7.6 7.6 0 0 1-2 1.2L14.8 21h-4l-.4-2.4a7.6 7.6 0 0 1-2-1.2l-1.9.7-2-3.4 1.6-1.2a7.6 7.6 0 0 1 0-2.6L4.5 9.7l2-3.4 1.9.7a7.6 7.6 0 0 1 2-1.2L10.8 3h4l.4 2.4a7.6 7.6 0 0 1 2 1.2l1.9-.7 2 3.4-1.6 1.2a7.6 7.6 0 0 1 0 2.6z',
 };
 // Q10: the Hands and moves stage and its doors
@@ -29,8 +30,9 @@ const FACE_COL = { W: 'w', Y: 'y', G: 'g', B: 'b', R: 'r', O: 'o' };
 const facePic = (pic) => '<span class="ll-face" aria-hidden="true">' + [...pic].map((k) => '<i class="ll-c-' + (FACE_COL[k] || 'n') + '"></i>').join('') + '</span>';
 
 const TABS = [
-  { key: 'home', label: 'Solve', icon: 'cube' },
-  { key: 'learn', label: 'Learn', icon: 'book' },
+  { key: 'home', label: 'Solve', icon: 'cube', page: 'pgHome' },
+  { key: 'learn', label: 'Learn', icon: 'book', page: 'pgLearn' },
+  { key: 'practise', label: 'Practise', icon: 'target', page: 'pgPractise' }, // Q06
 ];
 const SOON = {
   later: 'Coming in a later version.',
@@ -110,7 +112,7 @@ function drawLearn() {
 
 function showTab(key) {
   U.tab = TABS.some((t) => t.key === key) ? key : 'home';
-  TABS.forEach((t) => ($(t.key === 'home' ? 'pgHome' : 'pgLearn').hidden = t.key !== U.tab));
+  TABS.forEach((t) => ($(t.page).hidden = t.key !== U.tab));
   window.scrollTo(0, 0);
   Parts.refresh();
 }
@@ -119,9 +121,10 @@ function showTab(key) {
 function render() {
   const app = $('app');
   if (!$('pgHome')) {
-    app.innerHTML = '<section class="ll-page" id="pgHome"></section><section class="ll-page" id="pgLearn" hidden></section>';
+    app.innerHTML = '<section class="ll-page" id="pgHome"></section><section class="ll-page" id="pgLearn" hidden></section><section class="ll-page" id="pgPractise" hidden></section>';
     SCR.mark($('pgHome'), 'home');
     SCR.mark($('pgLearn'), 'learn');
+    SCR.mark($('pgPractise'), 'practise');
     app.insertAdjacentHTML('afterend', '<div id="ptr" class="ll-ptr" aria-hidden="true">' + Parts.html.spinner() + '</div>');
     document.body.insertAdjacentHTML(
       'beforeend',
@@ -135,10 +138,12 @@ function render() {
     wire();
     SOLVE.mount();
     HANDS.mount();
+    PRACTISE.mount();
   }
   SET.applyFingers();
   drawHome();
   drawLearn();
+  PRACTISE.draw();
   document.querySelectorAll('#dock .pk-tab').forEach((b, i) => b.classList.toggle('on', TABS[i].key === U.tab));
   showTab(U.tab);
   if (!SET.start() && !document.querySelector('[data-screen="LL-005"]')) firstOpen(false);
@@ -146,8 +151,8 @@ function render() {
 
 // LL-006 · Widget explanation: the kit's popover (44), opened by the kit's hold (46, timing.hold 700 ms, D11)
 function explain(el) {
-  const f = stageOf(el.dataset.stage);
-  if (!f) return null;
+  const f = el.dataset.set ? { s: PRACTISE.setOf(el.dataset.set) } : stageOf(el.dataset.stage);
+  if (!f || !f.s) return null;
   const p = Parts.popover(el, '<p class="ll-explain" data-name="explanation-text">' + esc(f.s.text) + '</p>', { name: 'LL-006 · Widget explanation' });
   if (p && p.el) SCR.mark(p.el, 'explain');
   return p;
@@ -168,6 +173,7 @@ function wire() {
     if (b.dataset.act === 'hands-close') return SET.closeHandsCard();
     // a hold that just opened the explanation isn't also a tap (as in prototype 1.3)
     if (b._pkHeld && performance.now() - b._pkHeld < 900) return;
+    if (b.dataset.set) return PRACTISE.open(b.dataset.set);
     const f = stageOf(b.dataset.stage);
     if (f && f.L.soon) Parts.toast(SOON.later);
     else if (f) SOLVE.openLesson(f.s.id);
@@ -191,7 +197,7 @@ function wire() {
   pullToRefresh();
 }
 
-/* Pull to refresh (Solve and Learn): pulled down from the top past REACH, it re-reads the saved data and redraws, and
+/* Pull to refresh (every tab): pulled down from the top past REACH, it re-reads the saved data and redraws, and
    opens a newer version if one is waiting (the offline helper saves it first, sw.js). The spinner follows the finger
    at once (rubber band: MOTION.rubber) and its spokes fill in as it's pulled. Not while an overlay is open. */
 const PTR = { REACH: 70, MAX: 110 };

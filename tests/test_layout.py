@@ -1,5 +1,5 @@
 """The app at every size it runs at (iPhone upright and on its side, iPad both ways, Mac), light and dark: no sideways
-scroll, nothing reading undefined, NaN or null, the launch screen gone, Home's main button, the tab bar and the gear on screen, Enter your cube and the guided step (Q05), and a screenshot of each.
+scroll, nothing reading undefined, NaN or null, the launch screen gone, Home's main button, the tab bar and the gear on screen, Enter your cube and the guided step (Q05), Practise and its longest case (Q06), and a screenshot of each.
 LL_LAYOUT_SIZES=iphone picks one size (run.py runs each size as its own job)."""
 import os
 from harness import BAD_TEXT, UA_IPHONE
@@ -43,6 +43,24 @@ def run(b, t):
                 t.ok(sw <= 0, f'{name} {sc}: the {shot} page has no sideways scroll ({sw}px)')
                 pg.evaluate(f"document.getElementById('{pid}').scrollTop=0")
                 t.shot(pg, f'{name}-{sc}-{shot}')
+            # Q06: the Practise tab and its longest case (Y perm, 17 moves with their fingers), Next case always in view
+            pg.evaluate("SOLVE.G&&[...document.querySelectorAll('.pk-push.pk-on')].reverse().forEach((p)=>Parts.pop(p))")
+            pg.wait_for_function("!document.querySelector('.pk-push.pk-on')&&!document.getElementById('dock').inert")
+            pg.click('#dock [data-tab="practise"]')
+            t.ok(pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") <= 0, f'{name} {sc}: Practise has no sideways scroll')
+            t.shot(pg, f'{name}-{sc}-practise')
+            pg.click('#pgPractise [data-set="pll"]')
+            t.shot(pg, f'{name}-{sc}-case')
+            # the longest case, drawn by going round to it
+            for _ in range(12):
+                if pg.evaluate("PRACTISE.P.order[PRACTISE.P.at].id") == 'pll-diagonal': break
+                pg.click('#pgCase [data-do="next"]')
+            pg.click('#pgCase [data-do="show"]')
+            pic, nxt = pg.locator('#pgCase [data-name="case-picture"]').bounding_box(), pg.locator('#pgCase [data-do="next"]').bounding_box()
+            t.ok(pic['y'] >= 0 and pic['y'] + pic['height'] <= h and nxt['y'] + nxt['height'] <= h + 0.5, f'{name} {sc}: the case and Next case are on screen together')
+            t.ok(pg.evaluate("$('pgCase').scrollWidth-$('pgCase').clientWidth") <= 0, f'{name} {sc}: Practise a case has no sideways scroll')
+            t.shot(pg, f'{name}-{sc}-case-moves')
+            pg.evaluate("Parts.closeAll();Parts.pop($('pgCase'))")
             # Q10's pages: nothing sideways, the pinned cube in view with its list scrolled, and both drills usable
             for pid, opener in (('pgHands', "HANDS.open()"), ('pgNotation', "document.querySelector('[data-do=notation]').click()")):
                 pg.evaluate(opener)

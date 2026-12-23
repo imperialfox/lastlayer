@@ -15,7 +15,7 @@ import sys, os, time, json, importlib, traceback, subprocess, tempfile, concurre
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 BROWSERS = ('chromium', 'webkit')
 
-ORDER = ['release', 'parts', 'screens', 'data', 'home', 'solve', 'hands', 'cube', 'solver', 'offline', 'layout']
+ORDER = ['release', 'parts', 'screens', 'data', 'home', 'solve', 'hands', 'practise', 'cube', 'solver', 'offline', 'layout']
 QUICK = [n for n in ORDER if n != 'layout']
 HERE = os.path.abspath(__file__)
 
