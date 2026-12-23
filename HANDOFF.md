@@ -231,6 +231,39 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 - **For your iPhone:** match a few pictures to a real cube; press Show the moves and Next case with the cube in your hands; hold a set for its explanation; check the three tabs feel easy to hit.
 - **Left for later:** set-up moves, to put a case on a solved cube before doing it; the warm-up picks from the cases marked Seen (Q08).
 
+## Q07 · Speed test: Test, timer, results
+
+> **Render:** 23 Dec 2026, 00:20 · Ivan: "lets act on those already planned. im happy with the build order", answering a list whose third item was "Speed test: an average of five solves, so you can see if you're improving" · scope: exactly as below, from the agreed speed test design (22 Nov 2026, D26 to D29; 5 Dec 2026, D31), Blueprint decision 3 and prototype 1.3 (screens H to J and the time widget), with the documented defaults for open details.
+> **Build:** 23 Dec 2026, 00:20 · given in the same message · awaiting.
+
+**Builder:** Claude · **Repo:** imperialfox/lastlayer, `main` at 0.8.0 · **Needs:** Q02 and Q04 (shipped as 0.2.0 and 0.4.0) · **Effort guessed:** Medium · **Version:** 0.9.0
+
+**Goal:** find out how fast you are now, then see whether you're improving.
+
+**Purpose check:** Ivan's words: "there should be like a test for how fast you are just now and then you could use that as a base to see if you've improved or not." It's the only part of the app that shows "a little faster each week".
+
+**Agreed:**
+1. **LL-012 · Speed test** (screen H), a pushed page: "Solve 1 of 5", a progress bar per solve, a fair scramble in large type, switches for 15 second look (on) and Stage splits (off, D27), and a big Ready.
+2. **LL-013 · Timer** (screen I), full screen: the look counts down first, then tap anywhere to start and anywhere to stop (D26). Big digits that don't animate.
+3. **LL-014 · Results** (screen J): the average of five with the best and worst left out, all five times with those two in brackets, Start and Now, Suggested next, and Done. Plain numbers, no grades, no celebration.
+4. **Your time** widget: at the top of Practise (LL-010) from the start, and at the bottom of Home (LL-001) once there's a starting time (D29, D31). Holding it explains it (LL-006).
+5. **Suggested next** (Blueprint decision 3): with splits, the stage furthest above its usual share of a solve (cross 15%, first two layers 50%, OLL 15%, PLL 20%); without, the first unseen stage of your level.
+6. **A retest is suggested** on the widget after finishing a level, with no reminders (D28).
+7. **"Yes" at first open** goes to the speed test (flow step 4).
+8. **Fair scrambles** from the worker (`SCRAMBLE.start()`, which nothing calls at launch since 0.6.1), offline too.
+9. **Defaults used for open details:** the first finished test is the starting time; an unfinished test is kept for the rest of the day; the look has no penalties.
+10. **Register:** LL-012 to LL-014 and the flow Speed test.
+
+**Out of scope:** a history or chart of tests; resetting the starting time (Q09); penalties and inspection rules from competitions; the Algorithms tab (Q11); "I got lost".
+
+**Where to look:** prototype 1.3 (screens H to J, the time widget), `js/scramble.js`, `js/warmup.js`, MAINTAINING › Saved data.
+
+**Risks:** one tap counting twice, or landing on the button behind the timer; the phone's screen locking mid-solve; losing four solves to a phone call; a long scramble with finger labels on a small iPhone.
+
+**Done when:** five solves give the right average, saved through a reload; a second test shows Start and Now; each suggestion rule picks what it should; the timer can't be started or stopped twice by one tap; scrambles come from the worker; the full suite passes on GitHub.
+
+**Checks:** quick tests while building, a new `tests/test_speed.py`, the full suite once before pushing. For Ivan's phone: a real solve on the timer.
+
 ## Q08 · Warm-up: Daily warm-up
 
 > **Render:** 23 Dec 2026, 00:20 · Ivan: "lets act on those already planned. im happy with the build order", answering a list whose second item was "Daily warm-up: three cases, about two minutes, never timed" · scope: exactly as below, from the agreed warm-up design (22 Nov 2026, D30; 5 Dec 2026, D31 and D32) and prototype 1.3 (screen K and its widget), with the documented defaults for open details.
