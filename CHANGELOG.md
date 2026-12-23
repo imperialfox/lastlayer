@@ -2,6 +2,17 @@
 
 All notable changes to Lastlayer, newest first. Version numbers follow **major.minor.patch**: major = redesign, minor = features (each queue item takes the next minor version), patch = fixes. Each version's headline ends with its queue ID, and its **Screens** line lists every screen it changed by ID, or says none.
 
+## 0.8.0 · 23 Dec 2026
+*A two-minute warm-up for every day (Q08)*
+
+- Today's warm-up is a new widget near the top of Solve and Practise. It gives you three short sequences a day, done slowly and never timed.
+- The app picks the three from the stages and cases you've seen, newer ones more often. Until you've finished Foundation, they're the moves of the stage you're on. You get the same three all day.
+- Each one shows its picture, name and moves, with the finger for each move underneath. Tap Done, or the right half of the screen, for the next one. The left half goes back.
+- Show me on the 3D cube plays the case one move at a time, then brings you back to the warm-up.
+- The widget counts the days you've done this week, from Monday. There's no streak and there are no reminders.
+
+Screens: LL-001, LL-006, LL-009, LL-010, LL-015
+
 ## 0.7.0 · 23 Dec 2026
 *Practise the last layer cases until you know them (Q06)*
 

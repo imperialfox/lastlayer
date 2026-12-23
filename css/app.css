@@ -221,13 +221,15 @@ body {
   gap: 10px;
   margin: 8px 0;
 }
-.ll-answer.pk-row {
+.ll-answer.pk-row,
+.ll-wide-widget.pk-row {
   min-height: 76px;
   gap: 12px;
   padding: 14px;
   border-radius: var(--r-card);
 }
-.ll-answer.pk-row::before {
+.ll-answer.pk-row::before,
+.ll-wide-widget.pk-row::before {
   display: none;
 }
 .ll-answer.ll-picked .ll-wname {
@@ -1069,6 +1071,19 @@ a.pk-row {
 .ll-push .pk-seg[hidden] {
   display: none;
 }
+
+/* ===== Daily warm-up (LL-015), Q08 ===== */
+.ll-wide-widget.pk-row {
+  cursor: pointer;
+}
+.ll-warmpic > [hidden],
+#pgWarm .ll-sub[hidden] {
+  display: none;
+}
+/* a square whose piece doesn't matter to the case yet: grey plastic, a little lighter than the cube's own */
+#pgWarm .ll-sticker[data-c='n'] {
+  background: var(--fg3);
+}
 /* a short screen (an iPhone on its side): the cube pins beside its list instead of over it */
 @media (orientation: landscape) and (max-height: 500px) {
   #pgHands .ll-pushbody,
@@ -1106,7 +1121,8 @@ a.pk-row {
     display: none;
   }
   /* a case: its picture on the left, the moves and Next case beside it (Q06, as D45) */
-  #pgCase .ll-pushbody {
+  #pgCase .ll-pushbody,
+  #pgWarm .ll-pushbody {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: repeat(5, auto) 1fr;
@@ -1115,17 +1131,26 @@ a.pk-row {
     max-width: 760px;
     padding-top: 0;
   }
-  #pgCase .ll-casepic {
+  #pgCase .ll-casepic,
+  #pgWarm .ll-warmpic {
     grid-column: 1;
     grid-row: 1 / 7;
     position: sticky;
     top: calc(60px + var(--sat));
     margin: 0;
   }
-  #pgCase .ll-pushbody > :not(.ll-casepic) {
+  #pgWarm .ll-pushbody {
+    grid-template-rows: repeat(7, auto) 1fr;
+  }
+  #pgWarm .ll-warmpic {
+    grid-row: 1 / 9;
+  }
+  #pgCase .ll-pushbody > :not(.ll-casepic),
+  #pgWarm .ll-pushbody > :not(.ll-warmpic) {
     grid-column: 2;
   }
-  #pgCase .ll-spacer {
+  #pgCase .ll-spacer,
+  #pgWarm .ll-spacer {
     display: none;
   }
   /* Name the move: the cube on the left, the choices beside it, so both can be seen */

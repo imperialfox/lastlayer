@@ -4,7 +4,7 @@
    (D09), widget explanations on hold (LL-006, D11), and pull to refresh. Settings and first open are in settings.js,
    the words and pictures in content.js. Every part is a parts kit part (D07, D20); nothing here writes a timing.
    Solve my cube, Just the last layer and the Foundation and Intermediate widgets open solve.js's pages (Q05). The
-   Practise tab (LL-010, Q06) is practise.js's. The warm-up widget arrives with Q08, Your time with Q07.
+   Practise tab (LL-010, Q06) is practise.js's. The warm-up widget and page (LL-015, Q08) are warmup.js's. Your time arrives with Q07.
    Plain script (not a module): files share one global scope and load in the order listed in index.html. */
 
 // plain line icons (from prototype 1.3)
@@ -21,6 +21,7 @@ Object.assign(ICON, {
   repeat: 'M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5',
   camera: 'M4 8h3l2-2h6l2 2h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
   close: 'M6 6l12 12M18 6L6 18',
+  flame: 'M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.5 2 1.5 3 2.5 3 0-3-1-5.5.5-8.5z', // Q08, the warm-up
 });
 const icon = (n, s) =>
   '<svg width="' + (s || 24) + '" height="' + (s || 24) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ICON[n] + '"/></svg>';
@@ -86,6 +87,7 @@ function drawHome() {
     '<div class="pk-seg ll-levels" data-name="level-picker" aria-label="Level"><span class="pk-seg-ind"></span>' +
     LESSONS.picker.map((id, j) => '<button class="' + (j === i ? 'on' : '') + '" aria-pressed="' + (j === i) + '">' + esc(LESSONS.levels.find((x) => x.id === id).name) + '</button>').join('') +
     '</div>' +
+    WARMUP.widget() + // Q08
     '<button class="pk-btn pk-cta pk-solid pk-press-solid ll-cta" data-act="solve" data-name="solve-button">Solve my cube</button>' +
     '<button class="pk-btn pk-cta pk-glass pk-press ll-cta" data-act="last" data-name="last-layer-button">Just the last layer</button>' +
     handsCard() +
@@ -139,6 +141,7 @@ function render() {
     SOLVE.mount();
     HANDS.mount();
     PRACTISE.mount();
+    WARMUP.mount();
   }
   SET.applyFingers();
   drawHome();
@@ -151,7 +154,7 @@ function render() {
 
 // LL-006 · Widget explanation: the kit's popover (44), opened by the kit's hold (46, timing.hold 700 ms, D11)
 function explain(el) {
-  const f = el.dataset.set ? { s: PRACTISE.setOf(el.dataset.set) } : stageOf(el.dataset.stage);
+  const f = el.dataset.act === 'warm' ? { s: { text: WARMUP.TEXT } } : el.dataset.set ? { s: PRACTISE.setOf(el.dataset.set) } : stageOf(el.dataset.stage);
   if (!f || !f.s) return null;
   const p = Parts.popover(el, '<p class="ll-explain" data-name="explanation-text">' + esc(f.s.text) + '</p>', { name: 'LL-006 · Widget explanation' });
   if (p && p.el) SCR.mark(p.el, 'explain');
@@ -161,7 +164,7 @@ function explain(el) {
 function wire() {
   const app = $('app');
   app.addEventListener('pk:hold', (ev) => {
-    const el = ev.target.closest('.ll-widget');
+    const el = ev.target.closest('.ll-widget, .ll-wide-widget');
     if (el) explain(el);
   });
   app.addEventListener('click', (ev) => {
@@ -173,13 +176,14 @@ function wire() {
     if (b.dataset.act === 'hands-close') return SET.closeHandsCard();
     // a hold that just opened the explanation isn't also a tap (as in prototype 1.3)
     if (b._pkHeld && performance.now() - b._pkHeld < 900) return;
+    if (b.dataset.act === 'warm') return WARMUP.open();
     if (b.dataset.set) return PRACTISE.open(b.dataset.set);
     const f = stageOf(b.dataset.stage);
     if (f && f.L.soon) Parts.toast(SOON.later);
     else if (f) SOLVE.openLesson(f.s.id);
   });
   app.addEventListener('keydown', (ev) => {
-    const w = ev.target.closest && ev.target.closest('.ll-widget');
+    const w = ev.target.closest && ev.target.closest('.ll-widget, .ll-wide-widget');
     if (w && (ev.key === 'Enter' || ev.key === ' ')) {
       ev.preventDefault();
       w.click();
@@ -195,6 +199,14 @@ function wire() {
   dock.querySelector('.pk-tabbar').addEventListener('pk:change', (ev) => showTab(TABS[ev.detail.index].key));
   dock.querySelector('.ll-gear').addEventListener('click', openSettings);
   pullToRefresh();
+  // left open overnight, the warm-up widget would still say Done today: redraw it when the app comes back on a new day
+  let day = dayOf();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || day === dayOf()) return;
+    day = dayOf();
+    drawHome();
+    PRACTISE.draw();
+  });
 }
 
 /* Pull to refresh (every tab): pulled down from the top past REACH, it re-reads the saved data and redraws, and

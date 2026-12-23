@@ -5,6 +5,7 @@
      ('slow' | 'steady' | 'normal' | 'fast', 0.5.1): Play's speed on the guided step (SOLVE.SPEEDS).
    - showFingers (true | false, 0.6.0): the finger labels under every move, on unless switched off. handsCard ('closed',
      0.6.0): the one-time Hands and moves card on Home has been opened or closed.
+   - warmup ({ date, cases }, 0.8.0): the three cases picked for that day's warm-up (WARMUP.today, warmup.js).
    - Settings saved: start ('new' | 'last-layer' | 'solver', the first open answer, D25), level ('foundation' |
      'intermediate' | 'advanced', Home's level picker, D13) and showExpert (true | false, D04). A value this version
      doesn't know reads as unset, but stays saved as it is; unknown settings are kept (MAINTAINING › Saved data).

@@ -72,6 +72,7 @@ const PRACTISE = (() => {
     const seen = seenIds();
     el.innerHTML =
       '<h1 class="pk-large-title ll-title" data-name="large-title">Practise</h1>' +
+      WARMUP.widget() + // Q08
       '<div class="ll-head">Last layer</div>' +
       '<div class="ll-grid" data-name="practise-sets">' +
       SETS.map((s) => {
@@ -103,25 +104,31 @@ const PRACTISE = (() => {
     P.shown = false;
   }
   const now = () => P.order[P.at];
+  // the case from above, drawn into el (the warm-up shows it too, Q08)
+  function drawPicture(el, c) {
+    const p = picture(c);
+    el.setAttribute('aria-label', describe(p));
+    el.innerHTML = SOLVE.LL_AT.map((a, k) => '<i class="ll-sq" data-c="' + (DC[p[k]] || 'n') + '" style="grid-row:' + (a[0] + 1) + ';grid-column:' + (a[1] + 1) + '"></i>').join('');
+  }
+  // moves in a row, each with its finger under it (D41)
+  function moves(alg) {
+    const mv = CUBE.parse(alg);
+    return '<div class="ll-moves' + (mv.length > 8 ? ' ll-many' : '') + '" data-name="moves">' +
+      mv.map((m) => m.m + ['', '', '2', "'"][m.n]).map((l) => '<span>' + esc(l) + FINGERS.tag(l) + '</span>').join('') + '</div>';
+  }
   const part = (name) => $('pgCase').querySelector('[data-name="' + name + '"]');
 
   function drawCase() {
-    const c = now(),
-      p = picture(c),
-      moves = CUBE.parse(c.alg);
+    const c = now();
     part('set-pill').textContent = P.set.name + ' · ' + (P.at + 1) + ' of ' + P.order.length;
     // the question becomes the case's name, so the longest case still fits a small iPhone with its moves
     part('case-name').textContent = P.shown ? c.name : 'Which case is this?';
     part('case-hint').textContent = KINDS[c.kind].hint;
-    const pic = part('case-picture');
-    pic.setAttribute('aria-label', describe(p));
-    pic.innerHTML = SOLVE.LL_AT.map((a, k) => '<i class="ll-sq" data-c="' + (DC[p[k]] || 'n') + '" style="grid-row:' + (a[0] + 1) + ';grid-column:' + (a[1] + 1) + '"></i>').join('');
+    drawPicture(part('case-picture'), c);
     const ans = part('answer');
     ans.innerHTML = !P.shown
       ? ''
-      : '<div class="ll-moves' + (moves.length > 8 ? ' ll-many' : '') + '" data-name="moves">' +
-        moves.map((m) => m.m + ['', '', '2', "'"][m.n]).map((l) => '<span>' + esc(l) + FINGERS.tag(l) + '</span>').join('') + '</div>' +
-        (c.text ? '<p class="ll-sub" data-name="case-text">' + esc(c.text) + '</p>' : '');
+      : moves(c.alg) + (c.text ? '<p class="ll-sub" data-name="case-text">' + esc(c.text) + '</p>' : '');
     part('show-button').hidden = P.shown;
   }
   function open(id) {
@@ -182,5 +189,5 @@ const PRACTISE = (() => {
     });
   }
 
-  return { mount, draw, open, setOf, picture, cubeOf, SETS, KINDS, P };
+  return { mount, draw, open, setOf, picture, drawPicture, moves, cubeOf, SETS, KINDS, P };
 })();

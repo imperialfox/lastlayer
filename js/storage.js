@@ -10,7 +10,7 @@
      settings  {…}: starting point, level, Show Expert, look and splits defaults (Q04, Q07)
      seen      [{ id, date }]: stages and cases marked Seen (Q05, Q06)
      tests     [{ id, date, solves: [{ ms, splits? }], scramble }]: speed tests (Q07)
-     warmups   [{ date }]: days a warm-up was done (Q08)
+     warmups   [{ date }]: days a warm-up was done, one each (Q08); today's set is settings.warmup
    Plain script (not a module): files share one global scope and load in the order listed in index.html. */
 const STORE = { KEY: 'lastlayer', UNREADABLE: 'lastlayer:unreadable', FORMAT: 1 };
 

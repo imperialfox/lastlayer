@@ -234,7 +234,7 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 ## Q08 · Warm-up: Daily warm-up
 
 > **Render:** 23 Dec 2026, 00:20 · Ivan: "lets act on those already planned. im happy with the build order", answering a list whose second item was "Daily warm-up: three cases, about two minutes, never timed" · scope: exactly as below, from the agreed warm-up design (22 Nov 2026, D30; 5 Dec 2026, D31 and D32) and prototype 1.3 (screen K and its widget), with the documented defaults for open details.
-> **Build:** 23 Dec 2026, 00:20 · given in the same message · awaiting its version.
+> **Build:** 23 Dec 2026, 00:20 · given in the same message · shipped as 0.8.0.
 
 **Builder:** Claude · **Repo:** imperialfox/lastlayer, `main` at 0.7.0 · **Needs:** Q06 (shipped as 0.7.0) · **Effort guessed:** Medium · **Version:** 0.8.0
 
@@ -262,6 +262,16 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 **Done when:** each kind of person (new, partway through Foundation, finished, able to solve) gets three sensible cases; a finished warm-up counts its day once and survives a reload; Show me plays the case and comes back; the full suite passes on GitHub.
 
 **Checks:** quick tests while building, a new `tests/test_warmup.py`, the full suite once before pushing. For Ivan's phone: doing one with a cube in hand.
+
+### Debrief
+
+- **How it was built:** `js/warmup.js` (`WARMUP`) holds the widget, the picking and LL-015. Last layer cases come from Practise with their pictures. The Foundation stages before it had no cases, so it has 11 short sequences of its own (Hands and moves' three triggers, three for the cross, three for corners, two for middle edges), shown on a small 3D cube with the pieces that don't matter in grey. Tests check each one against its picture and its words.
+- **Shared, not copied:** the guided step's tap zones (`SOLVE.tapZones`) and a single-case run of it (`SOLVE.showCase`), which marks nothing Seen.
+- **Within scope:** "the stage you're on" is the one after the last you've seen, not Home's Start here, so skipping Hands and moves doesn't hold the warm-up there. For "Yes" with nothing seen, it uses the beginner last layer. Today's three are saved (`settings.warmup`), so they stay the same all day. The widget resets when the app comes back on a new day. The prototype's "Do it twice" became "Go through it twice", because some sequences already say to do them twice or three times. No new decisions.
+- **Screens changed:** LL-015 (new), LL-001 and LL-010 (the widget), LL-006 (explains it), LL-009 (shows a single case); new flow F-05.
+- **Tests:** new `test_warmup.py`; `test_layout.py` covers LL-015 at every size. Full suite in Chromium locally; WebKit on GitHub.
+- **For your iPhone:** do one warm-up with a cube in your hands; tap the right and left halves; try Show me on the 3D cube and come back; check the widget says Done today, then is ready again tomorrow.
+- **Left for later:** F2L pairs and Better cross have no fixed sequences, so they never come up.
 
 ## Q10 · Learn: Hands and moves
 

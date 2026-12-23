@@ -61,6 +61,17 @@ def run(b, t):
             t.ok(pg.evaluate("$('pgCase').scrollWidth-$('pgCase').clientWidth") <= 0, f'{name} {sc}: Practise a case has no sideways scroll')
             t.shot(pg, f'{name}-{sc}-case-moves')
             pg.evaluate("Parts.closeAll();Parts.pop($('pgCase'))")
+            # Q08: the warm-up on its longest case (Y perm) and on a 3D one, picture and Done on screen together, and reachable text
+            pg.wait_for_function("!document.querySelector('.pk-push.pk-on')&&!document.getElementById('dock').inert")
+            pg.evaluate("(()=>{D.settings.warmup={date:dayOf(),cases:['pll-diagonal','corner-up','oll-line']};WARMUP.open()})()")
+            for shot in ('warm', 'warm-3d'):
+                pic, dn = pg.locator('#pgWarm .ll-warmpic').bounding_box(), pg.locator('#pgWarm [data-act="done"]').bounding_box()
+                t.ok(pic['y'] >= 0 and pic['y'] + pic['height'] <= dn['y' if w < h else 'height'] + (0 if w < h else h) and dn['y'] + dn['height'] <= h + 0.5, f'{name} {sc}: {shot} shows its picture and Done together')
+                t.ok(pg.evaluate("$('pgWarm').scrollWidth-$('pgWarm').clientWidth") <= 0, f'{name} {sc}: {shot} has no sideways scroll')
+                t.shot(pg, f'{name}-{sc}-{shot}')
+                pg.locator('#pgWarm [data-do="show"]').scroll_into_view_if_needed()
+                pg.click('#pgWarm [data-act="done"]')
+            pg.evaluate("Parts.pop($('pgWarm'))")
             # Q10's pages: nothing sideways, the pinned cube in view with its list scrolled, and both drills usable
             for pid, opener in (('pgHands', "HANDS.open()"), ('pgNotation', "document.querySelector('[data-do=notation]').click()")):
                 pg.evaluate(opener)

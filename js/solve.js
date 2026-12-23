@@ -68,6 +68,12 @@ const SOLVE = (() => {
   const bar = (key, pill) =>
     '<div class="ll-bar"><button class="pk-btn pk-circle pk-glass pk-press" data-pop="' + key + '" data-name="back-button" aria-label="Back">' + svg('chevL', 22) + '</button>' +
     '<span class="pk-glass ll-pill" data-name="' + pill + '"></span></div>';
+  // the two halves tapZones lights up, and the left edge's strip where the kit's swipe back starts (D18, D21)
+  const zones = () =>
+    '<div class="ll-zones" data-name="tap-zones" aria-hidden="true">' +
+    '<div class="ll-zone ll-zl"><div class="ll-zfl"></div><span class="ll-zch">' + svg('chevL', 28) + '</span></div>' +
+    '<div class="ll-zone ll-zr"><div class="ll-zfl"></div><span class="ll-zch">' + svg('chevR', 28) + '</span></div></div>' +
+    '<div class="ll-backedge" data-name="swipe-back-edge" aria-hidden="true"></div>';
   const palette = () =>
     '<div class="ll-pal" data-name="colour-palette" role="radiogroup" aria-label="Colour">' +
     LETTERS.map((k) => '<button data-k="' + k + '" data-c="' + dc(k) + '" role="radio" aria-label="' + cap(CUBE.COLOURS[k]) + '"></button>').join('') +
@@ -118,11 +124,7 @@ const SOLVE = (() => {
       '<button class="pk-btn pk-cta pk-solid pk-press-solid ll-cta" data-act="check-last" data-name="check-button">Check my cube</button>' +
       '</div></section>' +
       // LL-009 · Guided step (prototype D)
-      '<section class="pk-push ll-push" id="pgStep">' + bar('pgStep', 'stage-pill') +
-      '<div class="ll-zones" data-name="tap-zones" aria-hidden="true">' +
-      '<div class="ll-zone ll-zl"><div class="ll-zfl"></div><span class="ll-zch">' + svg('chevL', 28) + '</span></div>' +
-      '<div class="ll-zone ll-zr"><div class="ll-zfl"></div><span class="ll-zch">' + svg('chevR', 28) + '</span></div></div>' +
-      '<div class="ll-backedge" data-name="swipe-back-edge" aria-hidden="true"></div>' +
+      '<section class="pk-push ll-push" id="pgStep">' + bar('pgStep', 'stage-pill') + zones() +
       '<div class="ll-pushbody ll-nosel" data-own-gesture>' +
       '<div class="ll-prog" data-name="move-bars"></div>' +
       '<div class="ll-banner" data-name="skipped-banner" hidden><span class="ll-dot ll-good"></span><span></span></div>' +
@@ -302,11 +304,13 @@ const SOLVE = (() => {
   // ---------- LL-009 · Guided step ----------
   // G: the run being shown. steps is every step of the stages in the run, in order; k is the step showing and j how
   // many of its moves are done. The 3D cube (G.view) always shows the cube after those moves.
-  const G = { view: null, level: 'foundation', lesson: null, steps: [], k: 0, j: 0, playing: false, seen: {} };
+  // one: the pill's words when the run is a single case (showCase), else null.
+  const G = { view: null, level: 'foundation', lesson: null, one: null, steps: [], k: 0, j: 0, playing: false, seen: {} };
 
-  function begin(state, level, stages, banner, lesson) {
+  function begin(state, level, stages, banner, lesson, one) {
     G.level = level;
     G.lesson = lesson || null;
+    G.one = one || null;
     G.playing = false;
     G.steps = [];
     stages.forEach((st, si) =>
@@ -370,6 +374,12 @@ const SOLVE = (() => {
     return false;
   }
 
+  // one case on its own, over the page it's shown from: the warm-up's Show me on the 3D cube (LL-015, Q08). It belongs to
+  // no lesson stage, so it marks nothing Seen, and Done goes back to that page
+  function showCase({ pill, name, state, moves, text }) {
+    begin(state, 'foundation', [{ id: 'case', name, steps: [{ moves, text }] }], '', null, pill);
+  }
+
   const cur = () => G.steps[G.k];
   const atEnd = () => G.k === G.steps.length - 1 && G.j === cur().moves.length;
   function drawStep() {
@@ -378,7 +388,7 @@ const SOLVE = (() => {
     if (!c) return;
     const id = LESSON_OF[G.level][c.stage.id],
       parts = partsOf(G.level, id);
-    pg.querySelector('[data-name="stage-pill"]').textContent = lessonName(id) + (parts.length > 1 ? ' · ' + (parts.indexOf(c.stage.id) + 1) + ' of ' + parts.length : '');
+    pg.querySelector('[data-name="stage-pill"]').textContent = G.one || lessonName(id) + (parts.length > 1 ? ' · ' + (parts.indexOf(c.stage.id) + 1) + ' of ' + parts.length : '');
     pg.querySelector('[data-name="stage-title"]').textContent = c.stage.name + (c.n > 1 ? ' · step ' + (c.i + 1) + ' of ' + c.n : '');
     const prog = pg.querySelector('[data-name="move-bars"]');
     if (prog.children.length !== c.moves.length || prog.dataset.k !== String(G.k)) {
@@ -394,7 +404,9 @@ const SOLVE = (() => {
     pg.querySelector('[data-name="move-words"]').textContent = !last
       ? say(c.moves[G.j])
       : atEnd()
-        ? G.lesson
+        ? G.one
+          ? 'This case is complete. Now do it on your own cube.'
+          : G.lesson
           ? 'This stage is complete. Now try it on your own cube.'
           : 'Your cube is solved.'
         : 'This step is complete.';
@@ -409,7 +421,7 @@ const SOLVE = (() => {
   // a stage of the lessons is Seen once its last part in this run has been played to the end
   function markSeen() {
     const c = cur();
-    if (G.j !== c.moves.length || c.i !== c.n - 1) return;
+    if (G.one || G.j !== c.moves.length || c.i !== c.n - 1) return;
     const id = LESSON_OF[G.level][c.stage.id];
     const later = G.steps.slice(G.k + 1).some((x) => LESSON_OF[G.level][x.stage.id] === id);
     if (later || G.done[id]) return;
@@ -419,8 +431,7 @@ const SOLVE = (() => {
   // one LESSONS stage is Seen, once, with today's date
   function markStage(id) {
     if (!D.seen.some((r) => r.id === id)) {
-      const d = new Date();
-      D.seen.push({ id, date: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') });
+      D.seen.push({ id, date: dayOf() });
       if (!save()) Parts.toast("Lastlayer couldn't save this change on this device.", { name: 'Save failed toast' });
       drawHome();
       drawLearn();
@@ -458,6 +469,7 @@ const SOLVE = (() => {
   // Done: back to where it started (Home, or the lesson's widget), clearing the colours tapped in
   function finish() {
     stop();
+    if (G.one) return void Parts.pop($('pgStep'));
     [...pages.querySelectorAll('.pk-push.pk-on')].reverse().forEach((pg) => Parts.pop(pg));
     if (!G.lesson) {
       E.faces = FACES.map((f) => [...'....'].concat([f.c], [...'....']));
@@ -512,7 +524,7 @@ const SOLVE = (() => {
     Parts.refresh();
   }
 
-  /* tap zones (D18, D19, D21), from prototype 1.3: the whole guided step, like stories. Left half back, right half
+  /* tap zones (D18, D19, D21), from prototype 1.3: the whole guided step, and the warm-up (D32), like stories. Left half back, right half
      next. The half lights up and its chevron shows (in app.css, kit values only); the cube stays still (Ivan, 20 Dec
      2026: the nudge was distracting).
      Sloppy taps count (Ivan, 20 Dec 2026): a finger that drags before it lets go is still a tap on the half it went
@@ -520,15 +532,16 @@ const SOLVE = (() => {
      cancels it. The kit's swipe back works from the left edge (.ll-backedge) and the back button, not from the middle of
      the page, so a drag can never close the guided step by mistake.
      Next move, Back and Play are the same: let go anywhere near the button (within SLOP) and it counts, even after a
-     drag off it. Keyboard presses still come as clicks. */
+     drag off it. Keyboard presses still come as clicks.
+     names: the page's data-act buttons that work this way; h.act(name) is a press on one, h.go(±1) a tap on a half. */
   const SLOP = 24;
-  function tapZones(pg) {
+  function tapZones(pg, names, h) {
     let t = null;
     let swallow = null; // the button whose own click to ignore, because its press already counted
     const zl = pg.querySelector('.ll-zl'),
       zr = pg.querySelector('.ll-zr');
     const own = (el) => el.closest('a, input, .pk-seg, .pk-switch, [data-pop], .ll-backedge, .ll-speed-toggle');
-    const ACTS = '#pgStep [data-act="next"], #pgStep [data-act="back"], #pgStep [data-act="play"]';
+    const ACTS = names.map((n) => '#' + pg.id + ' [data-act="' + n + '"]').join(', ');
     const clear = () => {
       if (t && t.z) t.z.classList.remove('ll-down');
       t = null;
@@ -536,11 +549,8 @@ const SOLVE = (() => {
     const fire = (tt) => {
       if (tt.b) {
         swallow = { b: tt.b, at: Date.now() };
-        act(tt.b.dataset.act);
-      } else {
-        stop();
-        go(tt.d);
-      }
+        h.act(tt.b.dataset.act);
+      } else h.go(tt.d);
     };
     pg.addEventListener('pointerdown', (e) => {
       if (e.button > 0 || own(e.target)) return;
@@ -583,7 +593,7 @@ const SOLVE = (() => {
           swallow = null;
           return;
         }
-        act(b.dataset.act);
+        h.act(b.dataset.act);
       },
       true
     );
@@ -665,8 +675,14 @@ const SOLVE = (() => {
     });
     document.addEventListener('pk:push', dockAway);
     document.addEventListener('pk:pop', dockAway);
-    tapZones($('pgStep'));
+    tapZones($('pgStep'), ['next', 'back', 'play'], {
+      act,
+      go(d) {
+        stop();
+        go(d);
+      },
+    });
   }
 
-  return { mount, openEnter, openLast, openLesson, push, bar, markStage, LESSON_OF, FACES, LL_AT, SPEEDS, G, E, L, go, say, spoken };
+  return { mount, openEnter, openLast, openLesson, showCase, push, bar, zones, tapZones, markStage, LESSON_OF, FACES, LL_AT, SPEEDS, G, E, L, go, say, spoken };
 })();

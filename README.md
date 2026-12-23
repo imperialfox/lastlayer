@@ -1,8 +1,8 @@
 # Lastlayer
 
-![Version 0.7.0](https://img.shields.io/badge/version-0.7.0-blue)
+![Version 0.8.0](https://img.shields.io/badge/version-0.8.0-blue)
 
-**Current version: 0.7.0 · 23 Dec 2026.** See the [changelog](CHANGELOG.md) for what's new.
+**Current version: 0.8.0 · 23 Dec 2026.** See the [changelog](CHANGELOG.md) for what's new.
 
 Lastlayer teaches you to solve a Rubik's cube yourself, step by step, starting at the stage you're stuck on: the beginner layer-by-layer method first, then 2-look CFOP. It's a Home Screen web app for iPhone, iPad and Mac, and works offline.
 
@@ -21,8 +21,8 @@ Lastlayer opens with one question, "Can you solve a cube?", then shows three tab
 - **Just the last layer:** tap in only the top, for when the first two layers are done.
 - **Learn:** Foundation (the beginner method) and Intermediate (2-look CFOP), each stage shown on a 3D cube, then tried on your own.
 - **Practise:** the last layer cases, one at a time in a mixed order. Name the case from its picture, then check its moves.
+- **Daily warm-up:** three short sequences a day from what you've already seen, about two minutes, done slowly and never timed. It counts the days you've done this week.
 - **Speed test:** an average of five solves from fair scrambles, compared with your starting time, and a suggestion for what to learn next.
-- **Daily warm-up:** three cases, about two minutes, done slowly.
 
 ## Offline
 
