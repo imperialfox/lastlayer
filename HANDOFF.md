@@ -231,6 +231,38 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 - **For your iPhone:** match a few pictures to a real cube; press Show the moves and Next case with the cube in your hands; hold a set for its explanation; check the three tabs feel easy to hit.
 - **Left for later:** set-up moves, to put a case on a solved cube before doing it; the warm-up picks from the cases marked Seen (Q08).
 
+## Q08 · Warm-up: Daily warm-up
+
+> **Render:** 23 Dec 2026, 00:20 · Ivan: "lets act on those already planned. im happy with the build order", answering a list whose second item was "Daily warm-up: three cases, about two minutes, never timed" · scope: exactly as below, from the agreed warm-up design (22 Nov 2026, D30; 5 Dec 2026, D31 and D32) and prototype 1.3 (screen K and its widget), with the documented defaults for open details.
+> **Build:** 23 Dec 2026, 00:20 · given in the same message · awaiting its version.
+
+**Builder:** Claude · **Repo:** imperialfox/lastlayer, `main` at 0.7.0 · **Needs:** Q06 (shipped as 0.7.0) · **Effort guessed:** Medium · **Version:** 0.8.0
+
+**Goal:** a short reason to come back each day, so the moves become second nature.
+
+**Purpose check:** Ivan's words: "Like a grease the groove idea. Slowly chipping away at something so that it becomes second nature." Moves you don't have to think about are what makes you faster without looking anything up.
+
+**Agreed:**
+1. **Today's warm-up widget**, full width, above Solve my cube on Home (LL-001, D31) and at the top of Practise (LL-010): "3 cases · about 2 min" or "Done today", and the weekly count ("4 days this week"). Holding it explains it (LL-006).
+2. **LL-015 · Daily warm-up** (screen K), a pushed page: "Case 2 of 3", a progress bar per case, a large picture, the case's name and moves, "slowly, twice, no timer", Show me on the 3D cube, and a big Done.
+3. **Show me on the 3D cube** opens the guided step (LL-009) for that case, and Back or Done returns to the warm-up.
+4. **Tap zones** as on the guided step: right half next, left half back (D32). Done stays.
+5. **The app picks the set** from stages and cases you've seen, newer ones more often. No rating question. Before Foundation is finished, it's the moves of the stage you're on.
+6. **Never timed, no reminders, no daily streak** (D30). The day is saved in `lastlayer › warmups`, once.
+7. **Finger labels** under the moves (D41).
+8. **Defaults used for open details:** the same three cases all day; the week starts on Monday; a stage with fewer than three sequences is topped up from the stages before it.
+9. **Register:** LL-015 and the flow Daily warm-up.
+
+**Out of scope:** the speed test and Your time (Q07); the Algorithms tab (Q11); set-up moves to put a case on a solved cube; finger reps; reminders.
+
+**Where to look:** prototype 1.3 (screen K, the widget), `js/practise.js`, `js/solve.js` (the tap zones and the guided step), MAINTAINING › Practise, Saved data.
+
+**Risks:** the guided step marking a stage Seen from a warm-up case; "Done today" still showing the next morning if the app was left open; the longest case with its two buttons on a small iPhone.
+
+**Done when:** each kind of person (new, partway through Foundation, finished, able to solve) gets three sensible cases; a finished warm-up counts its day once and survives a reload; Show me plays the case and comes back; the full suite passes on GitHub.
+
+**Checks:** quick tests while building, a new `tests/test_warmup.py`, the full suite once before pushing. For Ivan's phone: doing one with a cube in hand.
+
 ## Q10 · Learn: Hands and moves
 
 > **Render:** 22 Dec 2026, 21:37 · Ivan: "Render and build with the defaults" · scope: exactly as below, from the plan doc *Lastlayer plan: Algorithms, notation and hands* (20 Dec 2026) and its prototype, with the plan's defaults for every open decision.
