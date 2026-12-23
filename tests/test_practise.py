@@ -54,7 +54,7 @@ def run(b, t):
     t.ok(r['right'] == 'Y' and r['front'] == 'Y', "twist corners: yellow on the right, or on the front for D' R' D R twice")
 
     # LL-010 · the Practise tab
-    t.ok(pg.evaluate("[...document.querySelectorAll('#dock .pk-tab')].map(e=>e.innerText.trim())") == ['Solve', 'Learn', 'Practise'], 'the tab bar has Solve, Learn and Practise')
+    t.ok(pg.evaluate("[...document.querySelectorAll('#dock .pk-tab')].map(e=>e.innerText.trim())") == ['Solve', 'Learn', 'Practise', 'Algorithms'], 'the tab bar has its four tabs')
     pg.click('#dock [data-tab="practise"]')
     t.ok(pg.evaluate(SHOWN) == ['LL-010'], f'the Practise tab shows LL-010 only ({pg.evaluate(SHOWN)})')
     subs = lambda: pg.evaluate("[...document.querySelectorAll('#pgPractise .ll-widget')].map(e=>e.querySelector('.ll-wname').innerText+': '+e.querySelector('.ll-wsub').innerText)")

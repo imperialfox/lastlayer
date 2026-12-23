@@ -1081,7 +1081,8 @@ a.pk-row {
   display: none;
 }
 /* a square whose piece doesn't matter to the case yet: grey plastic, a little lighter than the cube's own */
-#pgWarm .ll-sticker[data-c='n'] {
+#pgWarm .ll-sticker[data-c='n'],
+#pgAlg .ll-sticker[data-c='n'] {
   background: var(--fg3);
 }
 /* ===== Speed test (LL-012), Timer (LL-013), Results (LL-014) and Your time, Q07 ===== */
@@ -1184,6 +1185,110 @@ a.pk-row {
   top: calc(16px + var(--sat)); /* where the back button is */
   left: max(16px, var(--sal));
 }
+/* ===== Algorithms (LL-019) and Case (LL-020), Q11 ===== */
+.ll-door.pk-row {
+  min-height: 96px;
+}
+/* five sets across a 375 pt screen */
+.ll-five > button {
+  min-width: 0;
+  font-size: 13px;
+}
+#pgAlgs .pk-chips {
+  gap: 6px;
+}
+#pgAlgs .pk-chip {
+  padding: 0 8px;
+  font-size: 13px;
+}
+.ll-cpic {
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+.ll-cpic .ll-p-n { fill: var(--fg3); }
+.ll-cpic .ll-p-y { fill: var(--ll-y); }
+.ll-cpic .ll-p-w { fill: var(--ll-w); }
+.ll-cpic .ll-p-r { fill: var(--ll-r); }
+.ll-cpic .ll-p-o { fill: var(--ll-o); }
+.ll-cpic .ll-p-g { fill: var(--ll-g); }
+.ll-cpic .ll-p-b { fill: var(--ll-b); }
+.ll-cpic > * {
+  stroke: var(--sep);
+  stroke-width: 0.4;
+}
+.ll-crow.pk-row {
+  gap: 12px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.ll-crow b {
+  font-weight: 600;
+}
+.ll-nick {
+  font-weight: 400;
+  color: var(--fg2);
+}
+.ll-crow .ll-alg {
+  color: var(--fg);
+}
+.ll-mark {
+  flex: none;
+  font-size: 13px;
+  color: var(--fg2);
+}
+.ll-mark-learning {
+  color: var(--ll-accent-text);
+}
+.ll-algside,
+.ll-algmain {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ll-casehead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.ll-casehead .ll-cpic {
+  width: 92px;
+  height: 92px;
+}
+.ll-casehead .ll-flush {
+  margin: 0;
+}
+#pgAlg .ll-stage {
+  height: 220px;
+}
+.ll-card .ll-moves {
+  font-size: 20px;
+}
+.ll-card .ll-moves > span {
+  padding-top: 0;
+}
+/* where the grip changes, between two moves */
+.ll-regrip {
+  width: 2px;
+  margin: 12px 0 2px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+.ll-transport.ll-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ll-transport.ll-three .pk-row {
+  min-height: 84px;
+}
+.ll-solid .ll-cpic {
+  display: block;
+  width: 230px;
+  height: 230px;
+  margin: 0 auto;
+}
+#pgCase .ll-casepic[hidden] {
+  display: none;
+}
 /* a short screen (an iPhone on its side): the cube pins beside its list instead of over it */
 @media (orientation: landscape) and (max-height: 500px) {
   #pgHands .ll-pushbody,
@@ -1274,6 +1379,19 @@ a.pk-row {
   }
   #testSetup > .ll-spacer {
     display: none;
+  }
+  /* a case on the Algorithms tab: its cube stays on the left, everything else beside it (Q11, as D45) */
+  #pgAlg .ll-pushbody {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 10px 16px;
+    max-width: 760px;
+    padding-top: 0;
+  }
+  #pgAlg .ll-algside {
+    position: sticky;
+    top: calc(60px + var(--sat));
   }
   /* Name the move: the cube on the left, the choices beside it, so both can be seen */
   #pgDrills .ll-pushbody {

@@ -684,5 +684,5 @@ const SOLVE = (() => {
     });
   }
 
-  return { mount, openEnter, openLast, openLesson, showCase, push, bar, zones, tapZones, markStage, LESSON_OF, FACES, LL_AT, SPEEDS, G, E, L, go, say, spoken };
+  return { mount, openEnter, openLast, openLesson, showCase, push, bar, zones, tapZones, markStage, LESSON_OF, FACES, LL_AT, SPEEDS, speedNow, svg, G, E, L, go, say, spoken };
 })();

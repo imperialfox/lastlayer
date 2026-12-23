@@ -35,6 +35,8 @@ How the app is built, for whoever works on it next. Facts about this app live he
 | `js/solve.js` | `SOLVE`: Enter your cube (LL-007), Just the last layer (LL-008), the guided step (LL-009), lessons and Seen marks |
 | `js/practise.js` | `PRACTISE`: the last layer sets and their pictures, Practise (LL-010) and Practise a case (LL-011) ([Practise](#practise-q06)) |
 | `js/warmup.js` | `WARMUP`: the daily warm-up's widget, which three cases, and Daily warm-up (LL-015) ([Daily warm-up](#daily-warm-up-q08)) |
+| `js/cases.js` | `CASES`: every case in five sets, with everything worked out from its moves: pictures, how to spot it, grips, odds, related cases, and the marks ([Algorithms tab](#algorithms-tab-q11)) |
+| `js/library.js` | `LIBRARY`: Algorithms (LL-019) and Case (LL-020) |
 | `js/speed.js` | `SPEED`: the speed test (LL-012), the timer (LL-013), results (LL-014), what's suggested next and the Your time widget ([Speed test](#speed-test-q07)) |
 | `js/app.js` | `render()`: Solve (LL-001) and Learn (LL-002), the tab bar and gear, widget explanations (LL-006), pull to refresh |
 | `js/boot.js` | Starts the app: loads data behind the launch screen, draws, fades the launch screen, registers `sw.js`. Always last |
@@ -47,7 +49,7 @@ How the app is built, for whoever works on it next. Facts about this app live he
 
 ### Load order
 
-`register.js` → `parts-kit.js` → `parts.settings.js` → `motion.js` → `storage.js` → `helpers.js` → `cube.js` → `check.js` → `algs.js` → `solver.js` → `scramble.js` → `cube3d.js` → `content.js` → `settings.js` → `fingers.js` → `solve.js` → `hands.js` → `practise.js` → `warmup.js` → `speed.js` → `app.js` → `boot.js`. The worker and the cubejs files are listed in `index.html` as `prefetch` links with their `?v=`, so the offline copy saves them with each version. New feature files go before `boot.js`.
+`register.js` → `parts-kit.js` → `parts.settings.js` → `motion.js` → `storage.js` → `helpers.js` → `cube.js` → `check.js` → `algs.js` → `solver.js` → `scramble.js` → `cube3d.js` → `content.js` → `settings.js` → `fingers.js` → `solve.js` → `hands.js` → `practise.js` → `warmup.js` → `cases.js` → `speed.js` → `library.js` → `app.js` → `boot.js`. The worker and the cubejs files are listed in `index.html` as `prefetch` links with their `?v=`, so the offline copy saves them with each version. New feature files go before `boot.js`.
 
 ## Saved data
 
@@ -55,7 +57,7 @@ Everything stays on the device. `js/storage.js` loads it, checks it and saves it
 
 | Key or record | What it holds | Since | In backups | Retired |
 |---|---|---|---|---|
-| `lastlayer` | All app data as one JSON object: `format` (1), `settings`, `seen`, `tests`, `warmups` | 0.1.0 | yes (from Q09) | |
+| `lastlayer` | All app data as one JSON object: `format` (1), `settings`, `seen`, `tests`, `warmups`, `marks` | 0.1.0 | yes (from Q09) | |
 | `lastlayer` › `settings` | The settings, one field each | 0.1.0 | yes | |
 | `lastlayer` › `settings` › `start` | The first open answer: `new`, `last-layer` or `solver` (unset until answered) | 0.4.0 | yes | |
 | `lastlayer` › `settings` › `level` | Home's level picker: `foundation`, `intermediate` or `advanced` | 0.4.0 | yes | |
@@ -71,6 +73,7 @@ Everything stays on the device. `js/storage.js` loads it, checks it and saves it
 | `lastlayer` › `seen` | `[{ id, date }]`: stages (a `LESSONS` stage id, from 0.5.0) and Practise cases (a `PRACTISE` case id, from 0.7.0) marked Seen; date is `YYYY-MM-DD`, local | 0.1.0 | yes | |
 | `lastlayer` › `tests` | `[{ id, date, level, finished, solves: [{ ms, scramble, splits? }] }]`: finished speed tests, oldest first; the first is the starting time (written from 0.9.0). `finished` is the levels finished by then; `splits` is the time from the start to the end of each stage but the last | 0.1.0 | yes | |
 | `lastlayer` › `warmups` | `[{ date }]`: days a warm-up was done, one each, for the weekly count (written from 0.8.0) | 0.1.0 | yes | |
+| `lastlayer` › `marks` | `[{ id, mark, date }]`: a case marked `learning` or `know` on LL-020, by its `CASES` id. Not started has no record | 0.10.0 | yes | |
 | `lastlayer:unreadable` | A copy of data that couldn't be read (not JSON, not an object, or a newer format), with when, the version and why | 0.1.0 | no | |
 | `lastlayer:motion` | Motion speed on this device: 1, 4 (slow motion) or 0 (off, the tests) | 0.1.0 | no | |
 | `lastlayer:reduceMotion` | `on`, `off`, or absent for Match iPhone | 0.1.0 | no | |
@@ -85,7 +88,7 @@ Everything stays on the device. `js/storage.js` loads it, checks it and saves it
 
 ## Screen IDs
 
-Every screen, sheet and overlay has a permanent ID, `LL-001` onwards, in `js/register.js`; its main parts have names (`LL-001 › solve-button`) and the main journeys have flow IDs (`F-01`). Q04 built LL-001 to LL-006 and Q05 LL-007 to LL-009 with flows F-01 and F-02; Q10 LL-016 to LL-018 with F-03; Q06 LL-010 and LL-011 with F-04; Q08 LL-015 with F-05; Q07 LL-012 to LL-014 with F-06; later screens take the next numbers in the order planned in [HANDOFF › Version 1 Blueprint](HANDOFF.md#version-1-blueprint).
+Every screen, sheet and overlay has a permanent ID, `LL-001` onwards, in `js/register.js`; its main parts have names (`LL-001 › solve-button`) and the main journeys have flow IDs (`F-01`). Q04 built LL-001 to LL-006 and Q05 LL-007 to LL-009 with flows F-01 and F-02; Q10 LL-016 to LL-018 with F-03; Q06 LL-010 and LL-011 with F-04; Q08 LL-015 with F-05; Q07 LL-012 to LL-014 with F-06; Q11 LL-019 and LL-020 with F-07; later screens take the next numbers in the order planned in [HANDOFF › Version 1 Blueprint](HANDOFF.md#version-1-blueprint).
 
 - Each screen's root element gets `data-screen` from `SCR.mark(el, key)`; a key missing from the register shows `LL-???` and a console warning.
 - Each entry: `id`, `name`, `key`, `area`, `code`, `aliases`, `docs` (a heading in this file or the README), `status` (`Live` or `Retired in x.y`) and `parts`.
@@ -154,6 +157,10 @@ The decisions from the wireframes, flow and Blueprint (16 Nov to 18 Dec 2026). T
 | D44 | On Notation, the cube turns to show the back, left or bottom before playing a move there (0.6.0) |
 | D45 | Next move is always in view on the guided step: in its place above Back and Play when that fits, else held at the bottom; on its side, the cube stays on the left with the moves and Next move beside it (Ivan, 22 Dec 2026; 0.6.2) |
 | D46 | Foundation teaches the backwards version where it's shorter: U R U' R' once instead of five sexy moves (white facing the front), and D' R' D R twice instead of four R' D' R D (yellow facing the front). About 28 moves fewer in an average solve (Ivan, 22 Dec 2026; 0.6.2) |
+| D47 | Algorithms is a fourth tab, after Practise (0.10.0) |
+| D48 | A case has one id, one set of moves and one mark wherever it's shown; at most one other way is listed (0.10.0) |
+| D49 | Starting grips and regrips come from one rule: from the home grip a wrist reaches one quarter turn each way. The start with the fewest regrips wins, and the home grip when it's as good (0.10.0) |
+| D50 | Learning and Know it are set only by the person. Learning cases are a set on Practise, and the warm-up starts with one (0.10.0) |
 
 ## Cube model and check (Q02)
 
@@ -290,6 +297,25 @@ An average of five solves (D26 to D29), from prototype 1.3's screens H to J. Eve
 - **Retest** (D28): `due()` compares the levels finished now with those in the last test's `finished`.
 - **Leaving:** ✕ on the timer keeps the scramble during the look, because the cube is still mixed that way, and makes a new one after that. An unfinished test is kept until the end of the day.
 
+## Algorithms tab (Q11)
+
+Every case in one place, from the prototype *Algorithms, notation and hands*. Every part is a parts kit part; the cube turns on the kit's `gentle` spring.
+
+| ID | Screen | How it opens |
+|---|---|---|
+| LL-019 | Algorithms: doors to Notation and Hands and moves, the set picker, filter chips, the order, the cases | The Algorithms tab |
+| LL-020 | Case: the picture, the 3D cube with Reset, Step and Play, moves and grip, how to spot it, your mark, set-up moves, another way, related cases | A case's row |
+
+- **Adding or changing a case:** `ALGS.ollFull` and `ALGS.pllFull` hold the name, group and moves. `same` points to the 2-look case that is exactly that case. Everything else follows from the moves. Ids are permanent.
+- **One object per case:** `CASES.SETS` uses `PRACTISE.SETS`'s and `WARMUP.OWN`'s own cases, so a mark or a Seen means the same everywhere. The 2-look Line, L, T and Y are cases of their own, because 2-look uses their moves for several full cases.
+- **F2L** moves are `ALGS.f2l`'s, with the first turn of the top changed so the corner is at the front right.
+- **`CASES.spot`** words the picture. `test_algs.py` fails if two cases of a set read the same. `FIRST_LOOK` has the four written by hand.
+- **`CASES.grip`** is D49's rule: `R` tilts the right thumb from the front to the top, `R'` to underneath; the left hand is the mirror. It knows nothing about U or F, so a known better grip would need an exception of its own.
+- **Odds:** 216 over the number of ways round an OLL case can be met; PLL's are in `PLL_ODDS`. The test checks both add up.
+- **Marks:** `CASES.setMark`. `CASES.marked('learning')` feeds `PRACTISE.setOf('learning')` and `WARMUP.pick`. An id this version doesn't know is kept.
+- **Play** uses the guided step's speed (`SOLVE.speedNow`). `C.run` goes up to stop one still running, as `G`'s does. Opening a case marks nothing Seen.
+- The list is Lastlayer's own, from the standard community algorithms. Nothing is copied from SolveTheCube but the way cases are grouped.
+
 ## Offline
 
 `sw.js` is Suki's service worker. Opening the app answers from the saved copy at once and saves the newest version in the background for the next launch; an update check (pull to refresh, from Q04) goes to the network first. A version is only saved once the page and every `?v=` file it lists have downloaded. With no signal, or no answer within 4 s, the saved copy is used. `CACHE` is `lastlayer-v1`; raise it only when the cache's shape changes. Files under `vendor/` are saved like `js/` and `css/` when `index.html` lists them with `?v=` (Q02).
@@ -319,6 +345,7 @@ The tests drive the real app, served from `localhost` as GitHub Pages would serv
 | `test_practise.py` | Every picture against its moves, no two alike in a set from any side, the beginner sequences' words; the Practise tab, holding a set; a set run through once before repeating, unseen cases first; names, moves and fingers; Seen counts through a reload |
 | `test_warmup.py` | Every Foundation sequence against its picture and words; which three each kind of person gets, newer more often, the same all day; the widget; Done, the tap zones and Show me; the day saved once, the weekly count, a new day and a new week |
 | `test_speed.py` | The average and how times read; five solves on the timer, a double tap, a touch over a button, Space; the worker's scrambles; Do it again, leaving partway, the same day and the next; Start and Now; splits; every suggestion rule; the widget and the retest; "Yes" at first open. The page's clock is moved on, so no solve is waited for |
+| `test_algs.py` | All 57 OLL, 21 PLL and 41 F2L cases, each once, solved by their moves and second ways; set-up moves, odds, words, grips and related cases; the sets, orders and filter; Step, Reset, Play and Pause; marks through a reload, in Practise and in the warm-up |
 | `test_cube.py` | Every move and its inverse, 1,000 random sequences against cubejs, notation in and out, the stage goals held different ways, real cubes passing the check and every kind of impossible cube naming a square, the 21-square view, scrambles from the worker and the stand-in when it can't start |
 | `test_solver.py` | Every algorithm in `js/algs.js` solving its case, the 41 F2L cases where the table says, where the solver starts, white turned underneath, impossible cubes refused, 2,000 random cubes at each level with every stage ending in its goal and only moves a person makes, the planned cross at most 8 moves |
 | `test_offline.py` | Opening with no connection after one visit, scrambles from the worker offline, a new version opening on the next launch, and working offline too |

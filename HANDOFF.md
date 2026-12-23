@@ -358,7 +358,7 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 ## Q11 · Learn: Algorithms tab
 
 > **Render:** 23 Dec 2026, 00:20 · Ivan: "lets act on those already planned. im happy with the build order", answering a list whose fourth item was "Algorithms tab: every case in one place, as in the prototype" · scope: exactly as below, from the plan *Algorithms, notation and hands* (20 Dec 2026) and its prototype, with the plan's defaults for open details.
-> **Build:** 23 Dec 2026, 00:20 · given in the same message · awaiting.
+> **Build:** 23 Dec 2026, 00:20 · given in the same message · shipped as 0.10.0.
 
 **Builder:** Claude · **Repo:** imperialfox/lastlayer, `main` at 0.9.0 · **Needs:** Q06 and Q10 (shipped as 0.7.0 and 0.6.0) · **Effort guessed:** Heavy (the plan's own guess) · **Version:** 0.10.0
 
@@ -387,6 +387,18 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 **Done when:** all 119 F2L, OLL and PLL cases and the Foundation and 2-look sets are listed, grouped and sortable; every algorithm passes the solve test; each case plays on the 3D cube; marks survive a reload; the full suite passes on GitHub.
 
 **Checks:** quick tests while building, a new `tests/test_algs.py`, the full suite once before pushing. For Ivan's phone: the four tabs, and learning one case with a cube in hand.
+
+### Debrief
+
+- **How it was built:** `js/cases.js` (`CASES`) is the catalogue and `js/library.js` (`LIBRARY`) the two screens. Only names, groups and moves are typed in (`ALGS.ollFull`, `ALGS.pllFull`); pictures, how to spot it, set-up moves, odds and related cases are worked out from the moves, so they can't disagree with them.
+- **Within scope:** cases that are exactly the same share one id and one mark (Sune is OLL 27), and use the moves already taught. F2L cases use the lessons' moves, turned so the corner is at the front right. Foundation lists 12 sequences, the warm-up's and Practise's own, instead of the plan's 7. Your mark sits above the set-up moves, not last. Decisions D47 to D50.
+- **Prototype problems put right:** every OLL, PLL and F2L case has its own "How to spot it" words; every case has a starting grip; the finger words are the app's.
+- **The starting grips come from a rule** about how far a wrist turns (D49), not from a published list for each case. Some solvers will hold a case differently.
+- **Marks:** a Learning set appears on Practise once something is marked, and the warm-up starts with a Learning case.
+- **Screens changed:** LL-019 and LL-020 (new), LL-001, LL-002 and LL-010 (the fourth tab), LL-010 and LL-011 (the Learning set, F2L pictures), LL-015 (marked cases); new flow F-07.
+- **Tests:** new `test_algs.py`; `test_layout.py` covers both screens at every size. Full suite in Chromium locally; WebKit on GitHub.
+- **For your iPhone:** check the four tabs are easy to hit; open the T perm and follow Play with a cube in hand; set a case up on a solved cube; try one starting grip that isn't the home grip; mark a case Learning and find it in Practise.
+- **Left for later:** marks in backups (Q09).
 
 ## Template
 

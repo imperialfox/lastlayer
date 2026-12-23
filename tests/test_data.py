@@ -7,7 +7,7 @@ def run(b, t):
     # a fresh start: nothing saved until there's something to save
     pg = t.page(b, data=None)
     t.ok(pg.evaluate(READ, 'lastlayer') is None, 'a fresh start saves nothing on its own')
-    t.ok(pg.evaluate("JSON.stringify(D)") == '{"format":1,"settings":{},"seen":[],"tests":[],"warmups":[]}', 'and starts from empty data')
+    t.ok(pg.evaluate("JSON.stringify(D)") == '{"format":1,"settings":{},"seen":[],"tests":[],"warmups":[],"marks":[]}', 'and starts from empty data')
     pg.context.close()
 
     # good data, with an unknown field, survives a load and a save untouched

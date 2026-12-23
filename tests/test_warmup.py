@@ -10,7 +10,7 @@ FOUNDATION = ['foundation.hands', 'foundation.cross', 'foundation.corners', 'fou
 
 
 def data(start='new', seen=(), warmups=(), **settings):
-    return {'format': 1, 'settings': dict(start=start, **settings), 'seen': [{'id': i, 'date': d} for i, d in seen], 'tests': [], 'warmups': [{'date': d} for d in warmups]}
+    return {'format': 1, 'settings': dict(start=start, **settings), 'seen': [{'id': i, 'date': d} for i, d in seen], 'tests': [], 'warmups': [{'date': d} for d in warmups], 'marks': []}
 
 
 def clock(at):

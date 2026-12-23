@@ -89,6 +89,24 @@ def run(b, t):
             t.shot(pg, f'{name}-{sc}-results')
             pg.click('#pgTest [data-do="done"]')
             t.shot(pg, f'{name}-{sc}-times')
+            # Q11: the Algorithms tab on its longest set, and a long PLL case with a regrip; Play in reach, nothing sideways
+            pg.evaluate("[...document.querySelectorAll('.pk-push.pk-on')].reverse().forEach((p)=>Parts.pop(p))")
+            pg.wait_for_function("!document.querySelector('.pk-push.pk-on')&&!document.getElementById('dock').inert")
+            pg.click('#dock [data-tab="algs"]')
+            cut = pg.evaluate("[...document.querySelectorAll('#dock .pk-tab span')].filter(e=>e.scrollWidth>e.closest('.pk-tab').clientWidth).length")
+            t.ok(cut == 0, f'{name} {sc}: all four tab names fit')
+            for i in (3, 4):
+                pg.click(f'#pgAlgs [data-name="set-picker"] button >> nth={i}')
+                t.ok(pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") <= 0, f'{name} {sc}: Algorithms has no sideways scroll')
+                t.shot(pg, f'{name}-{sc}-algs-{i}')
+            pg.click('#pgAlgs [data-id="full-pll-ga"]')
+            t.shot(pg, f'{name}-{sc}-alg')
+            pg.locator('#pgAlg [data-do="play"]').scroll_into_view_if_needed()
+            cube, tile = pg.locator('#pgAlg [data-name="cube-area"]').bounding_box(), pg.locator('#pgAlg [data-do="play"]').bounding_box()
+            t.ok(cube['y'] >= 0 and max(cube['y'] + cube['height'], tile['y'] + tile['height']) <= h + 0.5, f'{name} {sc}: the cube and Play are on screen together ({cube["y"]:.0f})')
+            t.ok(pg.evaluate("$('pgAlg').scrollWidth-$('pgAlg').clientWidth") <= 0, f'{name} {sc}: Case has no sideways scroll')
+            pg.evaluate("Parts.pop($('pgAlg'))")
+            pg.wait_for_function("!document.querySelector('.pk-push.pk-on')&&!document.getElementById('dock').inert")
             # Q10's pages: nothing sideways, the pinned cube in view with its list scrolled, and both drills usable
             for pid, opener in (('pgHands', "HANDS.open()"), ('pgNotation', "document.querySelector('[data-do=notation]').click()")):
                 pg.evaluate(opener)

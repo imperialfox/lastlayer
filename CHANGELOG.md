@@ -2,6 +2,18 @@
 
 All notable changes to Lastlayer, newest first. Version numbers follow **major.minor.patch**: major = redesign, minor = features (each queue item takes the next minor version), patch = fixes. Each version's headline ends with its queue ID, and its **Screens** line lists every screen it changed by ID, or says none.
 
+## 0.10.0 · 23 Dec 2026
+*Every algorithm in one place (Q11)*
+
+- There's a new Algorithms tab with five sets: Basic (the beginner method), 2-look, F2L (41 cases), OLL (57) and PLL (21). Each case shows its picture, name and moves.
+- OLL and PLL cases say how often they come up. You can list them by shape, in the order that's best to learn, or by number.
+- Open a case to play it on the 3D cube, all at once or one move at a time, with the finger for each move. It tells you which grip to start from, and a blue line marks where to change it.
+- Each case also says how to spot it, gives the moves that set it up on a solved cube, and links to the cases its moves solve backwards or in a mirror.
+- Mark a case Learning or Know it. The ones you're learning become a set in Practise, and the daily warm-up starts with one of them.
+- Notation and Hands and moves can be opened from the top of the tab.
+
+Screens: LL-001, LL-002, LL-010, LL-011, LL-015, LL-019, LL-020
+
 ## 0.9.0 · 23 Dec 2026
 *A speed test, to see if you're getting faster (Q07)*
 

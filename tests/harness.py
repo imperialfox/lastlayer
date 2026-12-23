@@ -49,6 +49,7 @@ def sample():
         'seen': [{'id': 'foundation.cross', 'date': '2026-12-01'}],
         'tests': [{'id': 't1', 'date': '2026-12-02', 'scramble': "R U R' U'", 'solves': [{'ms': 134000}]}],
         'warmups': [{'date': '2026-12-03'}],
+        'marks': [{'id': 'oll-sune', 'mark': 'know', 'date': '2026-12-04'}],
         'fromNewerVersion': {'keep': True},
     }
 

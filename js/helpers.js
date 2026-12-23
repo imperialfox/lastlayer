@@ -8,5 +8,6 @@ const esc = (s) =>
 // a date as it's saved: YYYY-MM-DD, by this device's clock (today when none is given)
 const dayOf = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 
-// the on-screen state: which tab is open ('home' = Solve, LL-001, 'learn', LL-002, or 'practise', LL-010)
+// the on-screen state: which tab is open ('home' = Solve, LL-001, 'learn', LL-002, 'practise', LL-010,
+// or 'algs', LL-019)
 const U = { tab: 'home' };

@@ -72,9 +72,13 @@ const WARMUP = (() => {
     const w = new Map();
     D.seen.forEach((r) => (STAGES[r.id] || []).forEach((c) => w.set(c, weight(r.date))));
     D.seen.forEach((r) => ALL[r.id] && w.set(ALL[r.id], weight(r.date)));
+    // Q11: a case marked on the Algorithms tab counts as seen: Know it now and then, Learning often
+    CASES.marked('know').forEach((c) => w.has(c) || w.set(c, 0.3));
+    CASES.marked('learning').forEach((c) => w.set(c, 2));
     return [...w];
   }
-  /* three cases, filled in this order: the stage you're on, then cases you've seen, then the Foundation stages before
+  const caseOf = (id) => (Object.hasOwn(ALL, id) ? ALL[id] : CASES.caseOf(id));
+  /* three cases, filled in this order: one marked Learning on the Algorithms tab (Q11), the stage you're on, then cases you've seen, then the Foundation stages before
      it, nearest first (the last layer, once Foundation is finished). Never the same moves twice */
   function pick() {
     const on = stageOn();
@@ -82,6 +86,8 @@ const WARMUP = (() => {
     const back = Object.keys(STAGES).filter((id) => id.startsWith('foundation.')).reverse();
     const before = on ? back.slice(back.indexOf(on) + 1) : back;
     const out = [];
+    const learning = CASES.marked('learning');
+    if (learning.length) out.push(learning[Math.floor(Math.random() * learning.length)]);
     [on ? even(STAGES[on]) : [], seenCases(), ...before.map((id) => even(STAGES[id]))].forEach((list) => {
       while (out.length < SIZE) {
         const left = list.filter(([c]) => !out.some((o) => (o.from || o.alg) === (c.from || c.alg)));
@@ -96,7 +102,7 @@ const WARMUP = (() => {
   function today() {
     const s = D.settings.warmup;
     if (s && s.date === dayOf() && Array.isArray(s.cases)) {
-      const kept = s.cases.map((id) => (Object.hasOwn(ALL, id) ? ALL[id] : null));
+      const kept = s.cases.map(caseOf);
       if (kept.length === SIZE && kept.every(Boolean)) return kept;
     }
     const cases = pick();

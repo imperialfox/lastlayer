@@ -134,6 +134,10 @@ const HANDS = (() => {
       '<button class="pk-btn pk-cta pk-solid pk-press-solid ll-cta" data-do="done" data-name="done-button">Done</button>';
     makeView('pgHands');
   }
+  function openNotation() {
+    drawNotation();
+    SOLVE.push('pgNotation');
+  }
   function open() {
     SET.closeHandsCard();
     drawHands();
@@ -402,10 +406,7 @@ const HANDS = (() => {
         play(views[id], mv, true);
       },
       mirror: () => (part(id, 'mirror').hidden ? mirrorOn() : mirrorOff()),
-      notation() {
-        drawNotation();
-        SOLVE.push('pgNotation');
-      },
+      notation: openNotation,
       drills() {
         Object.assign(G, { tab: 0, q: 0, right: 0, ans: null, given: null, line: 0 });
         drawDrills();
@@ -442,5 +443,5 @@ const HANDS = (() => {
     }
   }
 
-  return { mount, open, play, chunks, views, ROWS, GROUPS, TRIGGERS, POOL, LINES, HOME, LOOK, G, cam };
+  return { mount, open, openNotation, play, chunks, views, ROWS, GROUPS, TRIGGERS, POOL, LINES, HOME, LOOK, G, cam };
 })();

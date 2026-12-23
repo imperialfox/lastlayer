@@ -11,6 +11,7 @@
      seen      [{ id, date }]: stages and cases marked Seen (Q05, Q06)
      tests     [{ id, date, level, finished, solves: [{ ms, scramble, splits? }] }]: speed tests (Q07, speed.js)
      warmups   [{ date }]: days a warm-up was done, one each (Q08); today's set is settings.warmup
+     marks     [{ id, mark, date }]: a case marked 'learning' or 'know' on its page (Q11, cases.js); no record = not started
    Plain script (not a module): files share one global scope and load in the order listed in index.html. */
 const STORE = { KEY: 'lastlayer', UNREADABLE: 'lastlayer:unreadable', FORMAT: 1 };
 
@@ -18,12 +19,13 @@ const STORE = { KEY: 'lastlayer', UNREADABLE: 'lastlayer:unreadable', FORMAT: 1 
 const CHECK = {
   seen: (r) => !!r && typeof r === 'object' && typeof r.id === 'string' && r.id !== '' && typeof r.date === 'string',
   tests: (r) => !!r && typeof r === 'object' && typeof r.id === 'string' && typeof r.date === 'string' && Array.isArray(r.solves),
+  marks: (r) => !!r && typeof r === 'object' && typeof r.id === 'string' && r.id !== '' && (r.mark === 'learning' || r.mark === 'know'),
   warmups: (r) => !!r && typeof r === 'object' && typeof r.date === 'string',
 };
 // older formats, oldest first: MIGRATE[n] turns format n into n + 1. None yet
 const MIGRATE = {};
 
-const blank = () => ({ format: STORE.FORMAT, settings: {}, seen: [], tests: [], warmups: [] });
+const blank = () => ({ format: STORE.FORMAT, settings: {}, seen: [], tests: [], warmups: [], marks: [] });
 let D = blank(); // the data in use
 let READY = false; // true once loaded: nothing saves before that, so a slow load can never be saved over
 let DROPPED = 0; // records dropped on the last load, mentioned at the foot of Settings (LL-003, Q04)

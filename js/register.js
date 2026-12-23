@@ -11,7 +11,8 @@
    - Public: screen names and code keys only, never personal data.
    Q04 (0.4.0) built the first screens, LL-001 to LL-006; Q05 (0.5.0) LL-007 to LL-009 and flows F-01 and F-02; Q10 (0.6.0) LL-016 to
    LL-018 and flow F-03; Q06 (0.7.0) LL-010, LL-011 and flow F-04; Q08 (0.8.0)
-   LL-015 and flow F-05; Q07 (0.9.0) LL-012 to LL-014 and flow F-06. */
+   LL-015 and flow F-05; Q07 (0.9.0) LL-012 to LL-014 and flow F-06; Q11 (0.10.0) LL-019, LL-020 and
+   flow F-07. */
 const REGISTER = {
   prefix: 'LL',
   screens: [
@@ -34,9 +35,9 @@ const REGISTER = {
     { id: 'LL-009', name: 'Guided step', key: 'step', area: 'Pushed page', code: 'js/solve.js › drawStep', aliases: ['D · Guided step'], docs: 'MAINTAINING.md#enter-cube-and-guided-step-q05', status: 'Live',
       parts: ['back-button', 'stage-pill', 'tap-zones', 'move-bars', 'skipped-banner', 'stage-title', 'cube-area', 'cube-3d', 'moves', 'move-words', 'explanation', 'next-move-button', 'back-tile', 'play-tile', 'speed-picker', 'swipe-back-edge'] },
     { id: 'LL-010', name: 'Practise', key: 'practise', area: 'Practise tab', code: 'js/practise.js › draw', aliases: [], docs: 'MAINTAINING.md#practise-q06', status: 'Live',
-      parts: ['large-title', 'time-widget', 'warm-up-widget', 'practise-sets', 'set-widget', 'hold-hint'] },
+      parts: ['large-title', 'time-widget', 'warm-up-widget', 'practise-sets', 'learning-set', 'set-widget', 'hold-hint'] },
     { id: 'LL-011', name: 'Practise a case', key: 'case', area: 'Pushed page from Practise', code: 'js/practise.js › drawCase', aliases: ['F · Practise a case'], docs: 'MAINTAINING.md#practise-q06', status: 'Live',
-      parts: ['back-button', 'set-pill', 'case-name', 'case-hint', 'case-picture', 'answer', 'moves', 'case-text', 'show-button', 'case-foot', 'next-case-button'] },
+      parts: ['back-button', 'set-pill', 'case-name', 'case-hint', 'case-picture', 'case-solid', 'answer', 'moves', 'case-text', 'show-button', 'case-foot', 'next-case-button'] },
     { id: 'LL-012', name: 'Speed test', key: 'speed-test', area: 'Pushed page from Practise or Solve', code: 'js/speed.js › drawSetup', aliases: ['H · Speed test'], docs: 'MAINTAINING.md#speed-test-q07', status: 'Live',
       parts: ['back-button', 'solve-pill', 'solve-bars', 'last-solve', 'last-time', 'redo-button', 'scramble', 'moves', 'test-options', 'look-switch', 'splits-switch', 'splits-note', 'ready-button'] },
     { id: 'LL-013', name: 'Timer', key: 'timer', area: 'Full screen, over the speed test', code: 'js/speed.js › openTimer', aliases: ['I · Timer'], docs: 'MAINTAINING.md#speed-test-q07', status: 'Live',
@@ -51,8 +52,12 @@ const REGISTER = {
       parts: ['back-button', 'title-pill', 'demo-cube', 'cube-3d', 'move-caption', 'triggers'] },
     { id: 'LL-018', name: 'Move drills', key: 'drills', area: 'Pushed page from Hands and moves', code: 'js/hands.js › drawDrills', aliases: ['Name the move', 'Read and turn'], docs: 'MAINTAINING.md#hands-and-moves-q10', status: 'Live',
       parts: ['back-button', 'title-pill', 'drill-picker', 'drill', 'round-count', 'cube-area', 'cube-3d', 'result', 'choices', 'show-button', 'line', 'beat-row', 'beat-dot', 'beat-switch', 'beat-speed', 'line-button'] },
+    { id: 'LL-019', name: 'Algorithms', key: 'algs', area: 'Algorithms tab', code: 'js/library.js › draw', aliases: [], docs: 'MAINTAINING.md#algorithms-tab-q11', status: 'Live',
+      parts: ['large-title', 'notation-door', 'hands-door', 'set-picker', 'filter-chips', 'sort-picker', 'group-heading', 'case-list', 'case-row', 'empty-note'] },
+    { id: 'LL-020', name: 'Case', key: 'algorithm', area: 'Pushed page from Algorithms', code: 'js/library.js › drawCase', aliases: [], docs: 'MAINTAINING.md#algorithms-tab-q11', status: 'Live',
+      parts: ['back-button', 'set-pill', 'case-head', 'case-name', 'case-odds', 'cube-area', 'cube-3d', 'moves', 'grip', 'reset-tile', 'step-tile', 'play-tile', 'details', 'spot', 'mark-picker', 'setup', 'alternative', 'related'] },
   ],
-  // the tab bar and the gear circle are on every tab; they are named parts of LL-001, LL-002 and LL-010 in the code
+  // the tab bar and the gear circle are on every tab; they are named parts of LL-001, LL-002, LL-010 and LL-019 in the code
   // (tab-bar, settings-button)
   flows: [
     { id: 'F-01', name: 'First solve help', steps: ['LL-005', 'answer-not-yet', 'LL-001', 'solve-button', 'LL-007', 'next-button', 'LL-009', 'next-move-button'], status: 'Live' },
@@ -61,6 +66,7 @@ const REGISTER = {
     { id: 'F-04', name: 'Practise a case', steps: ['LL-010', 'set-widget', 'LL-011', 'show-button', 'next-case-button'], status: 'Live' },
     { id: 'F-05', name: 'Daily warm-up', steps: ['LL-001', 'warm-up-widget', 'LL-015', 'show-button', 'LL-009', 'back-button', 'LL-015', 'done-button', 'LL-001'], status: 'Live' },
     { id: 'F-06', name: 'Speed test', steps: ['LL-010', 'time-widget', 'LL-012', 'ready-button', 'LL-013', 'timer-area', 'LL-014', 'suggested-widget', 'LL-009'], status: 'Live' },
+    { id: 'F-07', name: 'Look up a case', steps: ['LL-019', 'set-picker', 'case-row', 'LL-020', 'play-tile', 'mark-picker', 'back-button', 'LL-019'], status: 'Live' },
   ],
 };
 
@@ -83,7 +89,7 @@ const SCR = {
   shown() {
     const vis = (el) => el && !el.hidden && !el.classList.contains('pk-leaving');
     const out = [];
-    const tab = ['pgHome', 'pgLearn', 'pgPractise'].map((id) => document.getElementById(id)).find(vis);
+    const tab = ['pgHome', 'pgLearn', 'pgPractise', 'pgAlgs'].map((id) => document.getElementById(id)).find(vis);
     if (tab && tab.dataset.screen) out.push(tab.dataset.screen);
     document.querySelectorAll('#pages .pk-push.pk-on[data-screen]').forEach((el) => out.push(el.dataset.screen));
     const timer = document.querySelector('#pages .ll-timer.ll-on'); // Q07

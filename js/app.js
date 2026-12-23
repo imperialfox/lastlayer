@@ -6,6 +6,7 @@
    Solve my cube, Just the last layer and the Foundation and Intermediate widgets open solve.js's pages (Q05). The
    Practise tab (LL-010, Q06) is practise.js's. The warm-up widget and page (LL-015, Q08) are warmup.js's, and Your time and the speed test
    (LL-012 to LL-014, Q07) are speed.js's.
+   The Algorithms tab (LL-019, Q11) is library.js's.
    Plain script (not a module): files share one global scope and load in the order listed in index.html. */
 
 // plain line icons (from prototype 1.3)
@@ -23,6 +24,9 @@ Object.assign(ICON, {
   camera: 'M4 8h3l2-2h6l2 2h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
   close: 'M6 6l12 12M18 6L6 18',
   flame: 'M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.5 2 1.5 3 2.5 3 0-3-1-5.5.5-8.5z', // Q08, the warm-up
+  grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', // Q11, the Algorithms tab and a case's tiles
+  reset: 'M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4',
+  step: 'M6 5v14M10 5l9 7-9 7z',
   clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', // Q07, the speed test
 });
 const icon = (n, s) =>
@@ -36,6 +40,7 @@ const TABS = [
   { key: 'home', label: 'Solve', icon: 'cube', page: 'pgHome' },
   { key: 'learn', label: 'Learn', icon: 'book', page: 'pgLearn' },
   { key: 'practise', label: 'Practise', icon: 'target', page: 'pgPractise' }, // Q06
+  { key: 'algs', label: 'Algorithms', icon: 'grid', page: 'pgAlgs' }, // Q11
 ];
 const SOON = {
   later: 'Coming in a later version.',
@@ -126,10 +131,11 @@ function showTab(key) {
 function render() {
   const app = $('app');
   if (!$('pgHome')) {
-    app.innerHTML = '<section class="ll-page" id="pgHome"></section><section class="ll-page" id="pgLearn" hidden></section><section class="ll-page" id="pgPractise" hidden></section>';
+    app.innerHTML = '<section class="ll-page" id="pgHome"></section><section class="ll-page" id="pgLearn" hidden></section><section class="ll-page" id="pgPractise" hidden></section><section class="ll-page" id="pgAlgs" hidden></section>';
     SCR.mark($('pgHome'), 'home');
     SCR.mark($('pgLearn'), 'learn');
     SCR.mark($('pgPractise'), 'practise');
+    SCR.mark($('pgAlgs'), 'algs');
     app.insertAdjacentHTML('afterend', '<div id="ptr" class="ll-ptr" aria-hidden="true">' + Parts.html.spinner() + '</div>');
     document.body.insertAdjacentHTML(
       'beforeend',
@@ -146,11 +152,13 @@ function render() {
     PRACTISE.mount();
     WARMUP.mount();
     SPEED.mount();
+    LIBRARY.mount();
   }
   SET.applyFingers();
   drawHome();
   drawLearn();
   PRACTISE.draw();
+  LIBRARY.draw();
   document.querySelectorAll('#dock .pk-tab').forEach((b, i) => b.classList.toggle('on', TABS[i].key === U.tab));
   showTab(U.tab);
   if (!SET.start() && !document.querySelector('[data-screen="LL-005"]')) firstOpen(false);

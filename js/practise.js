@@ -49,7 +49,12 @@ const PRACTISE = (() => {
       cases: ALGS.pll.map((c) => ({ id: c.id, name: c.name, alg: c.alg, kind: c.look === 1 ? 'corners' : 'all' })),
     },
   ];
-  const setOf = (id) => SETS.find((s) => s.id === id) || null;
+  // Q11: the cases marked Learning on the Algorithms tab are a set of their own, once there are any
+  const learning = () => {
+    const cases = CASES.marked('learning');
+    return cases.length ? { id: 'learning', name: "Cases you're learning", pic: '....Y....', count: cases.length + (cases.length === 1 ? ' case' : ' cases'), text: 'Practises the cases you have marked Learning on the Algorithms tab.', cases } : null;
+  };
+  const setOf = (id) => (id === 'learning' ? learning() : SETS.find((s) => s.id === id) || null);
 
   // the cube the picture is of, and its 21 squares as colour letters, . for one that doesn't matter
   const cubeOf = (c) => CUBE.apply(CUBE.SOLVED, CUBE.invert(c.from || c.alg));
@@ -69,20 +74,21 @@ const PRACTISE = (() => {
   function draw() {
     const el = $('pgPractise');
     if (!el) return;
-    const seen = seenIds();
+    const seen = seenIds(),
+      mine = learning();
+    const tile = (s) => {
+      const n = s.cases.filter((c) => seen.has(c.id)).length;
+      const sub = n ? n + ' of ' + s.cases.length + ' seen' : s.count;
+      return '<div class="pk-row pk-tap pk-hold ll-widget" role="button" tabindex="0" data-set="' + s.id + '" data-name="set-widget" aria-label="' + esc(s.name + ', ' + sub) + '">' +
+        facePic(s.pic) + '<span class="ll-wname">' + esc(s.name) + '</span><span class="ll-wsub">' + esc(sub) + '</span></div>';
+    };
     el.innerHTML =
       '<h1 class="pk-large-title ll-title" data-name="large-title">Practise</h1>' +
       SPEED.widget() + // Q07 (D29)
       WARMUP.widget() + // Q08
       '<div class="ll-head">Last layer</div>' +
-      '<div class="ll-grid" data-name="practise-sets">' +
-      SETS.map((s) => {
-        const n = s.cases.filter((c) => seen.has(c.id)).length;
-        const sub = n ? n + ' of ' + s.cases.length + ' seen' : s.count;
-        return '<div class="pk-row pk-tap pk-hold ll-widget" role="button" tabindex="0" data-set="' + s.id + '" data-name="set-widget" aria-label="' + esc(s.name + ', ' + sub) + '">' +
-          facePic(s.pic) + '<span class="ll-wname">' + esc(s.name) + '</span><span class="ll-wsub">' + esc(sub) + '</span></div>';
-      }).join('') +
-      '</div>' +
+      '<div class="ll-grid" data-name="practise-sets">' + SETS.map(tile).join('') + '</div>' +
+      (mine ? '<div class="ll-head">From Algorithms</div><div class="ll-grid" data-name="learning-set">' + tile(mine) + '</div>' : '') +
       '<p class="ll-foot" data-name="hold-hint">Touch and hold a set to see what it covers.</p>';
   }
 
@@ -124,8 +130,12 @@ const PRACTISE = (() => {
     part('set-pill').textContent = P.set.name + ' · ' + (P.at + 1) + ' of ' + P.order.length;
     // the question becomes the case's name, so the longest case still fits a small iPhone with its moves
     part('case-name').textContent = P.shown ? c.name : 'Which case is this?';
-    part('case-hint').textContent = KINDS[c.kind].hint;
-    drawPicture(part('case-picture'), c);
+    part('case-hint').textContent = c.show ? 'Only the pieces that matter here have their colour.' : KINDS[c.kind].hint;
+    // a case below the top layer is drawn from the front instead of from above (Q11)
+    part('case-picture').hidden = !!c.show;
+    part('case-solid').hidden = !c.show;
+    if (c.show) part('case-solid').innerHTML = CASES.picture(c);
+    else drawPicture(part('case-picture'), c);
     const ans = part('answer');
     ans.innerHTML = !P.shown
       ? ''
@@ -174,6 +184,7 @@ const PRACTISE = (() => {
         '<p class="ll-t2" data-name="case-name" aria-live="polite"></p>' +
         '<p class="ll-sub" data-name="case-hint"></p>' +
         '<div class="ll-ll ll-casepic" data-name="case-picture" role="img"></div>' +
+        '<div class="ll-casepic ll-solid" data-name="case-solid" role="img" aria-label="The cube from the front, above and to the right" hidden></div>' +
         '<div class="ll-answer-box" data-name="answer" tabindex="-1" aria-live="polite"></div>' +
         '<button class="pk-btn pk-cta pk-glass pk-press ll-cta" data-do="show" data-name="show-button">Show the moves</button>' +
         '<p class="ll-foot ll-centre" data-name="case-foot">Do it on your cube, then go to the next case.</p>' +
