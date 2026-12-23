@@ -157,7 +157,7 @@ def run(b, t):
     for m in (15000, 45000, 27000):
         later(pg, m); tap(pg); hints.append(timer('timer-hint').inner_text())
     t.ok(hints == ['Tap when the cross is done', 'Tap when two layers are done', 'Tap when the top is all yellow', 'Tap anywhere to stop'], f'the timer asks for each stage ({hints})')
-    marks = timer('splits').inner_text().split('\n')
+    marks = timer('splits').locator('span').all_inner_texts()
     t.ok(len(marks) == 3 and marks[0].startswith('Cross 15.') and marks[2].startswith('Yellow top 1:27.'), f'and lists them ({marks})')
     later(pg, 13000); tap(pg)
     for _ in range(4): solve(pg, 100000, (15000, 60000, 87000))
