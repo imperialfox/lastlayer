@@ -4,7 +4,8 @@
    (D09), widget explanations on hold (LL-006, D11), and pull to refresh. Settings and first open are in settings.js,
    the words and pictures in content.js. Every part is a parts kit part (D07, D20); nothing here writes a timing.
    Solve my cube, Just the last layer and the Foundation and Intermediate widgets open solve.js's pages (Q05). The
-   Practise tab (LL-010, Q06) is practise.js's. The warm-up widget and page (LL-015, Q08) are warmup.js's. Your time arrives with Q07.
+   Practise tab (LL-010, Q06) is practise.js's. The warm-up widget and page (LL-015, Q08) are warmup.js's, and Your time and the speed test
+   (LL-012 to LL-014, Q07) are speed.js's.
    Plain script (not a module): files share one global scope and load in the order listed in index.html. */
 
 // plain line icons (from prototype 1.3)
@@ -22,6 +23,7 @@ Object.assign(ICON, {
   camera: 'M4 8h3l2-2h6l2 2h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
   close: 'M6 6l12 12M18 6L6 18',
   flame: 'M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.5 2 1.5 3 2.5 3 0-3-1-5.5.5-8.5z', // Q08, the warm-up
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', // Q07, the speed test
 });
 const icon = (n, s) =>
   '<svg width="' + (s || 24) + '" height="' + (s || 24) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ICON[n] + '"/></svg>';
@@ -93,7 +95,8 @@ function drawHome() {
     handsCard() +
     '<div class="ll-head">Your path</div>' +
     '<div class="ll-grid" data-name="path-widgets">' + L.stages.map((s) => widget(L, s, here)).join('') + '</div>' +
-    '<p class="ll-foot" data-name="hold-hint">Touch and hold a stage to see what it does.</p>';
+    '<p class="ll-foot" data-name="hold-hint">Touch and hold a stage to see what it does.</p>' +
+    SPEED.homeWidget(); // Q07, once there's a starting time (D29, D31)
   Parts.refresh();
 }
 
@@ -142,6 +145,7 @@ function render() {
     HANDS.mount();
     PRACTISE.mount();
     WARMUP.mount();
+    SPEED.mount();
   }
   SET.applyFingers();
   drawHome();
@@ -154,7 +158,7 @@ function render() {
 
 // LL-006 · Widget explanation: the kit's popover (44), opened by the kit's hold (46, timing.hold 700 ms, D11)
 function explain(el) {
-  const f = el.dataset.act === 'warm' ? { s: { text: WARMUP.TEXT } } : el.dataset.set ? { s: PRACTISE.setOf(el.dataset.set) } : stageOf(el.dataset.stage);
+  const f = el.dataset.act === 'warm' ? { s: { text: WARMUP.TEXT } } : el.dataset.act === 'test' ? { s: { text: SPEED.TEXT } } : el._next ? { s: el._next } : el.dataset.set ? { s: PRACTISE.setOf(el.dataset.set) } : stageOf(el.dataset.stage);
   if (!f || !f.s) return null;
   const p = Parts.popover(el, '<p class="ll-explain" data-name="explanation-text">' + esc(f.s.text) + '</p>', { name: 'LL-006 · Widget explanation' });
   if (p && p.el) SCR.mark(p.el, 'explain');
@@ -177,6 +181,7 @@ function wire() {
     // a hold that just opened the explanation isn't also a tap (as in prototype 1.3)
     if (b._pkHeld && performance.now() - b._pkHeld < 900) return;
     if (b.dataset.act === 'warm') return WARMUP.open();
+    if (b.dataset.act === 'test') return SPEED.open();
     if (b.dataset.set) return PRACTISE.open(b.dataset.set);
     const f = stageOf(b.dataset.stage);
     if (f && f.L.soon) Parts.toast(SOON.later);

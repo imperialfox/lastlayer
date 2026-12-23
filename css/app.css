@@ -1084,6 +1084,106 @@ a.pk-row {
 #pgWarm .ll-sticker[data-c='n'] {
   background: var(--fg3);
 }
+/* ===== Speed test (LL-012), Timer (LL-013), Results (LL-014) and Your time, Q07 ===== */
+.ll-num {
+  font-size: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.ll-end {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--fg2);
+  white-space: nowrap;
+}
+#pgTest [hidden] {
+  display: none;
+}
+#pgTest .ll-foot.ll-flush {
+  margin: 0;
+}
+#pgTest .ll-widget.pk-row {
+  cursor: default;
+}
+.ll-last {
+  justify-content: space-between;
+  padding: 6px 14px;
+  font-variant-numeric: tabular-nums;
+}
+.ll-last .pk-btn {
+  min-height: 44px;
+}
+.ll-bigtime {
+  margin: 0;
+  font-size: 56px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.ll-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-variant-numeric: tabular-nums;
+}
+.ll-times .ll-out {
+  color: var(--fg2);
+}
+/* the timer covers the page and its bar; the whole of it is the button (D26). The digits don't animate */
+.ll-pages > .ll-timer {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: var(--bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity calc(var(--dur-fade) * var(--pk-speed)) var(--ease-out);
+}
+.ll-pages > .ll-timer[hidden] {
+  display: none;
+}
+.ll-pages > .ll-timer.ll-on {
+  opacity: 1;
+  pointer-events: auto;
+}
+.motion-reduced .ll-pages > .ll-timer {
+  transition-duration: calc(var(--dur-reduced) * var(--pk-speed));
+}
+.ll-timer-area {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  touch-action: none;
+  cursor: pointer;
+  outline: none;
+}
+.ll-digits {
+  font-size: 68px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.ll-splits {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 66px;
+  font-size: 15px;
+  color: var(--fg2);
+  font-variant-numeric: tabular-nums;
+}
+.ll-timer-cancel {
+  position: absolute;
+  top: calc(16px + var(--sat)); /* where the back button is */
+  left: max(16px, var(--sal));
+}
 /* a short screen (an iPhone on its side): the cube pins beside its list instead of over it */
 @media (orientation: landscape) and (max-height: 500px) {
   #pgHands .ll-pushbody,
@@ -1151,6 +1251,28 @@ a.pk-row {
   }
   #pgCase .ll-spacer,
   #pgWarm .ll-spacer {
+    display: none;
+  }
+  /* the speed test: the scramble on the left, all of it in view, the rest beside it (Q07, as D45) */
+  #testSetup:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(6, auto) 1fr;
+    align-items: start;
+    gap: 10px 16px;
+    max-width: 760px;
+    padding-top: 0;
+  }
+  #testSetup > * {
+    grid-column: 2;
+  }
+  #testSetup > [data-name='scramble'] {
+    grid-column: 1;
+    grid-row: 1 / 8;
+    position: sticky;
+    top: calc(60px + var(--sat));
+  }
+  #testSetup > .ll-spacer {
     display: none;
   }
   /* Name the move: the cube on the left, the choices beside it, so both can be seen */

@@ -35,6 +35,7 @@ How the app is built, for whoever works on it next. Facts about this app live he
 | `js/solve.js` | `SOLVE`: Enter your cube (LL-007), Just the last layer (LL-008), the guided step (LL-009), lessons and Seen marks |
 | `js/practise.js` | `PRACTISE`: the last layer sets and their pictures, Practise (LL-010) and Practise a case (LL-011) ([Practise](#practise-q06)) |
 | `js/warmup.js` | `WARMUP`: the daily warm-up's widget, which three cases, and Daily warm-up (LL-015) ([Daily warm-up](#daily-warm-up-q08)) |
+| `js/speed.js` | `SPEED`: the speed test (LL-012), the timer (LL-013), results (LL-014), what's suggested next and the Your time widget ([Speed test](#speed-test-q07)) |
 | `js/app.js` | `render()`: Solve (LL-001) and Learn (LL-002), the tab bar and gear, widget explanations (LL-006), pull to refresh |
 | `js/boot.js` | Starts the app: loads data behind the launch screen, draws, fades the launch screen, registers `sw.js`. Always last |
 | `sw.js` | Offline support ([Offline](#offline)) |
@@ -46,7 +47,7 @@ How the app is built, for whoever works on it next. Facts about this app live he
 
 ### Load order
 
-`register.js` → `parts-kit.js` → `parts.settings.js` → `motion.js` → `storage.js` → `helpers.js` → `cube.js` → `check.js` → `algs.js` → `solver.js` → `scramble.js` → `cube3d.js` → `content.js` → `settings.js` → `fingers.js` → `solve.js` → `hands.js` → `practise.js` → `warmup.js` → `app.js` → `boot.js`. The worker and the cubejs files are listed in `index.html` as `prefetch` links with their `?v=`, so the offline copy saves them with each version. New feature files go before `boot.js`.
+`register.js` → `parts-kit.js` → `parts.settings.js` → `motion.js` → `storage.js` → `helpers.js` → `cube.js` → `check.js` → `algs.js` → `solver.js` → `scramble.js` → `cube3d.js` → `content.js` → `settings.js` → `fingers.js` → `solve.js` → `hands.js` → `practise.js` → `warmup.js` → `speed.js` → `app.js` → `boot.js`. The worker and the cubejs files are listed in `index.html` as `prefetch` links with their `?v=`, so the offline copy saves them with each version. New feature files go before `boot.js`.
 
 ## Saved data
 
@@ -55,7 +56,7 @@ Everything stays on the device. `js/storage.js` loads it, checks it and saves it
 | Key or record | What it holds | Since | In backups | Retired |
 |---|---|---|---|---|
 | `lastlayer` | All app data as one JSON object: `format` (1), `settings`, `seen`, `tests`, `warmups` | 0.1.0 | yes (from Q09) | |
-| `lastlayer` › `settings` | The settings, one field each (look and splits defaults from Q07) | 0.1.0 | yes | |
+| `lastlayer` › `settings` | The settings, one field each | 0.1.0 | yes | |
 | `lastlayer` › `settings` › `start` | The first open answer: `new`, `last-layer` or `solver` (unset until answered) | 0.4.0 | yes | |
 | `lastlayer` › `settings` › `level` | Home's level picker: `foundation`, `intermediate` or `advanced` | 0.4.0 | yes | |
 | `lastlayer` › `settings` › `showExpert` | Settings › Levels › Show Expert level: `true` or `false` (absent = off) | 0.4.0 | yes | |
@@ -64,8 +65,11 @@ Everything stays on the device. `js/storage.js` loads it, checks it and saves it
 | `lastlayer` › `settings` › `showFingers` | Settings › Show finger labels: `true` or `false` (absent = on) | 0.6.0 | yes | |
 | `lastlayer` › `settings` › `handsCard` | `closed` once Home's Hands and moves card has been opened or closed (absent = not yet) | 0.6.0 | yes | |
 | `lastlayer` › `settings` › `warmup` | `{ date, cases }`: the day and the three `WARMUP` case ids picked for it | 0.8.0 | yes | |
+| `lastlayer` › `settings` › `look` | The speed test's 15 second look: `true` or `false` (absent = on) | 0.9.0 | yes | |
+| `lastlayer` › `settings` › `splits` | The speed test's Stage splits: `true` or `false` (absent = off) | 0.9.0 | yes | |
+| `lastlayer` › `settings` › `speedTest` | `{ date, level, scramble, solves }`: a speed test not finished yet, kept for that day. Gone once it's finished | 0.9.0 | yes | |
 | `lastlayer` › `seen` | `[{ id, date }]`: stages (a `LESSONS` stage id, from 0.5.0) and Practise cases (a `PRACTISE` case id, from 0.7.0) marked Seen; date is `YYYY-MM-DD`, local | 0.1.0 | yes | |
-| `lastlayer` › `tests` | `[{ id, date, scramble, solves: [{ ms, splits? }] }]`: speed tests (from Q07) | 0.1.0 | yes | |
+| `lastlayer` › `tests` | `[{ id, date, level, finished, solves: [{ ms, scramble, splits? }] }]`: finished speed tests, oldest first; the first is the starting time (written from 0.9.0). `finished` is the levels finished by then; `splits` is the time from the start to the end of each stage but the last | 0.1.0 | yes | |
 | `lastlayer` › `warmups` | `[{ date }]`: days a warm-up was done, one each, for the weekly count (written from 0.8.0) | 0.1.0 | yes | |
 | `lastlayer:unreadable` | A copy of data that couldn't be read (not JSON, not an object, or a newer format), with when, the version and why | 0.1.0 | no | |
 | `lastlayer:motion` | Motion speed on this device: 1, 4 (slow motion) or 0 (off, the tests) | 0.1.0 | no | |
@@ -81,7 +85,7 @@ Everything stays on the device. `js/storage.js` loads it, checks it and saves it
 
 ## Screen IDs
 
-Every screen, sheet and overlay has a permanent ID, `LL-001` onwards, in `js/register.js`; its main parts have names (`LL-001 › solve-button`) and the main journeys have flow IDs (`F-01`). Q04 built LL-001 to LL-006 and Q05 LL-007 to LL-009 with flows F-01 and F-02; Q10 LL-016 to LL-018 with F-03; Q06 LL-010 and LL-011 with F-04; Q08 LL-015 with F-05 (LL-012 to LL-014 are kept for Q07); later screens take the next numbers in the order planned in [HANDOFF › Version 1 Blueprint](HANDOFF.md#version-1-blueprint).
+Every screen, sheet and overlay has a permanent ID, `LL-001` onwards, in `js/register.js`; its main parts have names (`LL-001 › solve-button`) and the main journeys have flow IDs (`F-01`). Q04 built LL-001 to LL-006 and Q05 LL-007 to LL-009 with flows F-01 and F-02; Q10 LL-016 to LL-018 with F-03; Q06 LL-010 and LL-011 with F-04; Q08 LL-015 with F-05; Q07 LL-012 to LL-014 with F-06; later screens take the next numbers in the order planned in [HANDOFF › Version 1 Blueprint](HANDOFF.md#version-1-blueprint).
 
 - Each screen's root element gets `data-screen` from `SCR.mark(el, key)`; a key missing from the register shows `LL-???` and a console warning.
 - Each entry: `id`, `name`, `key`, `area`, `code`, `aliases`, `docs` (a heading in this file or the README), `status` (`Live` or `Retired in x.y`) and `parts`.
@@ -180,7 +184,7 @@ The first screens, from prototype 1.3. Every part is a parts kit part; nothing h
 
 | ID | Screen | How it opens |
 |---|---|---|
-| LL-001 | Solve (Home): level picker, Today's warm-up (Q08), Solve my cube, Just the last layer, Your path, the hold hint (D31, without Your time until Q07) | The Solve tab |
+| LL-001 | Solve (Home): level picker, Today's warm-up (Q08), Solve my cube, Just the last layer, Your path, the hold hint, and Your time once there's a starting time (D31) | The Solve tab |
 | LL-002 | Learn: a heading and four widgets per level; Expert only with Show Expert on (D03, D04, D08) | The Learn tab |
 | LL-003 | Settings: Where you start, Levels, the version | The gear beside the tab bar (D09), a sheet |
 | LL-004 | Levels: Show Expert level | Settings › Levels, a second sheet |
@@ -189,8 +193,7 @@ The first screens, from prototype 1.3. Every part is a parts kit part; nothing h
 
 - **Widgets** are kit list rows laid out as tiles, `.ll-widget` with `data-stage` (a `LESSONS` stage id). The line under the name: `Seen` when `seen` holds the stage's id (marked from Q05), `Start here` on the first unseen stage of that level from where the first open answer starts (Foundation's Last layer for "I get stuck on the last layer"; nothing on Foundation for "Yes"), else its count or a dash. Advanced and Expert say "Coming in a later version" (Blueprint 1a).
 - **Stage ids** (`foundation.cross` … `expert.fmc`) are permanent, like case ids: seen marks refer to them.
-- **Not built yet:** Your time with Q07. (Until 0.5.0, Solve my cube, Just the last layer and the lessons showed a toast.)
-- **First open answers** set `start` and `level`: Not yet and Last layer → Foundation, Yes → Intermediate (until Q07's speed test can follow it).
+- **First open answers** set `start` and `level`: Not yet and Last layer → Foundation, Yes → Intermediate, and opens the speed test when there's no starting time yet (Q07).
 - **The gear** is a glass circle (12), 64 pt like the tab bar, 8 pt to its right. Not the kit's `.pk-search-circle`: that opens the search field.
 - **Pull to refresh** (`pullToRefresh`, `refresh`): pulled 70 pt from the top of Solve or Learn (rubber band to 110 pt), it re-reads the data, redraws, and fetches the page; if it says a newer `APP_VERSION`, it reloads into it (the offline helper has already saved it). Not while an overlay is open.
 
@@ -241,7 +244,7 @@ The last layer cases to drill (D15), from prototype 1.3's Practise tab and scree
 
 | ID | Screen | How it opens |
 |---|---|---|
-| LL-010 | Practise: Today's warm-up (Q08) and three set widgets, each with its case count, or how many are Seen | The Practise tab |
+| LL-010 | Practise: the speed test or Your time (Q07), Today's warm-up (Q08) and three set widgets, each with its case count, or how many are Seen | The Practise tab |
 | LL-011 | Practise a case: the picture, Show the moves, Next case | A set widget |
 
 - **The sets** (`PRACTISE.SETS`) are the beginner method's four sequences and `ALGS.oll` and `ALGS.pll`. Case ids are permanent, like stage ids: `seen` holds both, so they must never clash.
@@ -266,6 +269,26 @@ Three short sequences a day (D30), from prototype 1.3's screen K. Every part is 
 - **Tap zones** (D32) are `SOLVE.tapZones(page, buttons, { act, go })`, the same as the guided step's, with `SOLVE.zones()` for their markup.
 - **Show me** is `SOLVE.showCase`: the guided step on one case (`G.one` is set), which marks nothing Seen and goes back to the page under it. LL-015 sits before LL-009 in `#pages`, so LL-009 opens over it.
 - **The count:** Done on the last case adds today to `warmups` once. The week is Monday to Sunday by the device's clock (`dayOf`). The widget redraws when the app comes back on a new day.
+
+## Speed test (Q07)
+
+An average of five solves (D26 to D29), from prototype 1.3's screens H to J. Every part is a parts kit part except the timer, a plain layer that fades on `--dur-fade`.
+
+| ID | Screen | How it opens |
+|---|---|---|
+| LL-012 | Speed test: a bar per solve, the last time with Do it again, the scramble, the two switches, Ready | The time widget on LL-010 or LL-001, or "Yes" on LL-005 |
+| LL-013 | Timer: the look, then the running time; the whole screen is the button | Ready |
+| LL-014 | Results: the average, five times, Start and Now, Suggested next, Done | The fifth solve |
+
+- **One page:** LL-012 and LL-014 are both `#pgTest`, whose `data-screen` changes. LL-013 is `#llTimer`, after the pages in `#pages`, `hidden` while it's off.
+- **Scrambles:** opening the page calls `SCRAMBLE.start()`, the only place that does. Ready waits for one, up to 10 seconds, then uses the stand-in. The scramble is held white on top and green in front, the usual way, not as the lessons hold it.
+- **Taps:** it starts as the finger lifts and stops as it lands. `GUARD` ignores a tap within 0.4 s of the timer opening or 1 s of the last tap. `touchend` is cancelled so no click reaches the button behind.
+- **Time** is `Date.now()`, because Safari's `performance.now()` stands still while the phone sleeps. The screen is asked to stay on (`navigator.wakeLock`).
+- **Average:** `result()`, the middle three. Times are cut, never rounded up. The first test in `tests` with five good times is the starting time.
+- **Level:** `level()` is Home's, but not Foundation once its last stage is Seen. It decides which stages a split test times: three for Foundation, four for Intermediate (`PARTS`).
+- **Suggested next** (`suggest`): with splits, the stage furthest above its usual share (`PARTS` › `share`); without, `startHere` for the level; with every stage seen, a last layer set on Practise.
+- **Retest** (D28): `due()` compares the levels finished now with those in the last test's `finished`.
+- **Leaving:** ✕ on the timer keeps the scramble during the look, because the cube is still mixed that way, and makes a new one after that. An unfinished test is kept until the end of the day.
 
 ## Offline
 
@@ -295,6 +318,7 @@ The tests drive the real app, served from `localhost` as GitHub Pages would serv
 | `test_hands.py` | A finger for every move, pulling the way CUBE turns; the table, every notation key and trigger; the mirror with a stand-in camera; both drills through a full round; the beat; Done and Seen; labels on every algorithm and 30 solves, hidden through a reload; Home's one-time card; the cube turning to the back and a tap cutting in, with motion on |
 | `test_practise.py` | Every picture against its moves, no two alike in a set from any side, the beginner sequences' words; the Practise tab, holding a set; a set run through once before repeating, unseen cases first; names, moves and fingers; Seen counts through a reload |
 | `test_warmup.py` | Every Foundation sequence against its picture and words; which three each kind of person gets, newer more often, the same all day; the widget; Done, the tap zones and Show me; the day saved once, the weekly count, a new day and a new week |
+| `test_speed.py` | The average and how times read; five solves on the timer, a double tap, a touch over a button, Space; the worker's scrambles; Do it again, leaving partway, the same day and the next; Start and Now; splits; every suggestion rule; the widget and the retest; "Yes" at first open. The page's clock is moved on, so no solve is waited for |
 | `test_cube.py` | Every move and its inverse, 1,000 random sequences against cubejs, notation in and out, the stage goals held different ways, real cubes passing the check and every kind of impossible cube naming a square, the 21-square view, scrambles from the worker and the stand-in when it can't start |
 | `test_solver.py` | Every algorithm in `js/algs.js` solving its case, the 41 F2L cases where the table says, where the solver starts, white turned underneath, impossible cubes refused, 2,000 random cubes at each level with every stage ending in its goal and only moves a person makes, the planned cross at most 8 moves |
 | `test_offline.py` | Opening with no connection after one visit, scrambles from the worker offline, a new version opening on the next launch, and working offline too |

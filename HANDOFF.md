@@ -234,7 +234,7 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 ## Q07 · Speed test: Test, timer, results
 
 > **Render:** 23 Dec 2026, 00:20 · Ivan: "lets act on those already planned. im happy with the build order", answering a list whose third item was "Speed test: an average of five solves, so you can see if you're improving" · scope: exactly as below, from the agreed speed test design (22 Nov 2026, D26 to D29; 5 Dec 2026, D31), Blueprint decision 3 and prototype 1.3 (screens H to J and the time widget), with the documented defaults for open details.
-> **Build:** 23 Dec 2026, 00:20 · given in the same message · awaiting.
+> **Build:** 23 Dec 2026, 00:20 · given in the same message · shipped as 0.9.0.
 
 **Builder:** Claude · **Repo:** imperialfox/lastlayer, `main` at 0.8.0 · **Needs:** Q02 and Q04 (shipped as 0.2.0 and 0.4.0) · **Effort guessed:** Medium · **Version:** 0.9.0
 
@@ -263,6 +263,15 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 **Done when:** five solves give the right average, saved through a reload; a second test shows Start and Now; each suggestion rule picks what it should; the timer can't be started or stopped twice by one tap; scrambles come from the worker; the full suite passes on GitHub.
 
 **Checks:** quick tests while building, a new `tests/test_speed.py`, the full suite once before pushing. For Ivan's phone: a real solve on the timer.
+
+### Debrief
+
+- **How it was built:** `js/speed.js` (`SPEED`) holds the widget, LL-012 to LL-014 and the suggestion rule. The timer starts as the finger lifts and stops as it lands, ignores a second tap straight after another, and never presses the button behind it.
+- **Within scope:** Do it again takes back the last time, for a tap by mistake; ✕ leaves the timer without a time. An unfinished test is kept for the day. With splits, Intermediate has a fourth stage (the yellow top), because the agreed rule compares OLL and PLL separately; Foundation has three. "Not yet mastered" in the Blueprint's rule was read as above its usual share, since nothing in the app grades mastery. With every stage seen and no splits, it suggests a last layer set on Practise. Scramble moves have their finger labels too (D41). No new decisions.
+- **Screens changed:** LL-012 to LL-014 (new), LL-001 and LL-010 (the widget), LL-005 ("Yes" goes to the speed test), LL-006 (explains both); new flow F-06.
+- **Tests:** new `test_speed.py`; `test_layout.py` covers the three screens at every size. Full suite in Chromium locally; WebKit on GitHub.
+- **For your iPhone:** time one real solve and check start and stop feel right; check the screen stays on through a long solve; do a scramble with the cube in your hands; leave partway and come back; try Stage splits once.
+- **Left for later:** resetting the starting time (with Q09's resets).
 
 ## Q08 · Warm-up: Daily warm-up
 

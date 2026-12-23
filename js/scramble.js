@@ -6,7 +6,7 @@
      worker (every position equally likely, as in competitions), or 'random' for the stand-in below.
    - The worker (js/scramble.worker.js) starts when SCRAMBLE.start is called, gets cubejs ready (a second or two of work),
      and keeps a few scrambles waiting so get() never waits. Nothing starts it at launch (0.6.1): only the speed test (Q07)
-     needs fair scrambles, so its screen starts it. Lessons use random() for their sample cubes.
+     needs fair scrambles, so its page starts it (SPEED, speed.js). Lessons use random() for their sample cubes.
    - Until it's ready, or if it can't start, get() gives 25 random moves with no face turned twice running and no move
      cancelled by the one after next (R L R' can't happen). That needs nothing loaded, so it works offline from the start. */
 const SCRAMBLE = (() => {

@@ -2,6 +2,19 @@
 
 All notable changes to Lastlayer, newest first. Version numbers follow **major.minor.patch**: major = redesign, minor = features (each queue item takes the next minor version), patch = fixes. Each version's headline ends with its queue ID, and its **Screens** line lists every screen it changed by ID, or says none.
 
+## 0.9.0 · 23 Dec 2026
+*A speed test, to see if you're getting faster (Q07)*
+
+- The speed test times five solves, leaves out the best and worst, and averages the other three. Your first one is your starting time, and later ones show Start and Now side by side.
+- It gives you a fair scramble for each solve, with the finger for each move, and works offline.
+- You get 15 seconds to look first, or turn that off. Then tap anywhere to start and anywhere to stop. A double tap only counts once.
+- Turn on Stage splits to tap as each stage is done. The results then suggest the stage that takes more of your solve than usual. Without splits, they suggest the next stage you haven't seen.
+- Do it again takes back the last time, if you tapped by mistake. If you leave partway, the test waits for you until the end of the day.
+- Your time is at the top of Practise, and at the bottom of Solve once you have a starting time. After you finish a level, it suggests testing again.
+- Answering Yes to "Can you solve a cube?" now goes straight to the speed test.
+
+Screens: LL-001, LL-005, LL-006, LL-010, LL-012, LL-013, LL-014
+
 ## 0.8.0 · 23 Dec 2026
 *A two-minute warm-up for every day (Q08)*
 

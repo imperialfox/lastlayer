@@ -6,6 +6,8 @@
    - showFingers (true | false, 0.6.0): the finger labels under every move, on unless switched off. handsCard ('closed',
      0.6.0): the one-time Hands and moves card on Home has been opened or closed.
    - warmup ({ date, cases }, 0.8.0): the three cases picked for that day's warm-up (WARMUP.today, warmup.js).
+   - look, splits (true | false, 0.9.0): the speed test's two switches. speedTest ({ date, level, scramble, solves }, 0.9.0):
+     a speed test not finished yet, kept for that day (SPEED, speed.js).
    - Settings saved: start ('new' | 'last-layer' | 'solver', the first open answer, D25), level ('foundation' |
      'intermediate' | 'advanced', Home's level picker, D13) and showExpert (true | false, D04). A value this version
      doesn't know reads as unset, but stays saved as it is; unknown settings are kept (MAINTAINING › Saved data).
@@ -23,6 +25,8 @@ const SET = {
   showExpert: () => D.settings.showExpert === true,
   showIds: () => D.settings.showIds === true, // 0.5.1, off unless switched on
   showFingers: () => D.settings.showFingers !== false, // Q10 (D41), on unless switched off
+  look: () => D.settings.look !== false, // Q07 (D26), the speed test's 15 second look, on unless switched off
+  splits: () => D.settings.splits === true, // Q07 (D27), its stage splits, off unless switched on
   // one class on <html> hides or shows every finger label at once, on pages already drawn too
   applyFingers: () => document.documentElement.classList.toggle('ll-nofingers', !SET.showFingers()),
   // Q10 (D40): the one-time Hands and moves card on Home, for the two answers that don't start with it
@@ -139,6 +143,7 @@ function firstOpen(again) {
     U.tab = 'home';
     render();
     c.close();
+    if (a.id === 'solver' && !SPEED.ends()) SPEED.open(); // Q07: someone who can solve starts by finding out how fast
   });
   return c;
 }

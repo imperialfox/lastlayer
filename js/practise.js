@@ -72,6 +72,7 @@ const PRACTISE = (() => {
     const seen = seenIds();
     el.innerHTML =
       '<h1 class="pk-large-title ll-title" data-name="large-title">Practise</h1>' +
+      SPEED.widget() + // Q07 (D29)
       WARMUP.widget() + // Q08
       '<div class="ll-head">Last layer</div>' +
       '<div class="ll-grid" data-name="practise-sets">' +

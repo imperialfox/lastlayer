@@ -72,6 +72,23 @@ def run(b, t):
                 pg.locator('#pgWarm [data-do="show"]').scroll_into_view_if_needed()
                 pg.click('#pgWarm [data-act="done"]')
             pg.evaluate("Parts.pop($('pgWarm'))")
+            # Q07: a long scramble with its fingers, the timer, and the results; the main button always on screen
+            pg.wait_for_function("!document.querySelector('.pk-push.pk-on')&&!document.getElementById('dock').inert")
+            pg.evaluate("(()=>{D.settings.speedTest={date:dayOf(),level:'intermediate',scramble:\"D2 F' U2 B' D2 L2 F' U2 R2 B2 L2 B' R' D' B2 L' U' F2 R2 D2 B' U\",solves:[{ms:108300},{ms:131000},{ms:99000},{ms:120000}]};D.settings.splits=true;SPEED.open()})()")
+            fits = lambda n: pg.evaluate("n=>{const r=document.querySelector(`#pgTest [data-name=\"${n}\"]`).getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+0.5&&$('pgTest').scrollWidth<=$('pgTest').clientWidth}", n)
+            t.ok(fits('ready-button'), f'{name} {sc}: Ready is on screen under a long scramble, with nothing sideways')
+            if name == 'iphone-side': t.ok(fits('scramble'), f'{name} {sc}: the whole scramble is in view')
+            t.shot(pg, f'{name}-{sc}-speed')
+            pg.click('#pgTest [data-do="ready"]')
+            t.shot(pg, f'{name}-{sc}-timer')
+            r = pg.evaluate("(()=>{const a=$('llTimer').getBoundingClientRect();return [a.left,a.top,a.width,a.height].join()})()")
+            t.ok(r == f'0,0,{w},{h}', f'{name} {sc}: the timer covers the whole screen ({r})')
+            pg.click('#llTimer [data-name="cancel-button"]')
+            pg.evaluate("(()=>{SPEED.C.phase='solving';SPEED.C.split=false;SPEED.C.t0=Date.now()-114000;SPEED.C.at=0;document.querySelector('#llTimer [data-name=\"timer-area\"]').dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true}))})()")
+            t.ok(pg.evaluate("$('pgTest').dataset.screen") == 'LL-014' and fits('done-button'), f'{name} {sc}: the results show Done on screen')
+            t.shot(pg, f'{name}-{sc}-results')
+            pg.click('#pgTest [data-do="done"]')
+            t.shot(pg, f'{name}-{sc}-times')
             # Q10's pages: nothing sideways, the pinned cube in view with its list scrolled, and both drills usable
             for pid, opener in (('pgHands', "HANDS.open()"), ('pgNotation', "document.querySelector('[data-do=notation]').click()")):
                 pg.evaluate(opener)

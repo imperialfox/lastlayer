@@ -66,8 +66,8 @@ const LESSONS = {
   starts: [
     { id: 'new', name: 'Not yet', short: 'Beginner method', sub: 'Start with the beginner method', pic: 'RGBYWOYBR', level: 'foundation' },
     { id: 'last-layer', name: 'I get stuck on the last layer', short: 'Last layer', sub: 'Start at the last layer', pic: 'YYRBYYGYO', level: 'foundation' },
-    // Q04 default: until the speed test (Q07) can follow it, "Yes" starts at Intermediate
-    { id: 'solver', name: 'Yes', short: 'Intermediate', sub: 'Start with Intermediate', pic: 'YYYYYYYYY', level: 'intermediate' },
+    // the speed test opens next, to set a starting time (Q07); the lessons start at Intermediate
+    { id: 'solver', name: 'Yes', short: 'Intermediate', sub: 'Time five solves, then Intermediate', pic: 'YYYYYYYYY', level: 'intermediate' },
   ],
   // the levels Home's picker offers (D13): Expert is never on Home (D08)
   picker: ['foundation', 'intermediate', 'advanced'],
