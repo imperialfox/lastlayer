@@ -14,7 +14,7 @@ How the app is built, for whoever works on it next. Facts about this app live he
 
 | File | What it does |
 |---|---|
-| `index.html` | Head tags (no zoom, safe areas, Home Screen app, launch images), the launch screen, `#app`, `#layer`, the version, and the scripts in load order |
+| `index.html` | Head tags (safe areas, Home Screen app, launch images), the launch screen, `#app`, `#layer`, the version, and the scripts in load order |
 | `css/parts-kit.css`, `js/parts-kit.js` | The parts kit 1.4.0, pinned and never edited ([Parts kit](#parts-kit)) |
 | `css/app.css` | Lastlayer's styles: the page, safe areas, the launch screen, the screens (Q04) |
 | `js/register.js` | The screen register and `SCR.mark` ([Screen IDs](#screen-ids)) |
@@ -37,6 +37,7 @@ How the app is built, for whoever works on it next. Facts about this app live he
 | `js/warmup.js` | `WARMUP`: the daily warm-up's widget, which three cases, and Daily warm-up (LL-015) ([Daily warm-up](#daily-warm-up-q08)) |
 | `js/cases.js` | `CASES`: every case in five sets, with everything worked out from its moves: pictures, how to spot it, grips, odds, related cases, and the marks ([Algorithms tab](#algorithms-tab-q11)) |
 | `js/library.js` | `LIBRARY`: Algorithms (LL-019) and Case (LL-020) |
+| `js/a11y.js` | `A11Y`: the keyboard and VoiceOver work the pinned kit leaves out ([Keyboard and VoiceOver](#keyboard-and-voiceover-q12)) |
 | `js/speed.js` | `SPEED`: the speed test (LL-012), the timer (LL-013), results (LL-014), what's suggested next and the Your time widget ([Speed test](#speed-test-q07)) |
 | `js/app.js` | `render()`: Solve (LL-001) and Learn (LL-002), the tab bar and gear, widget explanations (LL-006), pull to refresh |
 | `js/boot.js` | Starts the app: loads data behind the launch screen, draws, fades the launch screen, registers `sw.js`. Always last |
@@ -49,7 +50,7 @@ How the app is built, for whoever works on it next. Facts about this app live he
 
 ### Load order
 
-`register.js` → `parts-kit.js` → `parts.settings.js` → `motion.js` → `storage.js` → `helpers.js` → `cube.js` → `check.js` → `algs.js` → `solver.js` → `scramble.js` → `cube3d.js` → `content.js` → `settings.js` → `fingers.js` → `solve.js` → `hands.js` → `practise.js` → `warmup.js` → `cases.js` → `speed.js` → `library.js` → `app.js` → `boot.js`. The worker and the cubejs files are listed in `index.html` as `prefetch` links with their `?v=`, so the offline copy saves them with each version. New feature files go before `boot.js`.
+`register.js` → `parts-kit.js` → `parts.settings.js` → `motion.js` → `storage.js` → `helpers.js` → `cube.js` → `check.js` → `algs.js` → `solver.js` → `scramble.js` → `cube3d.js` → `content.js` → `settings.js` → `fingers.js` → `solve.js` → `a11y.js` → `hands.js` → `practise.js` → `warmup.js` → `cases.js` → `speed.js` → `library.js` → `app.js` → `boot.js`. The worker and the cubejs files are listed in `index.html` as `prefetch` links with their `?v=`, so the offline copy saves them with each version. New feature files go before `boot.js`.
 
 ## Saved data
 
@@ -63,6 +64,7 @@ Everything stays on the device. `js/storage.js` loads it, checks it and saves it
 | `lastlayer` › `settings` › `level` | Home's level picker: `foundation`, `intermediate` or `advanced` | 0.4.0 | yes | |
 | `lastlayer` › `settings` › `showExpert` | Settings › Levels › Show Expert level: `true` or `false` (absent = off) | 0.4.0 | yes | |
 | `lastlayer` › `settings` › `showIds` | Settings › Show screen IDs: `true` or `false` (absent = off) | 0.5.3 | yes | |
+| `lastlayer` › `settings` › `showLetters` | Settings › Show colour letters: `true` or `false` (absent = off) | 0.10.1 | yes | |
 | `lastlayer` › `settings` › `playSpeed` | Play's speed on the guided step: `slow`, `steady`, `normal` or `fast` (absent = normal) | 0.5.3 | yes | |
 | `lastlayer` › `settings` › `showFingers` | Settings › Show finger labels: `true` or `false` (absent = on) | 0.6.0 | yes | |
 | `lastlayer` › `settings` › `handsCard` | `closed` once Home's Hands and moves card has been opened or closed (absent = not yet) | 0.6.0 | yes | |
@@ -161,6 +163,7 @@ The decisions from the wireframes, flow and Blueprint (16 Nov to 18 Dec 2026). T
 | D48 | A case has one id, one set of moves and one mark wherever it's shown; at most one other way is listed (0.10.0) |
 | D49 | Starting grips and regrips come from one rule: from the home grip a wrist reaches one quarter turn each way. The start with the fewest regrips wins, and the home grip when it's as good (0.10.0) |
 | D50 | Learning and Know it are set only by the person. Learning cases are a set on Practise, and the warm-up starts with one (0.10.0) |
+| D51 | Show colour letters is off unless switched on. It puts each colour's first letter, in black, on every square big enough to hold it: Enter your cube, Just the last layer, the palette, the 3D cube and the large picture on Practise (0.10.1) |
 
 ## Cube model and check (Q02)
 
@@ -316,6 +319,17 @@ Every case in one place, from the prototype *Algorithms, notation and hands*. Ev
 - **Play** uses the guided step's speed (`SOLVE.speedNow`). `C.run` goes up to stop one still running, as `G`'s does. Opening a case marks nothing Seen.
 - The list is Lastlayer's own, from the standard community algorithms. Nothing is copied from SolveTheCube but the way cases are grouped.
 
+## Keyboard and VoiceOver (Q12)
+
+`js/a11y.js` adds what the kit leaves out, without editing the kit.
+
+- **Bars.** The kit's tab bar and segmented pickers change on a pointer's press only. A click with no press before it (Enter, Space, VoiceOver) picks the button with `Parts.select` and sends the kit's own `pk:change`, so handlers can't tell the difference.
+- **Focus.** A page (`pk:push`), sheet or cover (`pk:open`) and LL-006 take the focus when they open and give it back to what opened them, found again by its data attributes when the screen has been redrawn. A new page needs nothing for this beyond being in the register, whose name becomes its label.
+- **Inert.** `SOLVE.settleInert` is the one place that switches off what's underneath: the tabs and earlier pages under a page, and everything under a sheet or cover.
+- **Headings.** Give a page's title `role="heading" aria-level="1"` and each `.ll-head` or `.pk-section-head` level 2.
+
+`#layer`, where the kit puts sheets, messages and explanations, has to stay `position: fixed` over the whole screen (`css/app.css`). Without it they open off the screen, and a test that only reads their words won't notice; `test_faults.py` measures where they are.
+
 ## Offline
 
 `sw.js` is Suki's service worker. Opening the app answers from the saved copy at once and saves the newest version in the background for the next launch; an update check (pull to refresh, from Q04) goes to the network first. A version is only saved once the page and every `?v=` file it lists have downloaded. With no signal, or no answer within 4 s, the saved copy is used. `CACHE` is `lastlayer-v1`; raise it only when the cache's shape changes. Files under `vendor/` are saved like `js/` and `css/` when `index.html` lists them with `?v=` (Q02).
@@ -348,14 +362,15 @@ The tests drive the real app, served from `localhost` as GitHub Pages would serv
 | `test_algs.py` | All 57 OLL, 21 PLL and 41 F2L cases, each once, solved by their moves and second ways; set-up moves, odds, words, grips and related cases; the sets, orders and filter; Step, Reset, Play and Pause; marks through a reload, in Practise and in the warm-up |
 | `test_cube.py` | Every move and its inverse, 1,000 random sequences against cubejs, notation in and out, the stage goals held different ways, real cubes passing the check and every kind of impossible cube naming a square, the 21-square view, scrambles from the worker and the stand-in when it can't start |
 | `test_solver.py` | Every algorithm in `js/algs.js` solving its case, the 41 F2L cases where the table says, where the solver starts, white turned underneath, impossible cubes refused, 2,000 random cubes at each level with every stage ending in its goal and only moves a person makes, the planned cross at most 8 moves |
-| `test_offline.py` | Opening with no connection after one visit, scrambles from the worker offline, a new version opening on the next launch, and working offline too |
+| `test_faults.py` | The faults fixed in 0.10.1: where sheets and messages land, taps the phone took away, a second tap on the timer, the tabs without a pointer, focus, carrying on with your own cube, lessons with every part, what the check says, small screens, midnight, two tabs, colour letters |
+| `test_offline.py` | Opening with no connection after one visit, only Lastlayer's own page saved, other apps' copies left alone, scrambles from the worker offline, a new version opening on the next launch, and working offline too |
 | `test_layout.py` | iPhone (390, 375, on its side), iPad both ways and Mac, light and dark: no sideways scroll, no undefined, NaN or null, the launch screen gone, the kit's background, Solve my cube, the tab bar and gear on screen with the gear 8 pt away, Learn too, Enter your cube and the guided step reachable, the pinned cube in view on LL-016 and LL-017, the drill's cube and choices on screen together; a screenshot each |
 
 ### Known test issues
 
 - The offline helper can take control after the page's last load on a busy machine; `test_offline.py` loads once more, as a phone would (from Suki).
 - Playwright can't block a web worker's own downloads (`route` doesn't see them), and a missing file is a console error in WebKit, so `test_cube.py` swaps in a worker that reports cubejs didn't load, to test the stand-in.
-- A lesson's sample cube is random, so the Foundation last layer can start at "Last layer · 2 of 4" when the yellow cross is already there; `test_solve.py` accepts any part of 4 there.
+- Asking `caches.keys()` on every frame holds up the offline helper's own use of the caches; `test_offline.py` asks every quarter of a second.
 - WebKit on GitHub's machines now and then falls over by itself; `run.py` gives a file whose browser fell over one more go there, shown as a warning (from Suki's Q32).
 
 ## Releasing

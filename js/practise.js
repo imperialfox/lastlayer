@@ -86,9 +86,9 @@ const PRACTISE = (() => {
       '<h1 class="pk-large-title ll-title" data-name="large-title">Practise</h1>' +
       SPEED.widget() + // Q07 (D29)
       WARMUP.widget() + // Q08
-      '<div class="ll-head">Last layer</div>' +
+      '<div class="ll-head" role="heading" aria-level="2">Last layer</div>' +
       '<div class="ll-grid" data-name="practise-sets">' + SETS.map(tile).join('') + '</div>' +
-      (mine ? '<div class="ll-head">From Algorithms</div><div class="ll-grid" data-name="learning-set">' + tile(mine) + '</div>' : '') +
+      (mine ? '<div class="ll-head" role="heading" aria-level="2">From Algorithms</div><div class="ll-grid" data-name="learning-set">' + tile(mine) + '</div>' : '') +
       '<p class="ll-foot" data-name="hold-hint">Touch and hold a set to see what it covers.</p>';
   }
 
@@ -134,7 +134,7 @@ const PRACTISE = (() => {
     // a case below the top layer is drawn from the front instead of from above (Q11)
     part('case-picture').hidden = !!c.show;
     part('case-solid').hidden = !c.show;
-    if (c.show) part('case-solid').innerHTML = CASES.picture(c);
+    if (c.show) part('case-solid').innerHTML = CASES.picture(c, true);
     else drawPicture(part('case-picture'), c);
     const ans = part('answer');
     ans.innerHTML = !P.shown
@@ -181,7 +181,7 @@ const PRACTISE = (() => {
       'beforeend',
       '<section class="pk-push ll-push" id="pgCase">' + SOLVE.bar('pgCase', 'set-pill') +
         '<div class="ll-pushbody">' +
-        '<p class="ll-t2" data-name="case-name" aria-live="polite"></p>' +
+        '<p class="ll-t2" role="heading" aria-level="1" data-name="case-name" aria-live="polite"></p>' +
         '<p class="ll-sub" data-name="case-hint"></p>' +
         '<div class="ll-ll ll-casepic" data-name="case-picture" role="img"></div>' +
         '<div class="ll-casepic ll-solid" data-name="case-solid" role="img" aria-label="The cube from the front, above and to the right" hidden></div>' +

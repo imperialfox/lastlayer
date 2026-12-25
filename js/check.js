@@ -163,7 +163,9 @@ const CUBE_CHECK = (() => {
       return fail('duplicate', pick.square, 'There are two ' + named(s, twin.sq) + ' ' + twin.kind + 's, but a cube has only one. ' + cap(where(pick.square)) + ' looks wrong.');
     }
 
-    // what a cube put back together wrongly can do, but turning never can
+    // what a cube put back together wrongly can do, but turning never can. Nothing in the colours says which piece it is,
+    // so the words say it could be any of them, and the one named is only where to start (Q12)
+    const layer = () => (ONLY ? ' in the top layer' : '');
     const apart = " A turned cube can't do this, so you probably tapped a square wrongly.";
     const corners = r.corners,
       edges = r.edges;
@@ -171,7 +173,7 @@ const CUBE_CHECK = (() => {
       if (quick) return true;
       // the edge whose flip puts the most pieces in place
       const pick = best(edges.map((e) => tryState(swap(s, EDGES[e.at][0], EDGES[e.at][1]), EDGES[e.at][0], { at: e.at })));
-      return fail('flip', pick.square, 'One edge is flipped.' + apart + ' Check the ' + named(s, EDGES[pick.at]) + ' edge, starting with ' + where(pick.square) + '.');
+      return fail('flip', pick.square, 'One edge is flipped.' + apart + ' It could be any edge' + layer() + ', so compare each one with your cube. Start with the ' + named(s, EDGES[pick.at]) + ' edge, at ' + where(pick.square) + '.');
     }
     if (corners.reduce((a, c) => a + c.twist, 0) % 3) {
       if (quick) return true;
@@ -181,7 +183,7 @@ const CUBE_CHECK = (() => {
         for (const t of [set(set(set(s, a, s[d]), b, s[a]), d, s[b]), set(set(set(s, a, s[b]), b, s[d]), d, s[a])]) c.push(tryState(t, a, { at: k.at }));
       }
       const pick = best(c);
-      return fail('twist', pick.square, 'One corner is twisted.' + apart + ' Check the ' + named(s, CORNERS[pick.at]) + ' corner, starting with ' + where(pick.square) + '.');
+      return fail('twist', pick.square, 'One corner is twisted.' + apart + ' It could be any corner' + layer() + ', so compare each one with your cube. Start with the ' + named(s, CORNERS[pick.at]) + ' corner, at ' + where(pick.square) + '.');
     }
     if (parity(corners.map((c) => c.piece)) !== parity(edges.map((e) => e.piece))) {
       if (quick) return true;
@@ -200,7 +202,7 @@ const CUBE_CHECK = (() => {
       return fail(
         'swap',
         pick.square,
-        'Two pieces look swapped.' + apart + ' Check the ' + named(s, pick.a) + ' ' + pick.kind + ' and the ' + named(s, pick.b) + ' ' + pick.kind + ', starting with ' + where(pick.square) + '.'
+        'Two pieces look swapped.' + apart + ' It could be any two' + layer() + ', so compare each one with your cube. Start with the ' + named(s, pick.a) + ' ' + pick.kind + ' and the ' + named(s, pick.b) + ' ' + pick.kind + ', at ' + where(pick.square) + '.'
       );
     }
     return quick ? false : null;
@@ -230,6 +232,15 @@ const CUBE_CHECK = (() => {
     const hold = holds.find((h) => h[22] === (front || 'G')) || holds[0];
     let s = hold;
     LL_SQUARES.forEach((i, k) => (s = s.slice(0, i) + s21[k] + s.slice(i + 1)));
+    // The 21 squares of a finished lower part always hold the same number of each colour. Two or more too many means
+    // it probably isn't finished, and then every square may be right, so none is named (Q12)
+    if ([...s21].every((c) => LETTERS.includes(c))) {
+      const count = (cs) => (c) => cs.filter((x) => x === c).length;
+      const has = count([...s21]),
+        want = count(LL_SQUARES.map((i) => hold[i]));
+      if ([...LETTERS].reduce((n, c) => n + Math.max(0, has(c) - want(c)), 0) > 1)
+        return fail('layers', null, "These squares don't fit a cube with its first two layers solved. If yours aren't solved yet, go back and choose Solve my cube. If they are, check the colours you tapped.");
+    }
     ONLY = LL_SQUARES;
     let p;
     try {

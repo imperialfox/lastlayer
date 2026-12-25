@@ -5,6 +5,7 @@
      ('slow' | 'steady' | 'normal' | 'fast', 0.5.1): Play's speed on the guided step (SOLVE.SPEEDS).
    - showFingers (true | false, 0.6.0): the finger labels under every move, on unless switched off. handsCard ('closed',
      0.6.0): the one-time Hands and moves card on Home has been opened or closed.
+   - showLetters (true | false, 0.10.1): each colour's first letter on the cube's squares, off unless switched on (D51).
    - warmup ({ date, cases }, 0.8.0): the three cases picked for that day's warm-up (WARMUP.today, warmup.js).
    - look, splits (true | false, 0.9.0): the speed test's two switches. speedTest ({ date, level, scramble, solves }, 0.9.0):
      a speed test not finished yet, kept for that day (SPEED, speed.js).
@@ -29,6 +30,9 @@ const SET = {
   splits: () => D.settings.splits === true, // Q07 (D27), its stage splits, off unless switched on
   // one class on <html> hides or shows every finger label at once, on pages already drawn too
   applyFingers: () => document.documentElement.classList.toggle('ll-nofingers', !SET.showFingers()),
+  showLetters: () => D.settings.showLetters === true, // Q12 (D51), off unless switched on
+  // each colour's first letter on every square big enough to hold it, by one class on <html>
+  applyLetters: () => document.documentElement.classList.toggle('ll-letters', SET.showLetters()),
   // Q10 (D40): the one-time Hands and moves card on Home, for the two answers that don't start with it
   showHandsCard: () => (SET.start() === 'last-layer' || SET.start() === 'solver') && D.settings.handsCard !== 'closed' && !D.seen.some((r) => r.id === 'foundation.hands'),
   closeHandsCard() {
@@ -52,7 +56,7 @@ function openSettings() {
     name: 'LL-003 · Settings',
     html:
       '<div class="ll-settings">' +
-      '<div class="pk-section-head">Your path</div>' +
+      '<div class="pk-section-head" role="heading" aria-level="2">Your path</div>' +
       '<div class="pk-list">' +
       '<button class="pk-row" data-name="start-row" data-act="start"><span class="pk-row-text">Where you start</span><span class="pk-row-value">' +
       esc(st ? st.short : 'Not chosen') +
@@ -60,11 +64,14 @@ function openSettings() {
       '<button class="pk-row" data-name="levels-row" data-act="levels"><span class="pk-row-text">Levels</span><span class="pk-chev" aria-hidden="true"></span></button>' +
       '</div>' +
       '<div class="pk-section-foot">Where you start is your answer to "Can you solve a cube?"</div>' +
-      '<div class="pk-section-head">Moves</div>' +
+      '<div class="pk-section-head" role="heading" aria-level="2">Moves</div>' +
       '<div class="pk-list"><div class="pk-row pk-switch-row" data-name="Row: Show finger labels"><span class="pk-row-text">Show finger labels</span>' +
       '<span class="pk-switch' + (SET.showFingers() ? ' on' : '') + '" role="switch" tabindex="0" aria-checked="' + SET.showFingers() + '" aria-label="Show finger labels" data-name="finger-labels-switch"><span class="pk-switch-knob"></span></span></div></div>' +
       '<div class="pk-section-foot">Shows the finger or wrist that turns each move, under the move.</div>' +
-      '<div class="pk-section-head">Appearance</div>' +
+      '<div class="pk-section-head" role="heading" aria-level="2">Appearance</div>' +
+      '<div class="pk-list"><div class="pk-row pk-switch-row" data-name="Row: Show colour letters"><span class="pk-row-text">Show colour letters</span>' +
+      '<span class="pk-switch' + (SET.showLetters() ? ' on' : '') + '" role="switch" tabindex="0" aria-checked="' + SET.showLetters() + '" aria-label="Show colour letters" data-name="colour-letters-switch"><span class="pk-switch-knob"></span></span></div></div>' +
+      '<div class="pk-section-foot">Puts the first letter of each colour on the cube, if the colours are hard to tell apart.</div>' +
       '<div class="pk-list"><div class="pk-row pk-switch-row" data-name="Row: Show screen IDs"><span class="pk-row-text">Show screen IDs</span>' +
       '<span class="pk-switch' + (SET.showIds() ? ' on' : '') + '" role="switch" tabindex="0" aria-checked="' + SET.showIds() + '" aria-label="Show screen IDs" data-name="screen-ids-switch"><span class="pk-switch-knob"></span></span></div></div>' +
       '<div class="pk-section-foot">Shows each screen\'s ID, such as LL-001, in a small label in the corner, so you can point to a screen in a note.</div>' +
@@ -76,6 +83,10 @@ function openSettings() {
     SET.put('showIds', !!e.detail.on);
     e.target.setAttribute('aria-checked', String(!!e.detail.on));
     SCR.label();
+  });
+  s.body.querySelector('[data-name="colour-letters-switch"]').addEventListener('pk:change', (e) => {
+    SET.put('showLetters', !!e.detail.on);
+    SET.applyLetters();
   });
   s.body.querySelector('[data-name="finger-labels-switch"]').addEventListener('pk:change', (e) => {
     SET.put('showFingers', !!e.detail.on);

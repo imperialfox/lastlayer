@@ -73,7 +73,7 @@ const WARMUP = (() => {
     D.seen.forEach((r) => (STAGES[r.id] || []).forEach((c) => w.set(c, weight(r.date))));
     D.seen.forEach((r) => ALL[r.id] && w.set(ALL[r.id], weight(r.date)));
     // Q11: a case marked on the Algorithms tab counts as seen: Know it now and then, Learning often
-    CASES.marked('know').forEach((c) => w.has(c) || w.set(c, 0.3));
+    CASES.marked('know').forEach((c) => w.set(c, Math.min(w.has(c) ? w.get(c) : 0.3, 0.3))); // also when it's Seen (Q12)
     CASES.marked('learning').forEach((c) => w.set(c, 2));
     return [...w];
   }
@@ -111,7 +111,7 @@ const WARMUP = (() => {
   }
 
   // ---------- the weekly count ----------
-  const done = () => D.warmups.some((r) => r.date === dayOf());
+  const done = (day = dayOf()) => D.warmups.some((r) => r.date === day);
   // the days a warm-up was done this week, Monday to Sunday, each counted once
   function week() {
     const d = new Date();
@@ -130,7 +130,7 @@ const WARMUP = (() => {
   }
 
   // ---------- LL-015 · Daily warm-up ----------
-  const W = { cases: [], at: 0, view: null };
+  const W = { cases: [], at: 0, view: null, day: null }; // day: the date the set showing belongs to (Q12)
   const part = (name) => $('pgWarm').querySelector('[data-name="' + name + '"]');
   const cubeOf = (c) => (c.solved ? CUBE.SOLVED : PRACTISE.cubeOf(c));
 
@@ -165,11 +165,22 @@ const WARMUP = (() => {
     part('case-text').textContent = c.text || '';
     part('case-text').hidden = !c.text;
   }
-  function open() {
+  function deal() {
+    W.day = dayOf();
     W.cases = today();
     W.at = 0;
     drawCase();
+  }
+  function open() {
+    deal();
     SOLVE.push('pgWarm');
+  }
+  // back in the app on a new day with yesterday's set still open: that day's own three, from the first (Q12)
+  function newDay() {
+    if (!$('pgWarm').classList.contains('pk-on') || W.day === dayOf()) return;
+    deal();
+    $('pgWarm').scrollTop = 0;
+    Parts.toast("Here are today's three.", { name: 'New day toast' });
   }
   // the next case (d = 1) or the one before (d = -1); next after the last one finishes
   function go(d) {
@@ -181,8 +192,9 @@ const WARMUP = (() => {
     $('pgWarm').scrollTop = 0;
   }
   function finish() {
-    if (!done()) {
-      D.warmups.push({ date: dayOf() });
+    // the day it was opened, so one finished just after midnight doesn't count for the new day
+    if (!done(W.day)) {
+      D.warmups.push({ date: W.day });
       if (!save()) Parts.toast("Lastlayer couldn't save this change on this device.", { name: 'Save failed toast' });
     }
     drawHome();
@@ -204,7 +216,7 @@ const WARMUP = (() => {
         '<div class="ll-prog" data-name="case-bars">' + '<span class="pk-progress"><i></i></span>'.repeat(SIZE) + '</div>' +
         '<div class="ll-warmpic"><div class="ll-ll ll-casepic" data-name="case-picture" role="img"></div>' +
         '<div class="ll-stage" data-name="cube-area" aria-hidden="true"><div class="ll-lean"><div class="ll-scene"><div data-name="cube-3d"></div></div></div></div></div>' +
-        '<p class="ll-t2 ll-centre" data-name="case-name" aria-live="polite"></p>' +
+        '<p class="ll-t2 ll-centre" role="heading" aria-level="1" data-name="case-name" aria-live="polite"></p>' +
         '<div class="ll-answer-box" data-name="moves-box"></div>' +
         '<p class="ll-sub ll-centre" data-name="case-text"></p>' +
         '<p class="ll-foot ll-centre" data-name="case-foot">Go through it twice, slowly. There\'s no timer.</p>' +
@@ -222,5 +234,5 @@ const WARMUP = (() => {
     });
   }
 
-  return { mount, open, widget, pick, today, stageOn, week, weekText, done, masked, cubeOf, STAGES, OWN, ALL, TEXT, SIZE, W };
+  return { mount, open, newDay, widget, pick, today, stageOn, week, weekText, done, masked, cubeOf, STAGES, OWN, ALL, TEXT, SIZE, W };
 })();

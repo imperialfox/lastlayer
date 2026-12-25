@@ -125,7 +125,7 @@ def run(b, t):
     pg.wait_for_timeout(1700)
     t.ok(pg.evaluate("SCRAMBLE.state()") == 'idle', 'opening the app starts no scramble worker')
     pg.evaluate("openSettings()")
-    t.ok(pg.evaluate("[...document.querySelectorAll('#layer .pk-switch')].map((s) => s.tabIndex).join()") == '0,0', 'the switches in Settings can be focused')
+    t.ok(pg.evaluate("[...document.querySelectorAll('#layer .pk-switch')].map((s) => s.tabIndex).join()") == '0,0,0', 'the switches in Settings can be focused')
     pg.context.close()
 
     # settings this version doesn't know read as unset, and stay saved as they were

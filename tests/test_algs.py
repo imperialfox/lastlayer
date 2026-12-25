@@ -125,7 +125,7 @@ def run(b, t):
     # every case draws and plays to its goal
     bad = pg.evaluate("""() => { const bad = []; CASES.SETS.forEach((s) => s.lines.forEach((l) => { LIBRARY.open(s.id, l.c.id); const p = document.getElementById('pgAlg');
         if (/undefined|NaN|null/.test(p.innerText) || !p.querySelector('[data-name=spot]').textContent) bad.push(l.title);
-        l.c.alg.split(' ').forEach(() => p.querySelector('[data-do=step]').click()); if (LIBRARY.C.at !== l.c.alg.split(' ').length) bad.push(l.title + ' step'); }));
+        (l.c.from || l.c.alg).split(' ').forEach(() => p.querySelector('[data-do=step]').click()); if (LIBRARY.C.at !== (l.c.from || l.c.alg).split(' ').length) bad.push(l.title + ' step'); }));
       return bad; }""")
     t.ok(not bad, f'every case opens and steps through ({bad})')
 

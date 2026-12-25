@@ -201,8 +201,22 @@ body {
   background: color-mix(in srgb, var(--bg) 78%, transparent);
 }
 
+/* the kit's overlays (sheets, messages, explanations) are placed in here, so it has to be the screen: without this it sat
+   at the end of the page and they opened out of sight (Q12) */
+#layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+/* a page or sheet takes the focus when it opens, for VoiceOver and keyboards; it isn't a control, so it has no ring */
+.ll-push:focus,
+#layer [role='dialog']:focus {
+  outline: none;
+}
+
 /* LL-003 · Settings */
-.ll-settings .pk-section-foot + .pk-section-head {
+.ll-settings .pk-section-foot + :is(.pk-section-head, .pk-list) {
   margin-top: 20px; /* 0.6.2: a heading no longer touches the note above it */
 }
 .ll-version {
@@ -340,6 +354,14 @@ body {
 .ll-banner[hidden] {
   display: none;
 }
+.ll-restart {
+  flex: none;
+  min-height: 44px;
+  margin: -12px 0 -12px auto;
+}
+.ll-restart[hidden] {
+  display: none;
+}
 .ll-dot {
   width: 8px;
   height: 8px;
@@ -432,6 +454,36 @@ body {
 }
 .ll-pal button.on {
   box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent);
+}
+/* Show colour letters (Settings, D51): each colour's first letter, on every square big enough to hold it */
+.ll-letters :is(.ll-sq, .ll-pal button) {
+  position: relative;
+}
+.ll-letters :is(.ll-sq, .ll-sticker, .ll-pal button):not([data-c='n'], [data-c='x'])::before {
+  content: attr(data-c);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font);
+  font-size: 17px;
+  font-weight: 700;
+  font-style: normal;
+  text-transform: uppercase;
+  color: var(--ll-core);
+}
+.ll-p-letter {
+  display: none;
+}
+.ll-letters .ll-p-letter {
+  display: block;
+  font-size: 3.4px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--ll-core);
+  stroke: none;
 }
 /* the small unfolded cube: one button per face (a face already reached can be opened again) */
 .ll-net {
@@ -1151,6 +1203,10 @@ a.pk-row {
 .motion-reduced .ll-pages > .ll-timer {
   transition-duration: calc(var(--dur-reduced) * var(--pk-speed));
 }
+/* just stopped: gone from sight, but a second tap still lands here and not on the page behind (Q12) */
+.ll-pages > .ll-timer.ll-guard {
+  pointer-events: auto;
+}
 .ll-timer-area {
   position: absolute;
   inset: 0;
@@ -1325,6 +1381,42 @@ a.pk-row {
   #pgStep .ll-spacer {
     display: none;
   }
+  /* entering colours: the squares stay on the left, with the palette and the main button beside them (Q12, as D45) */
+  #pgEnter .ll-pushbody,
+  #pgLast .ll-pushbody {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(7, auto) 1fr;
+    align-items: start;
+    gap: 10px 16px;
+    max-width: 760px;
+    padding-top: 0;
+  }
+  #pgEnter .ll-pushbody > *,
+  #pgLast .ll-pushbody > * {
+    grid-column: 2;
+  }
+  #pgEnter .ll-face-frame,
+  #pgLast .ll-ll {
+    grid-column: 1;
+    grid-row: 1 / 9;
+    position: sticky;
+    top: calc(60px + var(--sat));
+    align-self: start;
+    justify-self: center;
+    margin: 0;
+  }
+  #pgEnter .ll-net {
+    order: 1; /* the palette comes first, next to the squares */
+  }
+  #pgEnter .ll-cta,
+  #pgLast .ll-cta {
+    order: 2;
+  }
+  #pgEnter .ll-spacer,
+  #pgLast .ll-spacer {
+    display: none;
+  }
   /* a case: its picture on the left, the moves and Next case beside it (Q06, as D45) */
   #pgCase .ll-pushbody,
   #pgWarm .ll-pushbody {
@@ -1416,7 +1508,53 @@ a.pk-row {
     display: none;
   }
 }
+@media (orientation: portrait) and (max-height: 600px) {
+  /* the shortest phones, inside Safari: a little smaller again (Q12) */
+  #pgEnter .ll-face-frame .ll-face-big {
+    grid-template-columns: repeat(3, 52px);
+  }
+  #pgEnter .ll-face-frame .ll-sq {
+    width: 52px;
+    height: 52px;
+  }
+  #pgLast .ll-ll {
+    grid-template-columns: 26px repeat(3, 44px) 26px;
+    grid-template-rows: 26px repeat(3, 44px) 26px;
+    gap: 4px;
+    margin: 0;
+  }
+}
 @media (orientation: portrait) and (max-height: 700px) {
+  /* Enter your cube: the squares, the palette and Next face on one small screen (Q12) */
+  #pgEnter .ll-face-big {
+    grid-template-columns: repeat(3, 62px);
+  }
+  #pgEnter .ll-sq {
+    width: 62px;
+    height: 62px;
+  }
+  #pgEnter .ll-net {
+    grid-template-columns: repeat(4, 32px);
+    grid-template-rows: repeat(3, 32px);
+  }
+  #pgEnter .ll-netface {
+    grid-template-columns: repeat(3, 8px);
+  }
+  #pgEnter .ll-netface i {
+    width: 8px;
+    height: 8px;
+  }
+  /* the palette comes straight after the squares, so it's never under Next face */
+  #pgEnter .ll-net {
+    order: 1;
+  }
+  #pgEnter .ll-spacer,
+  #pgEnter .ll-cta {
+    order: 2;
+  }
+  #pgStep .ll-banner.ll-spent {
+    display: none;
+  }
   .ll-demo-cube {
     height: 128px;
   }

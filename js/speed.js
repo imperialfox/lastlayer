@@ -13,7 +13,7 @@
 const SPEED = (() => {
   const SIZE = 5; // D26
   const LOOK = 15; // seconds
-  const GUARD = { open: 400, solve: 1000 }; // ms before a tap counts: after the timer opens, and after the last tap
+  const GUARD = { open: 400, solve: 1000 }; // ms before a tap counts: after the timer opens, and after the last tap (on the page behind the timer too)
   const TEXT = 'Times five solves and averages the middle three. Later tests are compared with your first one.';
 
   /* the stages a split test times, and the usual share of a solve each takes (Blueprint decision 3). The beginner method
@@ -128,7 +128,7 @@ const SPEED = (() => {
       '<span class="ll-wicon">' + icon('clock', 30) + '</span><span class="ll-col"><span class="' + (e ? 'll-num' : 'll-wname') + '">' + esc(first) + '</span>' +
       rest.map((x) => '<span class="ll-wsub">' + esc(x) + '</span>').join('') + '</span>' + (e ? '<span class="ll-end">Speed test</span>' : '') + '</div>';
   }
-  const homeWidget = () => (ends() ? '<div class="ll-head">Your time</div>' + widget() : '');
+  const homeWidget = () => (ends() ? '<div class="ll-head" role="heading" aria-level="2">Your time</div>' + widget() : '');
 
   // ---------- the test being taken ----------
   // T: level, the scramble on screen ('' while one is made), the solves so far, and the saved test once all five are in
@@ -246,7 +246,8 @@ const SPEED = (() => {
 
   // ---------- LL-013 · Timer ----------
   // phase: off, look (counting down), ready (no look) or solving. t0: when this phase began. at: the last tap that counted
-  const C = { phase: 'off', t0: 0, at: 0, marks: [], split: false, down: null, tick: 0, said: '' };
+  // stopped: when a solve last ended; the page behind takes no taps for GUARD.solve after it (Q12)
+  const C = { phase: 'off', stopped: 0, t0: 0, at: 0, marks: [], split: false, down: null, tick: 0, said: '' };
   const tpart = (name) => $('llTimer').querySelector('[data-name="' + name + '"]');
   function words(state, hint) {
     tpart('timer-state').textContent = state;
@@ -272,6 +273,8 @@ const SPEED = (() => {
     tpart('splits').textContent = '';
     tpart('timer-digits').textContent = C.phase === 'look' ? LOOK : '0.0';
     words(C.phase === 'look' ? 'Look' : 'Ready', 'Tap anywhere to start');
+    clearTimeout(C.hide);
+    $('llTimer').classList.remove('ll-guard');
     $('llTimer').hidden = false;
     void $('llTimer').offsetWidth; // so it fades in
     $('llTimer').classList.add('ll-on');
@@ -284,8 +287,15 @@ const SPEED = (() => {
     if (C.phase === 'off') return;
     C.phase = 'off';
     clearInterval(C.tick);
+    const guard = Date.now() - C.stopped < GUARD.solve;
     $('llTimer').classList.remove('ll-on');
-    setTimeout(() => C.phase === 'off' && ($('llTimer').hidden = true), (MOTION.reduced() ? 100 : 200) * MOTION.speed());
+    $('llTimer').classList.toggle('ll-guard', guard); // faded out, but still catching a second tap
+    clearTimeout(C.hide);
+    C.hide = setTimeout(() => {
+      if (C.phase !== 'off') return;
+      $('llTimer').hidden = true;
+      $('llTimer').classList.remove('ll-guard');
+    }, guard ? GUARD.solve : (MOTION.reduced() ? 100 : 200) * MOTION.speed());
     $('pgTest').inert = false;
     asleep();
     if ($('pgTest').classList.contains('pk-on')) $('pgTest').querySelector(T.done ? '[data-name="done-button"]' : '[data-name="scramble"]').focus({ preventScroll: true });
@@ -312,6 +322,7 @@ const SPEED = (() => {
       tpart('splits').innerHTML = C.marks.map((m, i) => '<span>' + parts[i].name + ' ' + fmt(m, true) + '</span>').join('');
       return words('Solving', parts[C.marks.length].tap);
     }
+    C.stopped = now;
     record(now - C.t0, C.marks);
     closeTimer();
   }
@@ -349,7 +360,8 @@ const SPEED = (() => {
       if (C.phase === 'look' || C.phase === 'ready') begin();
     };
     area.addEventListener('pointerup', up);
-    area.addEventListener('pointercancel', up);
+    // the phone took the finger (a call, a swipe to Home): that isn't lifting it, so nothing starts (Q12)
+    area.addEventListener('pointercancel', () => (C.down = null));
     // no click follows a touch, so stopping can't also press the button that was behind the timer
     area.addEventListener('touchend', (e) => e.cancelable && e.preventDefault(), { passive: false });
     area.addEventListener('keydown', (e) => {
@@ -378,7 +390,7 @@ const SPEED = (() => {
         '<div class="ll-pushbody" id="testSetup">' +
         '<div class="ll-prog" data-name="solve-bars">' + '<span class="pk-progress"><i></i></span>'.repeat(SIZE) + '</div>' +
         '<div class="ll-banner ll-last" data-name="last-solve"><span data-name="last-time" aria-live="polite"></span><button class="pk-btn pk-text" data-do="redo" data-name="redo-button">Do it again</button></div>' +
-        '<p class="ll-t2">Scramble your cube</p>' +
+        '<p class="ll-t2" role="heading" aria-level="1">Scramble your cube</p>' +
         '<p class="ll-sub">Start with it solved. Hold white on top and green facing you, then do these moves.</p>' +
         '<div class="ll-answer-box" data-name="scramble" tabindex="-1" aria-live="polite"></div>' +
         '<div class="pk-list" data-name="test-options">' + option('look-switch', LOOK + ' second look', SET.look()) + option('splits-switch', 'Stage splits', SET.splits()) + '</div>' +
@@ -387,12 +399,12 @@ const SPEED = (() => {
         '<button class="pk-btn pk-cta pk-solid pk-press-solid ll-cta ll-held" data-do="ready" data-name="ready-button">Ready</button>' +
         '</div>' +
         '<div class="ll-pushbody" id="testResults" hidden>' +
-        '<p class="ll-t2">Average of ' + SIZE + '</p>' +
+        '<p class="ll-t2" role="heading" aria-level="1">Average of ' + SIZE + '</p>' +
         '<p class="ll-bigtime" data-name="average"></p>' +
         '<div class="ll-times" data-name="times"></div>' +
         '<p class="ll-foot ll-flush">The best and worst times are left out of the average.</p>' +
         '<div data-name="compare"></div>' +
-        '<div class="ll-head">Suggested next</div>' +
+        '<div class="ll-head" role="heading" aria-level="2">Suggested next</div>' +
         '<div class="pk-row pk-tap pk-hold ll-wide-widget" role="button" tabindex="0" data-act="suggested" data-name="suggested-widget"></div>' +
         '<button class="pk-btn pk-text" data-do="redo" data-name="redo-last-button">Do the last solve again</button>' +
         '<div class="ll-spacer"></div>' +
@@ -424,6 +436,16 @@ const SPEED = (() => {
       const w = e.target.closest('[data-act="suggested"]');
       if (w) explain(w);
     });
+    // a second press straight after stopping, by a tap or Space, never reaches a button on the page behind (Q12)
+    pg.addEventListener(
+      'click',
+      (e) => {
+        if (Date.now() - C.stopped >= GUARD.solve || Date.now() < C.stopped) return;
+        e.preventDefault();
+        e.stopPropagation();
+      },
+      true
+    );
     pg.addEventListener('click', (e) => {
       const w = e.target.closest('[data-act="suggested"]');
       if (w) {

@@ -12,7 +12,7 @@
    - Other files (manifest.json) are fetched fresh, falling back to the saved copy.
    - Images rarely change, so they come from the saved copy.
    With no signal, or a network too slow to answer within 4 seconds, the saved copy is used. */
-const CACHE = 'lastlayer-v1'; // older caches are removed when a new one takes over
+const CACHE = 'lastlayer-v1'; // older lastlayer- caches are removed when a new one takes over; other apps on the same site keep theirs (Q12)
 const EXTRA = ['./manifest.json', './icon.svg', './icon-512.png', './apple-touch-icon.png'];
 const NET_TIMEOUT = 4000;
 const IMAGE = /\.(png|jpe?g|webp|gif|svg|ico)$/i;
@@ -28,7 +28,7 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('lastlayer-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', e => {
@@ -36,12 +36,15 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
-  if (isPage(req, url)) e.respondWith(page(e));
+  if (isPage(url)) e.respondWith(page(e));
+  else if (req.mode === 'navigate') return; // another file opened on its own, such as the changelog: the browser's business (Q12)
   else if ((APP_FILE.test(url.pathname) && url.search) || IMAGE.test(url.pathname)) e.respondWith(cacheFirst(req));
   else e.respondWith(networkFirst(req, url));
 });
 
-const isPage = (req, url) => req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
+// the app's own page, and nothing else in its folder
+const HOME = new URL('./', self.location).pathname;
+const isPage = (url) => url.pathname === HOME || url.pathname === HOME + 'index.html';
 const withTimeout = p => Promise.race([p, new Promise((_, reject) => setTimeout(() => reject(new Error('slow network')), NET_TIMEOUT))]);
 
 async function page(e) {
@@ -50,7 +53,7 @@ async function page(e) {
   // opening the app: the saved copy at once, the newest saved in the background for next time
   if (saved && e.request.mode === 'navigate') {
     e.waitUntil(
-      fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' })
+      fetch('./', { cache: 'no-cache', credentials: 'same-origin' })
         .then((res) => (res && res.ok ? savePage(res) : null))
         .catch(() => {})
     );
@@ -70,6 +73,8 @@ async function page(e) {
 async function savePage(res) {
   const html = await res.text();
   const files = [...html.matchAll(/(?:src|href)="((?:js|css|vendor\/[^/"]+)\/[^"?]+\?v=[^"]+)"/g)].map(m => m[1]);
+  // only ever Lastlayer itself: a Wi-Fi sign-in page also answers "OK" (Q12)
+  if (!/APP_VERSION='[\d.]+'/.test(html) || !files.length) throw new Error('not Lastlayer');
   const cache = await caches.open(CACHE);
   const fresh = await Promise.all(files.map(async f => {
     if (await cache.match(f)) return null;

@@ -21,7 +21,7 @@ const REGISTER = {
     { id: 'LL-002', name: 'Learn', key: 'learn', area: 'Learn tab', code: 'js/app.js › drawLearn', aliases: ['E · Learn'], docs: 'MAINTAINING.md#home-learn-and-settings-q04', status: 'Live',
       parts: ['large-title', 'level-heading', 'stage-widget'] },
     { id: 'LL-003', name: 'Settings', key: 'settings', area: 'Settings sheet', code: 'js/settings.js › openSettings', aliases: ['Settings sheet'], docs: 'MAINTAINING.md#home-learn-and-settings-q04', status: 'Live',
-      parts: ['start-row', 'levels-row', 'finger-labels-switch', 'screen-ids-switch', 'version-line'] },
+      parts: ['start-row', 'levels-row', 'finger-labels-switch', 'colour-letters-switch', 'screen-ids-switch', 'version-line'] },
     { id: 'LL-004', name: 'Levels', key: 'levels', area: 'Settings', code: 'js/settings.js › openLevels', aliases: [], docs: 'MAINTAINING.md#home-learn-and-settings-q04', status: 'Live',
       parts: ['expert-switch'] },
     { id: 'LL-005', name: 'First open', key: 'first-open', area: 'Full-screen cover', code: 'js/settings.js › firstOpen', aliases: ['G · First open'], docs: 'MAINTAINING.md#home-learn-and-settings-q04', status: 'Live',
@@ -33,7 +33,7 @@ const REGISTER = {
     { id: 'LL-008', name: 'Just the last layer', key: 'last-layer', area: 'Pushed page from Solve', code: 'js/solve.js › drawLast', aliases: ['C · Just the last layer'], docs: 'MAINTAINING.md#enter-cube-and-guided-step-q05', status: 'Live',
       parts: ['back-button', 'square-count-pill', 'check-message', 'last-layer-squares', 'colour-palette', 'check-button'] },
     { id: 'LL-009', name: 'Guided step', key: 'step', area: 'Pushed page', code: 'js/solve.js › drawStep', aliases: ['D · Guided step'], docs: 'MAINTAINING.md#enter-cube-and-guided-step-q05', status: 'Live',
-      parts: ['back-button', 'stage-pill', 'tap-zones', 'move-bars', 'skipped-banner', 'stage-title', 'cube-area', 'cube-3d', 'moves', 'move-words', 'explanation', 'next-move-button', 'back-tile', 'play-tile', 'speed-picker', 'swipe-back-edge'] },
+      parts: ['back-button', 'stage-pill', 'tap-zones', 'move-bars', 'skipped-banner', 'start-again-button', 'stage-title', 'cube-area', 'cube-3d', 'moves', 'move-words', 'explanation', 'next-move-button', 'back-tile', 'play-tile', 'speed-picker', 'swipe-back-edge'] },
     { id: 'LL-010', name: 'Practise', key: 'practise', area: 'Practise tab', code: 'js/practise.js › draw', aliases: [], docs: 'MAINTAINING.md#practise-q06', status: 'Live',
       parts: ['large-title', 'time-widget', 'warm-up-widget', 'practise-sets', 'learning-set', 'set-widget', 'hold-hint'] },
     { id: 'LL-011', name: 'Practise a case', key: 'case', area: 'Pushed page from Practise', code: 'js/practise.js › drawCase', aliases: ['F · Practise a case'], docs: 'MAINTAINING.md#practise-q06', status: 'Live',
@@ -55,7 +55,7 @@ const REGISTER = {
     { id: 'LL-019', name: 'Algorithms', key: 'algs', area: 'Algorithms tab', code: 'js/library.js › draw', aliases: [], docs: 'MAINTAINING.md#algorithms-tab-q11', status: 'Live',
       parts: ['large-title', 'notation-door', 'hands-door', 'set-picker', 'filter-chips', 'sort-picker', 'group-heading', 'case-list', 'case-row', 'empty-note'] },
     { id: 'LL-020', name: 'Case', key: 'algorithm', area: 'Pushed page from Algorithms', code: 'js/library.js › drawCase', aliases: [], docs: 'MAINTAINING.md#algorithms-tab-q11', status: 'Live',
-      parts: ['back-button', 'set-pill', 'case-head', 'case-name', 'case-odds', 'cube-area', 'cube-3d', 'moves', 'grip', 'reset-tile', 'step-tile', 'play-tile', 'details', 'spot', 'mark-picker', 'setup', 'alternative', 'related'] },
+      parts: ['back-button', 'set-pill', 'case-head', 'case-name', 'case-odds', 'cube-area', 'cube-3d', 'moves', 'step-words', 'grip', 'reset-tile', 'step-tile', 'play-tile', 'details', 'spot', 'mark-picker', 'setup', 'alternative', 'related'] },
   ],
   // the tab bar and the gear circle are on every tab; they are named parts of LL-001, LL-002, LL-010 and LL-019 in the code
   // (tab-bar, settings-button)

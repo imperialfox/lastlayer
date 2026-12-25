@@ -2,6 +2,25 @@
 
 All notable changes to Lastlayer, newest first. Version numbers follow **major.minor.patch**: major = redesign, minor = features (each queue item takes the next minor version), patch = fixes. Each version's headline ends with its queue ID, and its **Screens** line lists every screen it changed by ID, or says none.
 
+## 0.10.1 · 25 Dec 2026
+*Fixes from a full check of the app (Q12)*
+
+- Settings, messages and the explanations you get by touching and holding now open on the screen. On a scrolled page they opened out of sight. Settings also fits with the phone on its side.
+- The L shape is now held the right way: pointing to the front and right.
+- A double tap to stop the timer no longer presses a button on the page behind it.
+- Leave a solve of your own cube, check the same colours again, and it carries on at the move you'd reached. Start again is there too.
+- Swiping up to Home, pinching or taking a call no longer moves the guided step on by a move.
+- Last layer, 2-look OLL and 2-look PLL lessons always show every part.
+- Just the last layer says your first two layers need to be solved already, and tells you when they don't look it. For a flipped edge, a twisted corner or two swapped pieces, the check now says it could be any of them.
+- Sequences you do two or three times play every time through on the Algorithms tab.
+- The move you're on stays in view on a small iPhone, and so do the colours when you enter your cube, including with the phone on its side.
+- A warm-up left open past midnight counts for the right day, and cases you know come up less often.
+- Lastlayer open in two tabs no longer loses a speed test. Its offline copy leaves your other apps' copies alone.
+- New in Settings: Show colour letters puts W, Y, G, B, R or O on each square. You can also pinch to zoom.
+- The tabs and pickers work with VoiceOver and a keyboard.
+
+Screens: LL-001, LL-002, LL-003, LL-006, LL-007, LL-008, LL-009, LL-010, LL-011, LL-012, LL-013, LL-014, LL-015, LL-016, LL-017, LL-018, LL-019, LL-020
+
 ## 0.10.0 · 23 Dec 2026
 *Every algorithm in one place (Q11)*
 

@@ -119,8 +119,12 @@ const CASES = (() => {
     return '<svg class="ll-cpic" viewBox="0 0 45 45" aria-hidden="true">' + SOLVE.LL_AT.map((a, k) => rect(p[k], at(a[1]), at(a[0]), len(a[1]), len(a[0]))).join('') + '</svg>';
   }
   // from the front, above and to the right, as the 3D cube is held: for cases below the top layer
+  const letter = (k, quad) => {
+    const p = quad.split(' ').map((x) => x.split(',').map(Number));
+    return '<text class="ll-p-letter" x="' + (p[0][0] + p[2][0]) / 2 + '" y="' + (p[0][1] + p[2][1]) / 2 + '">' + k + '</text>';
+  };
   const SEEN_FROM = CUBE.POS.map((p, i) => i).filter((i) => CUBE.NRM[i].some((v) => v === 1)); // top, front and right
-  function solid(c) {
+  function solid(c, letters) {
     const s = WARMUP.masked(c);
     const quad = (i) => {
       const p = CUBE.POS[i],
@@ -133,9 +137,10 @@ const CASES = (() => {
         return (22.5 + (q[0] - q[2]) * 7).toFixed(1) + ',' + (22.5 + (q[0] + q[2]) * 4 - q[1] * 7.6).toFixed(1);
       }).join(' ');
     };
-    return '<svg class="ll-cpic" viewBox="0 0 45 45" aria-hidden="true">' + SEEN_FROM.map((i) => '<polygon class="ll-p-' + (DC[s[i]] || 'n') + '" points="' + quad(i) + '"/>').join('') + '</svg>';
+    return '<svg class="ll-cpic" viewBox="0 0 45 45" aria-hidden="true">' + SEEN_FROM.map((i) => '<polygon class="ll-p-' + (DC[s[i]] || 'n') + '" points="' + quad(i) + '"/>' + (letters && DC[s[i]] ? letter(s[i], quad(i)) : '')).join('') + '</svg>';
   }
-  const picture = (c) => (c.show ? solid(c) : flat(c));
+  // letters: with each colour's first letter on it, for the large picture on Practise (Q12, D51)
+  const picture = (c, letters) => (c.show ? solid(c, letters) : flat(c));
   // the cube for the 3D view: the case, with the squares that don't matter to it grey, as in its picture
   function cube(c) {
     if (c.show) return WARMUP.masked(c);
@@ -216,7 +221,7 @@ const CASES = (() => {
   }
   const FIRST_LOOK = {
     'oll-line': 'Yellow makes a line on top. Hold it from left to right. The corners don\'t matter yet.',
-    'oll-l': 'Yellow makes an L on top. Hold it so it points to the back and left. The corners don\'t matter yet.',
+    'oll-l': 'Yellow makes an L on top. Hold it so it points to the front and right. The corners don\'t matter yet.',
     'pll-adjacent': 'One side has headlights, two corners of the same colour. Hold that side on the left. The edges don\'t matter yet.',
     'pll-diagonal': 'No side has headlights, so no two corners match. It works from any side. The edges don\'t matter yet.',
   };

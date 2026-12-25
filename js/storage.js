@@ -28,6 +28,7 @@ const MIGRATE = {};
 const blank = () => ({ format: STORE.FORMAT, settings: {}, seen: [], tests: [], warmups: [], marks: [] });
 let D = blank(); // the data in use
 let READY = false; // true once loaded: nothing saves before that, so a slow load can never be saved over
+let RAW = null; // the saved text this tab last read or wrote (Q12)
 let DROPPED = 0; // records dropped on the last load, mentioned at the foot of Settings (LL-003, Q04)
 
 function readRaw() {
@@ -68,6 +69,7 @@ function clean(o) {
 
 function loadData() {
   const raw = readRaw();
+  RAW = raw;
   if (raw) {
     let o = null;
     try {
@@ -93,9 +95,20 @@ function loadData() {
 function save() {
   if (!READY) return false;
   try {
-    localStorage.setItem(STORE.KEY, JSON.stringify(D));
+    const raw = JSON.stringify(D);
+    localStorage.setItem(STORE.KEY, raw);
+    RAW = raw;
     return true;
   } catch (e) {
     return false; // a full or blocked storage: the caller warns (from Q04, with the kit's toast)
   }
+}
+
+// another tab has saved since this one last read or wrote: read it again, so the next save here can't undo it (Q12).
+// Returns true when there was something new
+function syncData() {
+  const raw = READY ? readRaw() : null;
+  if (raw === null || raw === RAW) return false;
+  loadData();
+  return true;
 }

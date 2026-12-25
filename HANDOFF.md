@@ -419,6 +419,18 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 
 **Done when:** each fault has a test that fails on 0.10.0 where a test can show it, and the full suite passes on GitHub.
 
+### Debrief
+
+- **How it was built:** the fixes sit in the files that had the faults. One new file, `js/a11y.js`, does the keyboard and VoiceOver work the pinned kit leaves out. Decision D51 (colour letters).
+- **Carrying on (7)** keeps one unfinished solve of your own cube until the app is closed. Check the same colours at the same level and it opens at the same move, with Start again beside it.
+- **Unfinished lower layers (8)** are recognised by counting colours. A few can still get through and be reported as a square that looks wrong, so the page also says at the top what it needs.
+- **Flipped, twisted or swapped (9):** the colours can't show which piece it is. The message says it could be any of them, and names one only as a place to start.
+- **Interrupted touches (13):** a swipe that starts within 40 px of the bottom, goes further than a sloppy tap, or uses two fingers no longer moves the cube on.
+- **Screens changed:** LL-002, LL-003, LL-006 to LL-009, LL-011, LL-012, LL-013, LL-015 to LL-020; the tab bar and headings everywhere.
+- **Tests:** new `test_faults.py`, two more checks in `test_offline.py`. Full suite in Chromium locally; WebKit on GitHub.
+- **For your iPhone:** hold a stage far down the page and read its explanation; open Settings with the phone on its side; double tap to stop the timer; leave a solve of your own cube and go back to it; swipe up to Home on a guided step and see the move hasn't changed; switch tabs with VoiceOver; turn on Show colour letters.
+- **Left for later:** faults 26 to 57. Suki's `sw.js` still deletes Lastlayer's offline copy when it updates, and needs the same fix in its own repo.
+
 ## Template
 
 Copy this into the new chat. Fill in what applies and delete what doesn't.

@@ -43,14 +43,14 @@ const LIBRARY = (() => {
       '<div class="pk-chips pk-static" data-name="filter-chips" role="group" aria-label="Show">' +
       [['all', 'All'], ...Object.entries(CASES.MARKS)].map(([k, name]) => '<button class="pk-chip' + (A.filter === k ? ' on' : '') + '" data-do="filter" data-filter="' + k + '" aria-pressed="' + (A.filter === k) + '">' + name + ' ' + count[k] + '</button>').join('') + '</div>' +
       (set.sorts ? seg('sort-picker', 'Order', SORTS[set.id], SORT_KEYS.indexOf(A.sort)) : '') +
-      groups.map(([name, lines]) => '<div class="ll-head" data-name="group-heading">' + esc(name) + ' · ' + lines.length + '</div><div class="pk-list" data-name="case-list">' + lines.map(row).join('') + '</div>').join('') +
+      groups.map(([name, lines]) => '<div class="ll-head" role="heading" aria-level="2" data-name="group-heading">' + esc(name) + ' · ' + lines.length + '</div><div class="pk-list" data-name="case-list">' + lines.map(row).join('') + '</div>').join('') +
       (groups.length ? '' : '<p class="ll-foot ll-centre" data-name="empty-note">No ' + esc(set.name) + ' cases are marked ' + esc(CASES.MARKS[A.filter]) + '. Open a case to mark it.</p>');
     Parts.refresh();
   }
 
   // ---------- LL-020 · Case ----------
   // l: the case's line in its set, at: how many of its moves are done, run: goes up to stop a Play that's still going
-  const C = { l: null, moves: [], grip: null, at: 0, playing: false, run: 0, view: null };
+  const C = { l: null, alg: '', moves: [], grip: null, at: 0, playing: false, run: 0, view: null };
   const page = () => $('pgAlg');
   const part = (name) => page().querySelector('[data-name="' + name + '"]');
   const label = (m) => m.m + ['', '', '2', "'"][m.n];
@@ -62,7 +62,7 @@ const LIBRARY = (() => {
     return '<div class="ll-moves' + (mv.length > 8 ? ' ll-many' : '') + '">' +
       mv.map((m, i) =>
         (grip && grip.regrips.some((r) => r.at === i) ? '<i class="ll-regrip"></i>' : '') +
-        '<span class="' + (!at ? '' : i < at ? 'll-done' : i === at ? 'll-now' : 'll-next') + '">' + esc(label(m)) + FINGERS.tag(label(m)) + '</span>'
+        '<span class="' + (!at ? '' : i < at ? 'll-done' : i === at ? 'll-now' : 'll-next') + '"' + (at && i === at ? ' aria-current="step"' : '') + '>' + esc(label(m)) + FINGERS.tag(label(m)) + '</span>'
       ).join('') + '</div>';
   }
   function gripText(g) {
@@ -72,7 +72,7 @@ const LIBRARY = (() => {
   }
   function drawMoves() {
     const box = part('moves');
-    box.innerHTML = movesHTML(C.l.c.alg, C.grip, C.at);
+    box.innerHTML = movesHTML(C.alg, C.grip, C.at);
     const p = part('play-tile');
     p.innerHTML = SOLVE.svg(C.playing ? 'pause' : 'play', 26) + '<span class="ll-wname">' + (C.playing ? 'Pause' : 'Play') + '</span>';
   }
@@ -95,7 +95,11 @@ const LIBRARY = (() => {
   }
   function step() {
     stop();
-    if (atEnd()) return reset();
+    if (atEnd()) {
+      part('step-words').textContent = 'Back to the start.';
+      return reset();
+    }
+    part('step-words').textContent = SOLVE.say(C.moves[C.at]) + (C.at === C.moves.length - 1 ? ' That was the last move.' : '');
     turn();
   }
   async function play() {
@@ -124,20 +128,22 @@ const LIBRARY = (() => {
       odds = CASES.odds(l),
       alt = l.alt || c.alt;
     part('set-pill').textContent = CASES.setOf(l.set).name;
-    part('case-head').innerHTML = CASES.picture(c) + '<div class="ll-col"><p class="ll-t2" data-name="case-name">' + esc(l.title) + '</p><p class="ll-sub">' + esc(l.nick || l.group) + '</p>' +
+    part('case-head').innerHTML = CASES.picture(c) + '<div class="ll-col"><p class="ll-t2" role="heading" aria-level="1" data-name="case-name">' + esc(l.title) + '</p><p class="ll-sub">' + esc(l.nick || l.group) + '</p>' +
       (odds ? '<p class="ll-foot ll-flush" data-name="case-odds">Comes up in about 1 in ' + odds + ' solves</p>' : '') + '</div>';
-    C.grip = CASES.grip(c.alg);
-    C.moves = CUBE.parse(c.alg);
+    C.alg = c.from || c.alg; // a sequence done two or three times is shown and played every time, to the end (Q12)
+    C.grip = CASES.grip(C.alg);
+    C.moves = CUBE.parse(C.alg);
+    part('step-words').textContent = '';
     part('grip').textContent = gripText(C.grip);
     part('details').innerHTML =
-      '<div class="ll-head">How to spot it</div><p class="ll-sub ll-inset" data-name="spot">' + esc(CASES.spot(c)) + '</p>' +
-      '<div class="ll-head">Your mark</div>' + seg('mark-picker', 'Your mark', Object.values(CASES.MARKS), Object.keys(CASES.MARKS).indexOf(CASES.markOf(c.id))) +
+      '<div class="ll-head" role="heading" aria-level="2">How to spot it</div><p class="ll-sub ll-inset" data-name="spot">' + esc(CASES.spot(c)) + '</p>' +
+      '<div class="ll-head" role="heading" aria-level="2">Your mark</div>' + seg('mark-picker', 'Your mark', Object.values(CASES.MARKS), Object.keys(CASES.MARKS).indexOf(CASES.markOf(c.id))) +
       '<p class="ll-foot">Cases you\'re learning come up in Practise and the daily warm-up.</p>' +
-      '<div class="ll-head">Set it up on your cube</div><p class="ll-sub ll-inset">Start from a solved cube with yellow on top and green facing you. These moves give you this case to practise on.</p>' +
+      '<div class="ll-head" role="heading" aria-level="2">Set it up on your cube</div><p class="ll-sub ll-inset">Start from a solved cube with yellow on top and green facing you. These moves give you this case to practise on.</p>' +
       '<div class="ll-card" data-name="setup">' + movesHTML(CASES.setup(c)) + '</div>' +
-      (alt ? '<div class="ll-head">Another way</div><div class="ll-card" data-name="alternative">' + movesHTML(alt) + '</div>' : '') +
+      (alt ? '<div class="ll-head" role="heading" aria-level="2">Another way</div><div class="ll-card" data-name="alternative">' + movesHTML(alt) + '</div>' : '') +
       (CASES.family(l).length
-        ? '<div class="ll-head">Related cases</div><div class="pk-list" data-name="related">' +
+        ? '<div class="ll-head" role="heading" aria-level="2">Related cases</div><div class="pk-list" data-name="related">' +
           CASES.family(l).map((f) => '<button class="pk-row pk-tap ll-crow" data-do="case" data-set="' + f.l.set + '" data-id="' + f.l.c.id + '">' + CASES.picture(f.l.c) + '<span class="pk-row-text"><small>' + esc(f.how) + '</small><b>' + esc(f.l.title) + '</b></span></button>').join('') + '</div>'
         : '');
     reset();
@@ -185,7 +191,7 @@ const LIBRARY = (() => {
       '<section class="pk-push ll-push" id="pgAlg">' + SOLVE.bar('pgAlg', 'set-pill') +
         '<div class="ll-pushbody"><div class="ll-algside"><div class="ll-casehead" data-name="case-head"></div>' +
         '<div class="ll-stage" data-name="cube-area" aria-hidden="true"><div class="ll-lean"><div class="ll-scene"><div data-name="cube-3d"></div></div></div></div></div>' +
-        '<div class="ll-algmain"><div data-name="moves"></div><p class="ll-foot ll-centre" data-name="grip"></p>' +
+        '<div class="ll-algmain"><div data-name="moves"></div><p class="sr-only" data-name="step-words" aria-live="polite"></p><p class="ll-foot ll-centre" data-name="grip"></p>' +
         '<div class="ll-transport ll-three">' + tile('reset', 'reset', 'Reset') + tile('step', 'step', 'Step') + '<button class="pk-row pk-tap" data-do="play" data-name="play-tile"></button></div>' +
         '<div class="ll-algmain" data-name="details"></div></div></div></section>'
     );

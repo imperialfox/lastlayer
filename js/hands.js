@@ -50,6 +50,7 @@ const HANDS = (() => {
       else end();
     });
   }
+  const STILL = 600; // ms
   // play moves from a solved cube; show: turn to the side being turned first. Resolves true if nothing cut in
   async function play(v, alg, show) {
     const run = ++v.run;
@@ -64,7 +65,10 @@ const HANDS = (() => {
       await look(v, side);
       await wait(250);
     }
+    // with Reduce Motion a turn jumps to its end, so each one waits first: the cube before it can be seen (Q12)
+    const still = !MOTION.on() && MOTION.speed() > 0;
     for (const mv of list) {
+      if (still) await wait(STILL);
       if (v.run !== run) return false;
       await CUBE3D.turn(v, mv);
     }
@@ -110,15 +114,15 @@ const HANDS = (() => {
     '<button class="pk-row pk-tap ll-widget" data-do="' + to + '" data-name="' + to + '-door">' + icon(ic, 28) + '<span class="ll-wname">' + name + '</span><span class="ll-wsub">' + sub + '</span></button>';
   function drawHands() {
     page('pgHands').querySelector('.ll-pushbody').innerHTML =
-      '<p class="ll-t2">How to hold the cube</p>' +
+      '<p class="ll-t2" role="heading" aria-level="1">How to hold the cube</p>' +
       '<p class="ll-sub">Learn this before any algorithm, so your hands pick up the right movements from the first solve.</p>' +
-      '<div class="ll-head">Home grip</div>' +
+      '<div class="ll-head" role="heading" aria-level="2">Home grip</div>' +
       '<div class="ll-card" data-name="home-grip">' + gripPic() +
       '<ol class="ll-steps">' + GRIP.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ol>' +
       '<button class="pk-btn pk-glass pk-press ll-wide" data-do="mirror" data-name="mirror-button" aria-expanded="false">' + icon('camera', 20) + '<span>Check my grip in a mirror</span></button>' +
       '<div class="ll-mirror" data-name="mirror" hidden><video playsinline muted autoplay></video><p class="ll-foot" role="status"></p></div>' +
       '</div>' +
-      '<div class="ll-head">One finger for each move</div>' +
+      '<div class="ll-head" role="heading" aria-level="2">One finger for each move</div>' +
       '<div class="ll-demo">' + demo() +
       '<div class="pk-list" data-name="finger-table">' +
       ROWS.map((l) => {
@@ -126,15 +130,16 @@ const HANDS = (() => {
         return '<button class="pk-row pk-tap ll-frow" data-do="try" data-mv="' + esc(l) + '"><span class="ll-fmove">' + esc(l) + '</span><span class="pk-row-text"><b>' + esc(f.who) + '</b><small>' + esc(f.how) + '</small><small><em>Avoid:</em> ' + esc(f.avoid) + '</small></span></button>';
       }).join('') +
       '</div></div>' +
-      '<div class="ll-head">Your cube</div>' +
+      '<div class="ll-head" role="heading" aria-level="2">Your cube</div>' +
       '<p class="ll-sub ll-inset" data-name="cube-note">A stiff cube makes you grip hard, and that habit is difficult to undo. A loose, magnetic speed cube turns with your fingertips alone.</p>' +
       '<div class="pk-list"><a class="pk-row" href="' + VIDEO + '" target="_blank" rel="noopener noreferrer" data-name="video-link"><span class="pk-row-text">Watch finger tricks online<small>J Perm\'s video page. Needs a connection.</small></span><span class="pk-chev" aria-hidden="true"></span></a></div>' +
-      '<div class="ll-head">Next</div>' +
+      '<div class="ll-head" role="heading" aria-level="2">Next</div>' +
       '<div class="ll-grid">' + door('notation', 'letters', 'Notation', 'What each letter means') + door('drills', 'repeat', 'Move drills', 'Two short drills') + '</div>' +
       '<button class="pk-btn pk-cta pk-solid pk-press-solid ll-cta" data-do="done" data-name="done-button">Done</button>';
     makeView('pgHands');
   }
   function openNotation() {
+    mirrorClose();
     drawNotation();
     SOLVE.push('pgNotation');
   }
@@ -159,6 +164,11 @@ const HANDS = (() => {
     const b = part('pgHands', 'mirror-button');
     b.setAttribute('aria-expanded', 'false');
     b.lastChild.textContent = 'Check my grip in a mirror';
+  }
+  // another page over this one, or the app in the background: the camera stops (Q12)
+  function mirrorClose() {
+    const box = part('pgHands', 'mirror');
+    if (box && !box.hidden) mirrorOff();
   }
   async function mirrorOn() {
     const box = part('pgHands', 'mirror'),
@@ -206,16 +216,16 @@ const HANDS = (() => {
   const moves = (alg) => '<span class="ll-line">' + labels(alg).map((l) => '<span class="ll-mv"><b>' + esc(l) + '</b>' + FINGERS.tag(l) + '</span>').join('') + '</span>';
   function drawNotation() {
     page('pgNotation').querySelector('.ll-pushbody').innerHTML =
-      '<p class="ll-t2">Read the moves</p>' +
+      '<p class="ll-t2" role="heading" aria-level="1">Read the moves</p>' +
       '<p class="ll-sub">Tap any move to see it. For the back, left and bottom, the cube turns to show you that side first.</p>' +
       '<div class="ll-demo">' + demo() + '<div class="ll-col ll-groups">' +
       GROUPS.map(
         ([t, d, list]) =>
-          '<div class="ll-head">' + t + '</div><p class="ll-sub ll-inset">' + esc(d) + '</p><div class="ll-keys' + (t === 'Wide moves' ? ' ll-pairs' : '') + '">' +
+          '<div class="ll-head" role="heading" aria-level="2">' + t + '</div><p class="ll-sub ll-inset">' + esc(d) + '</p><div class="ll-keys' + (t === 'Wide moves' ? ' ll-pairs' : '') + '">' +
           list.map((l) => '<button class="pk-btn pk-glass pk-press ll-key" data-do="note" data-mv="' + esc(l) + '"><b>' + esc(l) + '</b>' + FINGERS.tag(l) + '</button>').join('') +
           '</div>'
       ).join('') +
-      '<div class="ll-head">Triggers</div><p class="ll-sub ll-inset">Short runs that come up again and again. Read each one as a single move.</p>' +
+      '<div class="ll-head" role="heading" aria-level="2">Triggers</div><p class="ll-sub ll-inset">Short runs that come up again and again. Read each one as a single move.</p>' +
       '<div class="pk-list" data-name="triggers">' +
       TRIGGERS.map(([a, n, d]) => '<button class="pk-row pk-tap ll-trow" data-do="note" data-mv="' + esc(a) + '"><span class="pk-row-text"><b>' + n + '</b><small>' + d + '</small></span>' + moves(a) + '</button>').join('') +
       '</div></div></div>';
@@ -384,7 +394,7 @@ const HANDS = (() => {
     $('pgDrills').addEventListener('pk:change', change);
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) return;
-      if (cam.want && !part('pgHands', 'mirror').hidden) mirrorOff();
+      mirrorClose();
       if (G.beat) setBeat(false);
     });
   }
@@ -408,6 +418,7 @@ const HANDS = (() => {
       mirror: () => (part(id, 'mirror').hidden ? mirrorOn() : mirrorOff()),
       notation: openNotation,
       drills() {
+        mirrorClose();
         Object.assign(G, { tab: 0, q: 0, right: 0, ans: null, given: null, line: 0 });
         drawDrills();
         SOLVE.push('pgDrills');

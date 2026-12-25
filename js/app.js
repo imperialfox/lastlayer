@@ -98,7 +98,7 @@ function drawHome() {
     '<button class="pk-btn pk-cta pk-solid pk-press-solid ll-cta" data-act="solve" data-name="solve-button">Solve my cube</button>' +
     '<button class="pk-btn pk-cta pk-glass pk-press ll-cta" data-act="last" data-name="last-layer-button">Just the last layer</button>' +
     handsCard() +
-    '<div class="ll-head">Your path</div>' +
+    '<div class="ll-head" role="heading" aria-level="2">Your path</div>' +
     '<div class="ll-grid" data-name="path-widgets">' + L.stages.map((s) => widget(L, s, here)).join('') + '</div>' +
     '<p class="ll-foot" data-name="hold-hint">Touch and hold a stage to see what it does.</p>' +
     SPEED.homeWidget(); // Q07, once there's a starting time (D29, D31)
@@ -115,7 +115,7 @@ function drawLearn() {
       .filter((L) => !L.expert || SET.showExpert())
       .map((L) => {
         const here = startHere(L.id);
-        return '<div class="ll-head" data-name="level-heading">' + esc(L.name + ' · ' + L.sub) + '</div><div class="ll-grid" data-level="' + L.id + '">' + L.stages.map((s) => widget(L, s, here)).join('') + '</div>';
+        return '<div class="ll-head" role="heading" aria-level="2" data-name="level-heading">' + esc(L.name + ' · ' + L.sub) + '</div><div class="ll-grid" data-level="' + L.id + '">' + L.stages.map((s) => widget(L, s, here)).join('') + '</div>';
       })
       .join('');
 }
@@ -123,8 +123,19 @@ function drawLearn() {
 function showTab(key) {
   U.tab = TABS.some((t) => t.key === key) ? key : 'home';
   TABS.forEach((t) => ($(t.page).hidden = t.key !== U.tab));
+  document.querySelectorAll('#dock .pk-tab').forEach((b, i) => (TABS[i].key === U.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
   window.scrollTo(0, 0);
   Parts.refresh();
+}
+
+// every tab again from the saved data, leaving the tab, its scroll and any open page as they are
+function redraw() {
+  SET.applyFingers();
+  SET.applyLetters();
+  drawHome();
+  drawLearn();
+  PRACTISE.draw();
+  LIBRARY.draw();
 }
 
 // draws everything; safe to call again (after first open, a pull to refresh, or a change in Settings)
@@ -154,11 +165,7 @@ function render() {
     SPEED.mount();
     LIBRARY.mount();
   }
-  SET.applyFingers();
-  drawHome();
-  drawLearn();
-  PRACTISE.draw();
-  LIBRARY.draw();
+  redraw();
   document.querySelectorAll('#dock .pk-tab').forEach((b, i) => b.classList.toggle('on', TABS[i].key === U.tab));
   showTab(U.tab);
   if (!SET.start() && !document.querySelector('[data-screen="LL-005"]')) firstOpen(false);
@@ -169,7 +176,10 @@ function explain(el) {
   const f = el.dataset.act === 'warm' ? { s: { text: WARMUP.TEXT } } : el.dataset.act === 'test' ? { s: { text: SPEED.TEXT } } : el._next ? { s: el._next } : el.dataset.set ? { s: PRACTISE.setOf(el.dataset.set) } : stageOf(el.dataset.stage);
   if (!f || !f.s) return null;
   const p = Parts.popover(el, '<p class="ll-explain" data-name="explanation-text">' + esc(f.s.text) + '</p>', { name: 'LL-006 · Widget explanation' });
-  if (p && p.el) SCR.mark(p.el, 'explain');
+  if (p && p.el) {
+    SCR.mark(p.el, 'explain');
+    A11Y.popover(p, 'What it does', el);
+  }
   return p;
 }
 
@@ -214,11 +224,21 @@ function wire() {
   pullToRefresh();
   // left open overnight, the warm-up widget would still say Done today: redraw it when the app comes back on a new day
   let day = dayOf();
+  const sync = () => {
+    if (!syncData()) return;
+    redraw();
+    SCR.label();
+  };
+  // another tab saved something (Q12). A tab that was asleep can miss the event, so it looks again when it's shown
+  window.addEventListener('storage', (e) => e.key === STORE.KEY && sync());
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden || day === dayOf()) return;
+    if (document.hidden) return;
+    sync();
+    if (day === dayOf()) return;
     day = dayOf();
     drawHome();
     PRACTISE.draw();
+    WARMUP.newDay();
   });
 }
 

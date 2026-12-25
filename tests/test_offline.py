@@ -23,6 +23,7 @@ def run(b, t):
         (shutil.copytree if os.path.isdir(src) else shutil.copy)(src, os.path.join(tmp, f))
     app = os.path.join(tmp, 'index.html')
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, timezone_id='Europe/London', locale='en-GB', service_workers='allow')
+    open(os.path.join(tmp, 'LICENSE.txt'), 'w').write('the licence')
     ctx.add_init_script("try{localStorage.setItem('lastlayer:motion','0')}catch(e){}")
     pg = ctx.new_page()
     errs = []
@@ -33,6 +34,16 @@ def run(b, t):
     pg.wait_for_timeout(800)  # let the offline copy finish saving
     ok(pg.evaluate("SW_STATE") == 'Ready', 'the offline helper is ready')
 
+    # Q12: an update to the helper leaves other apps' saved copies on the same site alone, clearing only its own old ones
+    pg.evaluate("Promise.all(['suki-v3','lastlayer-v0'].map(n=>caches.open(n)))")
+    with open(os.path.join(tmp, 'sw.js'), 'a', encoding='utf-8') as f: f.write('\n// newer\n')
+    pg.evaluate("navigator.serviceWorker.ready.then(r=>r.update()).then(()=>1)")
+    for _ in range(40):  # asked now and then: asking every frame holds up the helper's own use of the caches
+        left = pg.evaluate("caches.keys()")
+        if 'lastlayer-v0' not in left: break
+        pg.wait_for_timeout(250)
+    ok('suki-v3' in left and 'lastlayer-v0' not in left, f'a new helper clears only its own old copies ({left})')
+
     offline(app)
     pg.reload(); ready(pg)
     ok('Solve my cube' in pg.inner_text('#app') and pg.evaluate("D.seen.length") == 1, 'with no connection, Lastlayer still opens, with its saved data')
@@ -41,8 +52,19 @@ def run(b, t):
     pg.wait_for_function("SCRAMBLE.state() !== 'starting' && (SCRAMBLE.state() === 'failed' || SCRAMBLE.waiting() > 0)", timeout=60000)
     ok(pg.evaluate("SCRAMBLE.get().from") == 'cubejs', 'with no connection, scrambles still come from the worker')
 
-    # publish "a new version": the saved copy opens first, and the new one is saved in the background for next launch
+    # Q12: only Lastlayer itself is saved as the app's page, whatever else its address answers
     online(app)
+    html = open(app, encoding='utf-8').read()
+    pg.goto(url(app) + 'LICENSE.txt'); shown = pg.inner_text('body'); pg.wait_for_timeout(400)
+    open(app, 'w', encoding='utf-8').write('<h1>Sign in to the Wi-Fi</h1>')
+    pg.goto(url(app)); ready(pg); pg.wait_for_timeout(500)
+    offline(app)
+    pg.goto(url(app)); ready(pg)
+    ok('licence' in shown and 'Solve my cube' in pg.inner_text('#app'), 'another file in its folder opens as itself, and neither it nor a sign-in page replaces the saved app')
+    online(app)
+    open(app, 'w', encoding='utf-8').write(html)
+
+    # publish "a new version": the saved copy opens first, and the new one is saved in the background for next launch
     html = open(app, encoding='utf-8').read()
     html = re.sub(r"APP_VERSION='[\d.]+'", "APP_VERSION='99.0.0'", html).replace('?v=', '?v=99-')
     open(app, 'w', encoding='utf-8').write(html)

@@ -101,7 +101,7 @@ const SOLVE = (() => {
       // LL-007 · Enter your cube (prototype B)
       '<section class="pk-push ll-push" id="pgEnter">' + bar('pgEnter', 'face-pill') +
       '<div class="ll-pushbody">' +
-      '<p class="ll-t2" data-name="face-instruction"></p><p class="ll-sub" data-name="face-hint"></p>' +
+      '<p class="ll-t2" role="heading" aria-level="1" data-name="face-instruction"></p><p class="ll-sub" data-name="face-hint"></p>' +
       '<div class="ll-banner ll-wrong-banner" data-name="check-message" role="alert" hidden><span class="ll-dot"></span><span></span></div>' +
       '<div class="ll-face-frame"><div class="ll-face-big" data-name="face-squares"></div>' +
       ['top', 'right', 'bottom', 'left'].map((e) => '<i class="ll-edge-cue ll-cue-' + e + '" data-name="edge-cue" aria-hidden="true"></i>').join('') +
@@ -110,25 +110,25 @@ const SOLVE = (() => {
       palette() +
       '<p class="ll-foot ll-centre">Pick a colour, then tap the squares.</p>' +
       '<div class="ll-spacer"></div>' +
-      '<button class="pk-btn pk-cta pk-solid pk-press-solid ll-cta" data-act="next-face" data-name="next-button">Next face</button>' +
+      '<button class="pk-btn pk-cta pk-solid pk-press-solid ll-cta ll-held" data-act="next-face" data-name="next-button">Next face</button>' +
       '</div></section>' +
       // LL-008 · Just the last layer (prototype C)
       '<section class="pk-push ll-push" id="pgLast">' + bar('pgLast', 'square-count-pill') +
       '<div class="ll-pushbody">' +
-      '<p class="ll-t2">Look down at the top layer</p>' +
-      '<p class="ll-sub">Hold yellow on top with green facing you. Enter the top face and the top row of each side; the first two layers stay as they are.</p>' +
+      '<p class="ll-t2" role="heading" aria-level="1">Look down at the top layer</p>' +
+      '<p class="ll-sub">Your first two layers need to be solved already. If they aren\'t, use Solve my cube. Hold yellow on top with green facing you, then enter the top face and the top row of each side.</p>' +
       '<div class="ll-banner ll-wrong-banner" data-name="check-message" role="alert" hidden><span class="ll-dot"></span><span></span></div>' +
       '<div class="ll-ll" data-name="last-layer-squares"></div>' +
       palette() +
       '<div class="ll-spacer"></div>' +
-      '<button class="pk-btn pk-cta pk-solid pk-press-solid ll-cta" data-act="check-last" data-name="check-button">Check my cube</button>' +
+      '<button class="pk-btn pk-cta pk-solid pk-press-solid ll-cta ll-held" data-act="check-last" data-name="check-button">Check my cube</button>' +
       '</div></section>' +
       // LL-009 · Guided step (prototype D)
       '<section class="pk-push ll-push" id="pgStep">' + bar('pgStep', 'stage-pill') + zones() +
       '<div class="ll-pushbody ll-nosel" data-own-gesture>' +
       '<div class="ll-prog" data-name="move-bars"></div>' +
-      '<div class="ll-banner" data-name="skipped-banner" hidden><span class="ll-dot ll-good"></span><span></span></div>' +
-      '<p class="ll-stagename" data-name="stage-title"></p>' +
+      '<div class="ll-banner" data-name="skipped-banner" hidden><span class="ll-dot ll-good"></span><span></span><button class="pk-btn pk-text ll-restart" data-do="restart" data-name="start-again-button" hidden>Start again</button></div>' +
+      '<p class="ll-stagename" role="heading" aria-level="1" data-name="stage-title"></p>' +
       '<div class="ll-stage" data-name="cube-area"><div class="ll-lean"><div class="ll-scene"><div data-name="cube-3d"></div></div></div></div>' +
       '<div class="ll-moves" data-name="moves"></div>' +
       '<p class="ll-movetext" data-name="move-words" aria-live="polite"></p>' +
@@ -164,14 +164,17 @@ const SOLVE = (() => {
   }
   // the tab bar steps aside while a pushed page is open (prototype 1.3, the kit's fade), and everything under the top
   // page is inert, so VoiceOver and a keyboard can't reach the buttons behind it
-  const dockAway = () =>
-    setTimeout(() => {
-      const t = top();
-      $('dock').classList.toggle('ll-away', !!t);
-      $('dock').inert = !!t;
-      document.querySelector('.wrap').inert = !!t;
-      pages.querySelectorAll('.pk-push').forEach((pg) => (pg.inert = pg.classList.contains('pk-on') && pg !== t));
-    }, 0);
+  // (a sheet or cover over everything makes the pages inert too, Q12)
+  function settleInert() {
+    const t = top(),
+      over = A11Y.modal();
+    $('dock').classList.toggle('ll-away', !!t);
+    $('dock').inert = !!t || over;
+    document.querySelector('.wrap').inert = !!t || over;
+    pages.inert = over;
+    pages.querySelectorAll('.pk-push').forEach((pg) => (pg.inert = pg.classList.contains('pk-on') && pg !== t));
+  }
+  const dockAway = () => setTimeout(settleInert, 0);
 
   // ---------- LL-007 · Enter your cube ----------
   // the faces in the order they're asked for, how to hold the cube for each, and the CUBE face each one is
@@ -270,6 +273,11 @@ const SOLVE = (() => {
   for (let k = 0; k < 3; k++) LL_AT.push([3 - k, 4, 'right']);
   for (let k = 0; k < 3; k++) LL_AT.push([0, 3 - k, 'back']);
   for (let k = 0; k < 3; k++) LL_AT.push([1 + k, 0, 'left']);
+  // each square by its place, so no two sound the same (Q12). A side's three run left to right as you look at that side
+  const squareName = (a, k) =>
+    a[2] === 'top'
+      ? 'Top face, ' + [['back left', 'back middle', 'back right'], ['middle left', '', 'middle right'], ['front left', 'front middle', 'front right']][(k / 3) | 0][k % 3]
+      : cap(a[2]) + ' side, ' + ['left', 'middle', 'right'][k % 3];
   const L = { s: [...'....Y................'], paint: 'Y', wrong: null };
   function drawLast() {
     const pg = $('pgLast');
@@ -278,7 +286,7 @@ const SOLVE = (() => {
       const fixed = k === 4,
         side = a[2] !== 'top';
       return '<button class="ll-sq' + (side ? ' ll-edge ll-e-' + a[2] : '') + (fixed ? ' ll-fixed' : '') + (L.wrong === k ? ' ll-wrong' : '') + '" data-k="' + k + '" data-c="' + dc(L.s[k]) + '" style="grid-row:' + (a[0] + 1) + ';grid-column:' + (a[1] + 1) + '" aria-label="' +
-        (fixed ? 'Top centre, yellow' : (side ? cap(a[2]) + ' side' : 'Top') + ' square, ' + (CUBE.COLOURS[L.s[k]] || 'empty')) + '"' + (fixed ? ' aria-disabled="true"' : '') + '></button>';
+        (fixed ? 'Top centre, yellow' : squareName(a, k) + ', ' + (CUBE.COLOURS[L.s[k]] || 'empty')) + '"' + (fixed ? ' aria-disabled="true"' : '') + '></button>';
     }).join('');
     redraw(pg.querySelector('[data-name="last-layer-squares"]'), squares);
     drawPalette(pg, L.paint);
@@ -305,9 +313,12 @@ const SOLVE = (() => {
   // G: the run being shown. steps is every step of the stages in the run, in order; k is the step showing and j how
   // many of its moves are done. The 3D cube (G.view) always shows the cube after those moves.
   // one: the pill's words when the run is a single case (showCase), else null.
-  const G = { view: null, level: 'foundation', lesson: null, one: null, steps: [], k: 0, j: 0, playing: false, seen: {} };
+  // own: the level and colours of your own cube, else null. from: where this run opened, start: its cube before any move
+  const G = { view: null, level: 'foundation', lesson: null, one: null, own: null, start: null, from: { k: 0, j: 0 }, steps: [], k: 0, j: 0, playing: false, seen: {} };
+  // your own cube, left part way: { own, k, j }. Checking the same colours at the same level carries on from there (Q12)
+  let left = null;
 
-  function begin(state, level, stages, banner, lesson, one) {
+  function begin(state, level, stages, banner, lesson, one, own) {
     G.level = level;
     G.lesson = lesson || null;
     G.one = one || null;
@@ -319,16 +330,47 @@ const SOLVE = (() => {
         if (moves.length) G.steps.push({ stage: st, si, i, n: st.steps.length, step, moves });
       })
     );
-    G.k = 0;
-    G.j = 0;
+    G.own = own || null;
+    G.start = state;
     G.done = {};
+    const back = own && left && left.own === own;
+    place(back ? left : { k: 0, j: 0 }, back ? 'Carrying on from where you left.' : banner, back);
+    push('pgStep');
+    inView();
+  }
+  // show the run at step k after j of its moves, with the banner above it
+  function place({ k, j }, banner, again) {
+    G.k = k;
+    G.j = j;
+    G.from = { k, j };
+    const done = G.steps.slice(0, k).flatMap((x) => x.moves).concat(G.steps[k] ? G.steps[k].moves.slice(0, j) : []);
     CUBE3D.settle(G.view); // a turn still running from the last run would paint its own cube over this one
-    CUBE3D.paint(G.view, state);
+    CUBE3D.paint(G.view, CUBE.apply(G.start, done.map(label).join(' ')));
     const b = $('pgStep').querySelector('[data-name="skipped-banner"]');
     b.hidden = !banner;
-    b.lastChild.textContent = banner || '';
+    b.children[1].textContent = banner || '';
+    b.querySelector('[data-do="restart"]').hidden = !again;
     drawStep();
-    push('pgStep');
+  }
+  // Start again: the same cube from its first move
+  function restart() {
+    stop();
+    left = null;
+    place({ k: 0, j: 0 }, '');
+    $('pgStep').scrollTop = 0;
+    $('pgStep').focus({ preventScroll: true });
+    inView();
+  }
+  // The move to make, and its words, stay above Next move while it's held at the bottom of a short screen (Q12)
+  function inView() {
+    const pg = $('pgStep');
+    if (!pg.classList.contains('pk-on')) return;
+    const floor = pg.querySelector('[data-act="next"]').getBoundingClientRect().top - 4;
+    const words = pg.querySelector('[data-name="move-words"]').getBoundingClientRect(),
+      now = pg.querySelector('.ll-moves .ll-now');
+    let by = words.bottom - floor;
+    if (now) by = Math.min(by, now.getBoundingClientRect().top - pg.querySelector('.ll-bar').getBoundingClientRect().bottom); // never past the move itself
+    if (by > 0) pg.scrollTop += Math.ceil(by);
   }
 
   // your own cube, checked: solve it at Home's level and walk it through
@@ -348,7 +390,7 @@ const SOLVE = (() => {
     const L0 = LESSONS.levels.find((x) => x.id === level);
     const done = L0.stages.slice(0, L0.stages.findIndex((x) => x.id === first)).filter((x) => !x.page).map((x) => x.name); // not Hands and moves: it solves nothing
     const banner = done.length ? 'Already solved: ' + listOf(done) + '. Starting at ' + lessonName(first) + '.' : '';
-    begin(s, level, r.stages, banner, null);
+    begin(s, level, r.stages, banner, null, null, level + ' ' + s);
   }
   const listOf = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
 
@@ -357,8 +399,11 @@ const SOLVE = (() => {
     const f = stageOf(id);
     if (!f || f.L.soon) return false;
     if (f.s.page === 'hands') return HANDS.open(), true; // Q10: a lesson of its own, not a solve
-    const level = f.L.id;
-    for (let tries = 0; tries < 40; tries++) {
+    const level = f.L.id,
+      parts = partsOf(level, id);
+    // a stage taught in parts shows all of them, each with its own sequence and not just a turn of the top (Q12)
+    const whole = (stages) => parts.length < 2 || parts.every((g) => stages.some((st) => st.id === g && st.steps.some((x) => x.alg || x.case)));
+    for (let tries = 0; tries < 200; tries++) {
       const mixed = CUBE.apply(CUBE.SOLVED, SCRAMBLE.random());
       const r = SOLVER.solve(mixed, level);
       if (!r.ok) continue;
@@ -366,6 +411,7 @@ const SOLVE = (() => {
       if (at < 0) continue;
       const before = r.stages.slice(0, at).map((st) => st.moves).join(' ');
       const stages = r.stages.slice(at).filter((st) => LESSON_OF[level][st.id] === id);
+      if (!whole(stages)) continue;
       const banner = at > 0 || f.L.stages.find((x) => !x.page).id !== id ? 'This is a sample cube with the stages before this one solved.' : 'This is a sample cube, mixed at random.';
       begin(CUBE.apply(mixed, before), level, stages, banner, id);
       return true;
@@ -396,10 +442,12 @@ const SOLVE = (() => {
       prog.innerHTML = c.moves.map(() => '<span class="pk-progress"><i></i></span>').join('');
     }
     [...prog.children].forEach((b, i) => b.style.setProperty('--pk-v', i < G.j ? 100 : 0));
+    // on a short screen the banner makes way for the moves once you've started (app.css)
+    pg.querySelector('[data-name="skipped-banner"]').classList.toggle('ll-spent', G.k !== G.from.k || G.j !== G.from.j);
     const mv = pg.querySelector('[data-name="moves"]');
     mv.classList.toggle('ll-many', c.moves.length > 8);
     // a move lights up once you've pressed Next for it (done); the one to make now has a grey pulsing dot above it
-    mv.innerHTML = c.moves.map((m, i) => '<span class="' + (i < G.j ? 'll-done' : i === G.j ? 'll-now' : 'll-next') + '">' + esc(label(m)) + FINGERS.tag(label(m)) + '</span>').join('');
+    mv.innerHTML = c.moves.map((m, i) => '<span class="' + (i < G.j ? 'll-done' : i === G.j ? 'll-now" aria-current="step' : 'll-next') + '">' + esc(label(m)) + FINGERS.tag(label(m)) + '</span>').join('');
     const last = G.j === c.moves.length;
     pg.querySelector('[data-name="move-words"]').textContent = !last
       ? say(c.moves[G.j])
@@ -416,6 +464,7 @@ const SOLVE = (() => {
     const play = pg.querySelector('[data-act="play"]');
     play.innerHTML = svg(G.playing ? 'pause' : 'play', 30) + '<span class="ll-wname">' + (G.playing ? 'Pause' : 'Play') + '</span>';
     play.setAttribute('aria-label', G.playing ? 'Pause' : 'Play the moves');
+    inView();
   }
 
   // a stage of the lessons is Seen once its last part in this run has been played to the end
@@ -540,6 +589,8 @@ const SOLVE = (() => {
     let swallow = null; // the button whose own click to ignore, because its press already counted
     const zl = pg.querySelector('.ll-zl'),
       zr = pg.querySelector('.ll-zr');
+    // where the phone's own swipes start: the strip along the bottom (Home, the app switcher)
+    const EDGE = 40;
     const own = (el) => el.closest('a, input, .pk-seg, .pk-switch, [data-pop], .ll-backedge, .ll-speed-toggle');
     const ACTS = names.map((n) => '#' + pg.id + ' [data-act="' + n + '"]').join(', ');
     const clear = () => {
@@ -558,9 +609,13 @@ const SOLVE = (() => {
       if (b && !b.matches(ACTS)) return;
       const r = pg.getBoundingClientRect(),
         d = e.clientX - r.left < r.width / 2 ? -1 : 1;
+      const two = !!t; // two fingers down at once: a pinch, if the phone then takes them
       clear(); // a second finger takes over from the first, whose half mustn't stay lit
-      t = { id: e.pointerId, d, b, z: b ? null : d < 0 ? zl : zr, top: pg.scrollTop };
+      t = { id: e.pointerId, two, x: e.clientX, y: e.clientY, far: 0, d, b, z: b ? null : d < 0 ? zl : zr, top: pg.scrollTop };
       if (t.z) t.z.classList.add('ll-down');
+    });
+    pg.addEventListener('pointermove', (e) => {
+      if (t && e.pointerId === t.id) t.far = Math.max(t.far, Math.hypot(e.clientX - t.x, e.clientY - t.y));
     });
     pg.addEventListener('pointerup', (e) => {
       if (!t || e.pointerId !== t.id) return;
@@ -573,13 +628,17 @@ const SOLVE = (() => {
       }
       fire(tt);
     });
-    // the browser took the finger (it may be starting a scroll): count it unless the page really scrolled
+    // the browser took the finger (it may be starting a scroll): count it unless the page really scrolled. Not when it was
+    // the phone's: a swipe that went further than a sloppy tap, one from the bottom edge, a pinch or a drag while zoomed
+    // in, or the app going away. Counting those would leave the cube on screen a move ahead of yours (Q12)
     pg.addEventListener('pointercancel', (e) => {
       if (!t || e.pointerId !== t.id) return;
       const tt = t;
       clear();
+      const zoomed = window.visualViewport && window.visualViewport.scale > 1.01;
+      if (tt.two || zoomed || tt.far > SLOP || tt.y > window.innerHeight - EDGE) return;
       setTimeout(() => {
-        if (Math.abs(pg.scrollTop - tt.top) <= 2) fire(tt);
+        if (!document.hidden && Math.abs(pg.scrollTop - tt.top) <= 2) fire(tt);
       }, 120);
     });
     // a button's click after its press already counted is ignored; a click with no press (a keyboard) counts
@@ -658,7 +717,13 @@ const SOLVE = (() => {
       }
       if (act === 'check-last') checkLast();
     });
-    $('pgStep').addEventListener('pk:pop', () => stop());
+    $('pgStep').addEventListener('pk:pop', () => {
+      stop();
+      if (G.own) left = atEnd() || (!G.k && !G.j) ? null : { own: G.own, k: G.k, j: G.j };
+    });
+    $('pgStep').addEventListener('click', (ev) => {
+      if (ev.target.closest('[data-do="restart"]')) restart();
+    });
     $('pgStep').addEventListener('pk:change', (ev) => {
       if (!ev.target.closest('.ll-speeds')) return;
       SET.put('playSpeed', SPEEDS[ev.detail.index].id);
@@ -684,5 +749,5 @@ const SOLVE = (() => {
     });
   }
 
-  return { mount, openEnter, openLast, openLesson, showCase, push, bar, zones, tapZones, markStage, LESSON_OF, FACES, LL_AT, SPEEDS, speedNow, svg, G, E, L, go, say, spoken };
+  return { mount, openEnter, openLast, openLesson, showCase, push, settleInert, bar, zones, tapZones, markStage, LESSON_OF, FACES, LL_AT, SPEEDS, speedNow, svg, G, E, L, go, say, spoken };
 })();

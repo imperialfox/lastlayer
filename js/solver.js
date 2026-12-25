@@ -307,7 +307,15 @@ const SOLVER = (() => {
       }
       const best = cheapest(tries);
       if (best) run.step(best.moves, 'Holds the two matching edges at the back and right, then the Sune, R U R\' U R U2 R\', swaps the other two.', { alg: ALGS.foundation.lineUpEdges, times: 1 });
-      else run.step(ALGS.foundation.lineUpEdges, 'With only opposite edges matching, the Sune, R U R\' U R U2 R\', sets up two matching edges side by side.', { alg: ALGS.foundation.lineUpEdges, times: 1 });
+      else {
+        // the top is turned first when it has to be, so the two opposite edges really do match (Q12)
+        const pre = AUF.find((u) => {
+          const t = apply(s, u);
+          const ok = (n) => solvedPiece(t, at(n[0], 1, n[2]));
+          return (ok([0, 0, -1]) && ok([0, 0, 1])) || (ok([1, 0, 0]) && ok([-1, 0, 0]));
+        });
+        run.step((pre || '') + ' ' + ALGS.foundation.lineUpEdges, (pre ? 'Turns the top until two opposite edges match. The Sune, ' : 'With only opposite edges matching, the Sune, ') + 'R U R\' U R U2 R\', ' + (pre ? 'then ' : '') + 'sets up two matching edges side by side.', { alg: ALGS.foundation.lineUpEdges, times: 1 });
+      }
     }
   }
   const placedCorner = (s, sq) => sq.map((i) => s[i]).sort().join() === sq.map((i) => centreAt(s, NRM[i])).sort().join();
