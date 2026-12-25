@@ -20,6 +20,7 @@ The plan for version 1 is the Blueprint of 18 Dec 2026 (summarised in [HANDOFF.m
 | Q09 | Release: Backups and full check | Awaiting Render | Medium | none | Backup export and import, reset, the full check, Atlas states. 1.0.0. Needs Q01 to Q08 |
 | Q10 | Learn: Hands and moves | Shipped · 0.6.0 | Medium to heavy | [Algorithms, notation and hands](https://claude.ai/artifact/CkKh8ixcWKJ5xib9bz7HjJ) | LL-016 to LL-018: grip, one finger per move, notation, move drills, finger labels under every move. Needs Q05 |
 | Q11 | Learn: Algorithms tab | Shipped · 0.10.0 | Heavy | [Algorithms, notation and hands](https://claude.ai/artifact/CkKh8ixcWKJ5xib9bz7HjJ) | Every case in one place, with case pages. LL-019 and LL-020. Needs Q06 |
+| Q12 | App: Fixes from the 0.10.0 fault hunt | Approved — awaiting Build | Heavy | none | Faults 1 to 25 of [Lastlayer 0.10.0 faults](https://claude.ai/artifact/FeXX3uGJ9GDsXQnGsSQCVK). Needs Q11 |
 
 ## Release order
 
@@ -27,7 +28,9 @@ Build top to bottom; each still needs its own **render** and **build**. One line
 
 Ivan agreed this order on 23 Dec 2026 ("lets act on those already planned. im happy with the build order"). The warm-up now comes before the speed test. Each item is recorded and built in its own thread, once the one before has shipped.
 
-Nothing is waiting to be built. Q09, the 1.0.0 release, is next to **render**.
+1. Q12 — faults that mislead a learner, lose something or block a screen; needs Q11 (Ivan, 25 Dec 2026)
+
+Q09, the 1.0.0 release, is next to **render**.
 
 ## Decided
 

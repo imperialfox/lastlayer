@@ -400,6 +400,25 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 - **For your iPhone:** check the four tabs are easy to hit; open the T perm and follow Play with a cube in hand; set a case up on a solved cube; try one starting grip that isn't the home grip; mark a case Learning and find it in Practise.
 - **Left for later:** marks in backups (Q09).
 
+## Q12 · App: Fixes from the 0.10.0 fault hunt
+
+> **Render:** 25 Dec 2026, 17:57 · Ivan: "go ahead and implement it , render and build if needed", answering a list of 57 numbered faults whose recommended choice was 1 to 25 · scope: exactly as below.
+> **Build:** 25 Dec 2026, 17:57 · given in the same message.
+
+**Builder:** Claude · **Repo:** imperialfox/lastlayer, `main` at 0.10.0 · **Needs:** Q11 (shipped as 0.10.0) · **Effort guessed:** Heavy · **Version:** 0.10.1
+
+**Goal:** put right everything found in 0.10.0 that misleads a learner, loses something or blocks a screen.
+
+**Agreed:** faults 1 to 25 of [Lastlayer 0.10.0 faults](https://claude.ai/artifact/FeXX3uGJ9GDsXQnGsSQCVK) (private to Ivan), by its numbers:
+1. **Serious:** explanations, Settings and messages opening off the screen (1, 2); the L shape's holding words (3); a double tap on the timer pressing what's behind it (4); the tab bar and pickers from a keyboard (5).
+2. **Cube, solving and lessons:** case pages playing every repeat (6); carrying on a solve you left (7); unfinished lower layers on Just the last layer (8); the words for a flipped edge, twisted corner or swap (9); Line up edges (10); the current move in view on a small iPhone (11); lessons with every part (12); interrupted touches (13).
+3. **Warm-up, camera, data and offline:** a warm-up left open overnight (14); Know it on a case already Seen (15); the mirror's camera (16); two open tabs (17); other apps' offline copies (18); only Lastlayer's own page saved as the app (19).
+4. **Screens and accessibility:** Settings on its side (20); demonstrations with Reduce Motion (21); Enter your cube on a small iPhone and on its side (22); focus, headings and names (23); colour letters (24); zoom (25).
+
+**Out of scope:** faults 26 to 57; Suki's half of 18 (its own repo); any edit to the pinned parts kit (5 is fixed beside it).
+
+**Done when:** each fault has a test that fails on 0.10.0 where a test can show it, and the full suite passes on GitHub.
+
 ## Template
 
 Copy this into the new chat. Fill in what applies and delete what doesn't.
