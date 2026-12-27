@@ -460,6 +460,25 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 - **For your iPhone:** press Play on a guided step at Fast and see that it stays smooth; look at the cube in dark mode; check yellow, orange and red are easy to tell apart in your usual light; tap Full OLL on Learn.
 - **Left for later:** findings 60 to 67 and 73, and faults 26 to 57.
 
+## Q14 · App: Consistency fixes
+
+> **Render:** 27 Dec 2026, 18:54 · Ivan: "okay build all of them", after reviewing 48 numbered fixes · scope: exactly as below.
+> **Build:** 27 Dec 2026, 18:54 · given in the same message.
+
+**Builder:** Claude · **Repo:** imperialfox/lastlayer, `main` at 0.11.0 · **Needs:** Q13 (shipped as 0.11.0) · **Effort guessed:** Heavy · **Version:** 0.12.0
+
+**Goal:** the same thing is named, drawn, worded and behaves the same way everywhere in the app.
+
+**Agreed:** all 48 fixes on [Lastlayer inconsistencies](https://claude.ai/artifact/DDUBTb7fRsU2degLvexoaH) (private to Ivan), by its numbers, which carry on from the look review:
+1. **Worth fixing first:** 31, 74 to 80.
+2. **How things behave:** 26, 28, 33, 49, 81 to 84, 102.
+3. **What it says:** 32, 37, 57, 85 to 96, 103, 104, 107. 93 also covers fault 35.
+4. **How it looks:** 60, 61, 63, 65, 67, 73 (the grip picture's plastic only), 97 to 101, 105, 106.
+
+**Out of scope:** 62, 64 and 66, left as they are; faults 27, 29, 30, 34, 36 and 38 to 56 except 49; any edit to the pinned parts kit.
+
+**Done when:** the behaviour fixes each have a test, and the full suite passes on GitHub.
+
 ## Template
 
 Copy this into the new chat. Fill in what applies and delete what doesn't.
