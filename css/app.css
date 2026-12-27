@@ -211,6 +211,7 @@ body {
 }
 /* a page or sheet takes the focus when it opens, for VoiceOver and keyboards; it isn't a control, so it has no ring */
 .ll-push:focus,
+.ll-title:focus,
 #layer [role='dialog']:focus {
   outline: none;
 }
@@ -272,7 +273,23 @@ body {
    From prototype 1.3's screens B, C and D. The pages are the kit's pushed pages (10), held over the whole screen in
    #pages; the tab bar fades aside while one is open (--dur-fade, as in the prototype). */
 :root {
-  --ll-core: #1c1c1e; /* the cube's plastic between the stickers */
+  --ll-core: #1c1c1e; /* black plastic in the flat pictures, and the colour letters */
+  /* the 3D cube (D52): its plastic, the card behind it, the shine and edges of a square, and the shadow under it */
+  --ll-plastic: #17171a;
+  --ll-stage-bg: var(--surface);
+  --ll-shine: rgba(255, 255, 255, 0.2);
+  --ll-edge-light: rgba(255, 255, 255, 0.45);
+  --ll-edge-dark: rgba(0, 0, 0, 0.22);
+  --ll-ground: rgba(0, 0, 0, 0.34);
+  --ll-shadow-ink: #000;
+}
+/* in the dark the plastic is blacker than the card, and the card is a little lighter behind the cube */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ll-plastic: #0a0a0c;
+    --ll-spot: #3a3a3e;
+    --ll-stage-bg: radial-gradient(90% 80% at 50% 42%, var(--ll-spot), var(--surface));
+  }
 }
 .ll-pages {
   position: fixed;
@@ -374,14 +391,14 @@ body {
 }
 
 /* the cube's colours on squares, stickers and the small net: data-c is a colour letter, n not filled in */
-:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button, .ll-edge-cue)[data-c='n'] { background: var(--fill); }
-:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button, .ll-edge-cue)[data-c='x'] { background: var(--sep); }
-:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button, .ll-edge-cue)[data-c='y'] { background: var(--ll-y); }
-:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button, .ll-edge-cue)[data-c='w'] { background: var(--ll-w); }
-:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button, .ll-edge-cue)[data-c='r'] { background: var(--ll-r); }
-:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button, .ll-edge-cue)[data-c='o'] { background: var(--ll-o); }
-:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button, .ll-edge-cue)[data-c='g'] { background: var(--ll-g); }
-:is(.ll-sq, .ll-sticker, .ll-netface i, .ll-pal button, .ll-edge-cue)[data-c='b'] { background: var(--ll-b); }
+:is(.ll-sq, .ll-netface i, .ll-pal button, .ll-edge-cue)[data-c='n'] { background: var(--fill); }
+:is(.ll-sq, .ll-netface i, .ll-pal button, .ll-edge-cue)[data-c='x'] { background: var(--sep); }
+:is(.ll-sq, .ll-netface i, .ll-pal button, .ll-edge-cue)[data-c='y'] { background: var(--ll-y); }
+:is(.ll-sq, .ll-netface i, .ll-pal button, .ll-edge-cue)[data-c='w'] { background: var(--ll-w); }
+:is(.ll-sq, .ll-netface i, .ll-pal button, .ll-edge-cue)[data-c='r'] { background: var(--ll-r); }
+:is(.ll-sq, .ll-netface i, .ll-pal button, .ll-edge-cue)[data-c='o'] { background: var(--ll-o); }
+:is(.ll-sq, .ll-netface i, .ll-pal button, .ll-edge-cue)[data-c='g'] { background: var(--ll-g); }
+:is(.ll-sq, .ll-netface i, .ll-pal button, .ll-edge-cue)[data-c='b'] { background: var(--ll-b); }
 
 /* which way round the face is: a thin bar on each side in the colour of the centre next to it (0.5.1) */
 .ll-face-frame {
@@ -472,6 +489,9 @@ body {
   font-style: normal;
   text-transform: uppercase;
   color: var(--ll-core);
+}
+.ll-letters .ll-sticker::before {
+  z-index: 1;
 }
 .ll-p-letter {
   display: none;
@@ -613,7 +633,7 @@ body {
   position: relative;
   height: 250px;
   border-radius: var(--r-large);
-  background: var(--surface);
+  background: var(--ll-stage-bg);
   overflow: hidden;
 }
 /* the cube's holder: it stays still when a half is tapped (0.5.1, Ivan: the 4 pt lean of D19 was distracting) */
@@ -627,10 +647,25 @@ body {
 .ll-scene {
   width: 200px;
   height: 200px;
+  position: relative;
   perspective: 760px;
+  perspective-origin: 50% 91px; /* moved up with the cube, so it looks the same */
+}
+/* a soft shadow on the ground under the cube. It stays still while a layer turns */
+.ll-scene::before {
+  content: '';
+  position: absolute;
+  left: 22px;
+  top: 163px;
+  width: 160px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--ll-ground);
+  filter: blur(13px);
 }
 .ll-cube {
   position: relative;
+  top: -9px; /* tipped forward, it would sit low and lose its bottom corner (D52) */
   width: 200px;
   height: 200px;
   transform-style: preserve-3d;
@@ -642,10 +677,10 @@ body {
   transform-style: preserve-3d;
 }
 .ll-piece {
-  left: 78px;
-  top: 78px;
-  width: 44px;
-  height: 44px;
+  left: 77px;
+  top: 77px;
+  width: 46px;
+  height: 46px;
 }
 .ll-turn {
   left: 0;
@@ -656,13 +691,35 @@ body {
 .ll-side {
   position: absolute;
   inset: 0;
-  border-radius: 7px;
-  background: var(--ll-core);
+  border-radius: 3px;
+  background: var(--ll-plastic);
   backface-visibility: hidden;
 }
-.ll-sticker {
-  box-shadow: inset 0 0 0 2.5px var(--ll-core);
+/* a square: its colour with a slight shine and a lit top edge, set into the plastic (D52) */
+.ll-sticker::after,
+.ll-shade {
+  content: '';
+  position: absolute;
+  inset: 2.5px;
+  border-radius: 7px;
 }
+.ll-sticker::after {
+  background: linear-gradient(150deg, var(--ll-shine), transparent 55%), var(--ll-colour);
+  box-shadow: inset 0 0.75px 0.5px var(--ll-edge-light), inset 0 -0.75px 0.75px var(--ll-edge-dark);
+}
+/* the light: how dark each square is comes from cube3d.js. It and the colour letter sit over the colour */
+.ll-shade {
+  z-index: 1;
+  background: var(--ll-shadow-ink);
+  opacity: 0;
+}
+.ll-sticker[data-c='n'] { --ll-colour: var(--fg3); } /* its piece doesn't matter to the case yet: grey */
+.ll-sticker[data-c='y'] { --ll-colour: var(--ll-y); }
+.ll-sticker[data-c='w'] { --ll-colour: var(--ll-w); }
+.ll-sticker[data-c='r'] { --ll-colour: var(--ll-r); }
+.ll-sticker[data-c='o'] { --ll-colour: var(--ll-o); }
+.ll-sticker[data-c='g'] { --ll-colour: var(--ll-g); }
+.ll-sticker[data-c='b'] { --ll-colour: var(--ll-b); }
 .ll-moves {
   display: flex;
   flex-wrap: wrap;
@@ -922,7 +979,7 @@ body {
   top: calc(60px + var(--sat));
   z-index: 3;
   border-radius: var(--r-card);
-  background: var(--surface);
+  background: var(--ll-stage-bg);
   box-shadow: var(--shadow-floating);
 }
 .ll-pin.ll-pinned::before {
@@ -941,7 +998,7 @@ body {
   z-index: -1;
   inset: 0;
   border-radius: inherit;
-  background: var(--surface);
+  background: var(--ll-stage-bg);
 }
 .ll-demo-cube {
   display: flex;
@@ -1132,11 +1189,6 @@ a.pk-row {
 #pgWarm .ll-sub[hidden] {
   display: none;
 }
-/* a square whose piece doesn't matter to the case yet: grey plastic, a little lighter than the cube's own */
-#pgWarm .ll-sticker[data-c='n'],
-#pgAlg .ll-sticker[data-c='n'] {
-  background: var(--fg3);
-}
 /* ===== Speed test (LL-012), Timer (LL-013), Results (LL-014) and Your time, Q07 ===== */
 .ll-num {
   font-size: 28px;
@@ -1314,9 +1366,6 @@ a.pk-row {
 .ll-casehead .ll-flush {
   margin: 0;
 }
-#pgAlg .ll-stage {
-  height: 220px;
-}
 .ll-card .ll-moves {
   font-size: 20px;
 }
@@ -1473,6 +1522,12 @@ a.pk-row {
     display: none;
   }
   /* a case on the Algorithms tab: its cube stays on the left, everything else beside it (Q11, as D45) */
+  #pgAlg .ll-stage {
+    height: 220px; /* so the cube and Play fit on the screen together */
+  }
+  #pgAlg .ll-stage .ll-scene {
+    transform: scale(0.94);
+  }
   #pgAlg .ll-pushbody {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1525,6 +1580,12 @@ a.pk-row {
   }
 }
 @media (orientation: portrait) and (max-height: 700px) {
+  #pgAlg .ll-stage {
+    height: 220px; /* so the cube and Play fit on the screen together */
+  }
+  #pgAlg .ll-stage .ll-scene {
+    transform: scale(0.94);
+  }
   /* Enter your cube: the squares, the palette and Next face on one small screen (Q12) */
   #pgEnter .ll-face-big {
     grid-template-columns: repeat(3, 62px);

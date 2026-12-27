@@ -449,6 +449,17 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 
 **Done when:** each has a test where a test can show it, and the full suite passes on GitHub.
 
+### Debrief
+
+- **How it was built:** the 3D cube is still CSS, in `js/cube3d.js` and `css/app.css`. Decisions D52 (the cube's look) and D53 (Full OLL and Full PLL).
+- **Case page height (68):** as tall as the other cards on most iPhones. On a small iPhone or on its side it stays at 220 with a slightly smaller cube, so the cube and Play still fit on the screen together.
+- **Light (70)** darkens a square by 11% at most. During a turn only opacity changes, which is the lightest thing for an iPhone to animate.
+- **Full OLL and Full PLL (59)** open the Algorithms tab with every case showing. They aren't lessons, so they're never marked Seen. Faster F2L and Look ahead still say they come later.
+- **Screens changed:** LL-001, LL-002, LL-003, LL-009, LL-015 to LL-020.
+- **Tests:** new `test_look.py`. Full suite in Chromium locally; WebKit on GitHub.
+- **For your iPhone:** press Play on a guided step at Fast and see that it stays smooth; look at the cube in dark mode; check yellow, orange and red are easy to tell apart in your usual light; tap Full OLL on Learn.
+- **Left for later:** findings 60 to 67 and 73, and faults 26 to 57.
+
 ## Template
 
 Copy this into the new chat. Fill in what applies and delete what doesn't.

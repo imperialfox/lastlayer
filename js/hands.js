@@ -132,7 +132,7 @@ const HANDS = (() => {
       '</div></div>' +
       '<div class="ll-head" role="heading" aria-level="2">Your cube</div>' +
       '<p class="ll-sub ll-inset" data-name="cube-note">A stiff cube makes you grip hard, and that habit is difficult to undo. A loose, magnetic speed cube turns with your fingertips alone.</p>' +
-      '<div class="pk-list"><a class="pk-row" href="' + VIDEO + '" target="_blank" rel="noopener noreferrer" data-name="video-link"><span class="pk-row-text">Watch finger tricks online<small>J Perm\'s video page. Needs a connection.</small></span><span class="pk-chev" aria-hidden="true"></span></a></div>' +
+      '<div class="pk-list"><a class="pk-row" href="' + VIDEO + '" target="_blank" rel="noopener noreferrer" data-name="video-link"><span class="pk-row-text">Watch finger tricks online<small>J Perm\'s video page. Needs a connection.</small></span>' + chev() + '</a></div>' +
       '<div class="ll-head" role="heading" aria-level="2">Next</div>' +
       '<div class="ll-grid">' + door('notation', 'letters', 'Notation', 'What each letter means') + door('drills', 'repeat', 'Move drills', 'Two short drills') + '</div>' +
       '<button class="pk-btn pk-cta pk-solid pk-press-solid ll-cta" data-do="done" data-name="done-button">Done</button>';

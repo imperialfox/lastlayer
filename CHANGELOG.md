@@ -2,6 +2,17 @@
 
 All notable changes to Lastlayer, newest first. Version numbers follow **major.minor.patch**: major = redesign, minor = features (each queue item takes the next minor version), patch = fixes. Each version's headline ends with its queue ID, and its **Screens** line lists every screen it changed by ID, or says none.
 
+## 0.11.0 · 27 Dec 2026
+*A more solid cube, and two places that misled (Q13)*
+
+- The 3D cube looks solid. Its pieces touch, soft light falls on it from above, each square has a slight shine, and there's a shadow underneath. The light moves with the layer as it turns.
+- The cube sits in the middle of its card everywhere. On a case in Algorithms its bottom corner was cut off.
+- In dark mode the cube's black plastic stands out from the card behind it.
+- Full OLL and Full PLL on Learn open their cases on the Algorithms tab. They used to say they were coming later.
+- Where you start and Levels in Settings, and the finger tricks link, have the arrow that shows they open something.
+
+Screens: LL-001, LL-002, LL-003, LL-009, LL-015, LL-016, LL-017, LL-018, LL-019, LL-020
+
 ## 0.10.1 · 25 Dec 2026
 *Fixes from a full check of the app (Q12)*
 

@@ -48,6 +48,13 @@ const LIBRARY = (() => {
     Parts.refresh();
   }
 
+  // the tab at one set with every case showing: Learn's Full OLL and Full PLL open it (D53)
+  function showSet(id) {
+    A.set = id;
+    A.filter = 'all';
+    draw();
+  }
+
   // ---------- LL-020 · Case ----------
   // l: the case's line in its set, at: how many of its moves are done, run: goes up to stop a Play that's still going
   const C = { l: null, alg: '', moves: [], grip: null, at: 0, playing: false, run: 0, view: null };
@@ -217,5 +224,5 @@ const LIBRARY = (() => {
     });
   }
 
-  return { mount, draw, open, A, C };
+  return { mount, draw, showSet, open, A, C };
 })();

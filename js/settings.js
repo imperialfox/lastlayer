@@ -60,8 +60,8 @@ function openSettings() {
       '<div class="pk-list">' +
       '<button class="pk-row" data-name="start-row" data-act="start"><span class="pk-row-text">Where you start</span><span class="pk-row-value">' +
       esc(st ? st.short : 'Not chosen') +
-      '</span><span class="pk-chev" aria-hidden="true"></span></button>' +
-      '<button class="pk-row" data-name="levels-row" data-act="levels"><span class="pk-row-text">Levels</span><span class="pk-chev" aria-hidden="true"></span></button>' +
+      '</span>' + chev() + '</button>' +
+      '<button class="pk-row" data-name="levels-row" data-act="levels"><span class="pk-row-text">Levels</span>' + chev() + '</button>' +
       '</div>' +
       '<div class="pk-section-foot">Where you start is your answer to "Can you solve a cube?"</div>' +
       '<div class="pk-section-head" role="heading" aria-level="2">Moves</div>' +

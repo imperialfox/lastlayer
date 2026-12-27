@@ -36,6 +36,9 @@ const icon = (n, s) =>
 const FACE_COL = { W: 'w', Y: 'y', G: 'g', B: 'b', R: 'r', O: 'o' };
 const facePic = (pic) => '<span class="ll-face" aria-hidden="true">' + [...pic].map((k) => '<i class="ll-c-' + (FACE_COL[k] || 'n') + '"></i>').join('') + '</span>';
 
+// the arrow on a row that opens something (Q13). The kit's .pk-chev is an empty box: the app draws the arrow in it
+const chev = () => '<span class="pk-chev" aria-hidden="true">' + SOLVE.svg('chevR', 18) + '</span>';
+
 const TABS = [
   { key: 'home', label: 'Solve', icon: 'cube', page: 'pgHome' },
   { key: 'learn', label: 'Learn', icon: 'book', page: 'pgLearn' },
@@ -60,8 +63,11 @@ function startHere(level) {
   return s ? s.id : null;
 }
 
+// still to come: a stage of a later level, unless its cases are already a set on Algorithms (D53)
+const isSoon = (L, s) => !!L.soon && !s.set;
+
 function widget(L, s, here) {
-  const sub = L.soon ? 'Coming in a later version' : seenIds().has(s.id) ? 'Seen' : s.id === here ? 'Start here' : s.count || '–';
+  const sub = isSoon(L, s) ? 'Coming in a later version' : seenIds().has(s.id) ? 'Seen' : s.id === here ? 'Start here' : s.count || '–';
   return (
     '<div class="pk-row pk-tap pk-hold ll-widget' + (s.id === here ? ' ll-here' : '') + '" role="button" tabindex="0" data-stage="' + s.id + '" data-name="stage-widget" aria-label="' + esc(s.name + ', ' + sub) + '">' +
     (s.icon ? '<span class="ll-wicon">' + icon(s.icon, 40) + '</span>' : facePic(s.pic)) +
@@ -123,9 +129,23 @@ function drawLearn() {
 function showTab(key) {
   U.tab = TABS.some((t) => t.key === key) ? key : 'home';
   TABS.forEach((t) => ($(t.page).hidden = t.key !== U.tab));
-  document.querySelectorAll('#dock .pk-tab').forEach((b, i) => (TABS[i].key === U.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+  document.querySelectorAll('#dock .pk-tab').forEach((b, i) => {
+    const on = TABS[i].key === U.tab;
+    b.classList.toggle('on', on); // the kit has done this for a tapped tab; not for one opened from a page (openSet)
+    if (on) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
   window.scrollTo(0, 0);
   Parts.refresh();
+}
+
+// Full OLL and Full PLL (D53): the Algorithms tab at that set, with the focus on its title for a keyboard or VoiceOver
+function openSet(id) {
+  LIBRARY.showSet(id);
+  showTab('algs');
+  const h = $('pgAlgs').querySelector('h1');
+  h.tabIndex = -1;
+  h.focus({ preventScroll: true });
 }
 
 // every tab again from the saved data, leaving the tab, its scroll and any open page as they are
@@ -166,7 +186,6 @@ function render() {
     LIBRARY.mount();
   }
   redraw();
-  document.querySelectorAll('#dock .pk-tab').forEach((b, i) => b.classList.toggle('on', TABS[i].key === U.tab));
   showTab(U.tab);
   if (!SET.start() && !document.querySelector('[data-screen="LL-005"]')) firstOpen(false);
 }
@@ -202,8 +221,10 @@ function wire() {
     if (b.dataset.act === 'test') return SPEED.open();
     if (b.dataset.set) return PRACTISE.open(b.dataset.set);
     const f = stageOf(b.dataset.stage);
-    if (f && f.L.soon) Parts.toast(SOON.later);
-    else if (f) SOLVE.openLesson(f.s.id);
+    if (!f) return;
+    if (f.s.set) openSet(f.s.set);
+    else if (isSoon(f.L, f.s)) Parts.toast(SOON.later);
+    else SOLVE.openLesson(f.s.id);
   });
   app.addEventListener('keydown', (ev) => {
     const w = ev.target.closest && ev.target.closest('.ll-widget, .ll-wide-widget');

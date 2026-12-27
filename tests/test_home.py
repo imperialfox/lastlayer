@@ -72,8 +72,8 @@ def run(b, t):
     t.ok(len(heads) == 3 and not any('EXPERT' in h.upper() for h in heads), f'Learn has three levels and no Expert ({heads})')
     t.ok('Expert' not in pg.evaluate("document.getElementById('app').innerText"), 'Expert isn’t mentioned outside Settings (D08)')
     adv = pg.evaluate("[...document.querySelectorAll('#pgLearn [data-level=advanced] .ll-wsub')].map(e=>e.innerText)")
-    t.ok(set(adv) == {'Coming in a later version'}, 'Advanced widgets say they come in a later version')
-    pg.click('#pgLearn [data-level=advanced] .ll-widget >> nth=0')
+    t.ok(adv == ['57 cases', '21 cases', 'Coming in a later version', 'Coming in a later version'], f'Full OLL and Full PLL show their cases, and the other Advanced widgets say they come later (D53, {adv})')
+    pg.click('#pgLearn [data-level=advanced] .ll-widget >> nth=2')
     t.ok('later version' in toast(pg), 'and say so when tapped')
     pg.evaluate("Parts.closeAll()")
 
