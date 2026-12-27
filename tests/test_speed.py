@@ -158,7 +158,7 @@ def run(b, t):
         later(pg, m); tap(pg); hints.append(timer('timer-hint').inner_text())
     t.ok(hints == ['Tap when the cross is done', 'Tap when two layers are done', 'Tap when the top is all yellow', 'Tap anywhere to stop'], f'the timer asks for each stage ({hints})')
     marks = timer('splits').locator('span').all_inner_texts()
-    t.ok(len(marks) == 3 and marks[0].startswith('Cross 15.') and marks[2].startswith('Yellow top 1:27.'), f'and lists them ({marks})')
+    t.ok(len(marks) == 3 and marks[0].startswith('Cross 15.') and marks[2].startswith('2-look OLL 1:27.'), f'and lists them ({marks})')
     later(pg, 13000); tap(pg)
     for _ in range(4): solve(pg, 100000, (15000, 60000, 87000))
     t.ok([part(n).inner_text().split('\n')[1] for n in ('start-tile', 'now-tile')] == ['2:14', '1:40'], 'the second test shows Start and Now')

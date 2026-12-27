@@ -41,16 +41,16 @@ const CASES = (() => {
   }
   const f2lGroup = (c) => {
     const p = pair(c);
-    if (ALGS.f2l.find((x) => x.id === c.id).alg.replace(/^U[2']? /, '').split(' ').length === 3) return 'Basic';
+    if (ALGS.f2l.find((x) => x.id === c.id).alg.replace(/^U[2']? /, '').split(' ').length === 3) return 'Shortest';
     if (p.up) return p.inTop ? (p.white < 9 ? 'Corner facing up, edge in top' : 'Corner and edge in top') : 'Corner in top, edge in middle';
     return p.inTop ? 'Corner in bottom, edge in top' : 'Corner in bottom, edge in middle';
   };
-  const F2L_GROUPS = ['Basic', 'Corner and edge in top', 'Corner facing up, edge in top', 'Corner in top, edge in middle', 'Corner in bottom, edge in top', 'Corner in bottom, edge in middle'];
+  const F2L_GROUPS = ['Shortest', 'Corner and edge in top', 'Corner facing up, edge in top', 'Corner in top, edge in middle', 'Corner in bottom, edge in top', 'Corner in bottom, edge in middle'];
 
   /* the learning orders. OLL: the 2-look cases first, then shape by shape, the hardest last. PLL: the most common and
      shortest first, mirror pairs together */
   const OLL_GROUPS = ['Crosses', 'Ts', 'Ps', 'Fish', 'Squares', 'Small lightning', 'Ws', 'Cs', 'Small Ls', 'Lines', 'Knights', 'Big lightning', 'Awkward', 'All corners', 'Dots'];
-  const PLL_ORDER = ['T', 'Ua', 'Ub', 'H', 'Z', 'Aa', 'Ab', 'Jb', 'Ja', 'Y', 'F', 'Ra', 'Rb', 'V', 'E', 'Na', 'Nb', 'Ga', 'Gb', 'Gc', 'Gd'];
+  const PLL_ORDER = ['T', 'Ua', 'Ub', 'H', 'Z', 'Aa', 'Ab', 'Jb', 'Ja', 'Y', 'F', 'Ra', 'Rb', 'V', 'E', 'Na', 'Nb', 'Ga', 'Gc', 'Gb', 'Gd'];
   const PLL_GROUPS = ['Edges only', 'Corners only', 'Edges and corners'];
 
   // one line of a set: { c: the case, title, nick, group, kind: which list it's in, order: its place in learning order }
@@ -59,7 +59,7 @@ const CASES = (() => {
   const full = (c, kind) => TWO[c.same] || { id: c.id, name: kind === 'oll' ? 'OLL ' + c.n + ' · ' + c.shape : c.n + ' perm', alg: c.alg, kind: kind === 'oll' ? 'face' : 'all' };
   const SETS = [
     {
-      id: 'foundation', name: 'Foundation', short: 'Basic',
+      id: 'foundation', name: 'Beginner', short: 'Beginner',
       lines: [
         ...WARMUP.OWN['foundation.cross'].map(of('White cross')),
         ...WARMUP.OWN['foundation.corners'].map(of('White corners')),
@@ -83,13 +83,18 @@ const CASES = (() => {
   const ALL = {};
   SETS.forEach((s) => s.lines.forEach((l) => (ALL[l.c.id] = ALL[l.c.id] || l.c)));
   const caseOf = (id) => (Object.hasOwn(ALL, id) ? ALL[id] : null);
+  // a case's name among all the others: the 2-look top faces by their OLL number too, like the rest of OLL
+  const nameOf = (c) => {
+    const f = ALGS.ollFull.find((x) => x.same === c.id);
+    return f ? 'OLL ' + f.n + ' · ' + f.shape : c.name;
+  };
   const lineOf = (set, id) => setOf(set).lines.find((l) => l.c.id === id) || null;
 
   // a set's lines in groups [[heading, lines]], after a filter; sort: 'group', 'order' (learning order) or 'number'
   function groups(set, sort, keep) {
     const lines = setOf(set).lines.filter(keep || (() => true));
     if (!lines.length) return [];
-    if (sort === 'order') return [[set === 'pll' ? 'Most common first, mirror pairs together' : '2-look cases first, hardest shapes last', lines.slice().sort((a, b) => a.order - b.order)]];
+    if (sort === 'order') return [[set === 'pll' ? 'Suggested order, mirror pairs together' : '2-look cases first, hardest shapes last', lines.slice().sort((a, b) => a.order - b.order)]];
     if (sort === 'number') return [[set === 'pll' ? 'By letter' : 'By number', lines.slice().sort((a, b) => (set === 'pll' ? (a.title < b.title ? -1 : 1) : a.n - b.n))]];
     const names = set === 'oll' ? OLL_GROUPS : set === 'pll' ? PLL_GROUPS : [...new Set(lines.map((l) => l.group))];
     return names.map((g) => [g, lines.filter((l) => l.group === g)]).filter((g) => g[1].length);
@@ -296,5 +301,5 @@ const CASES = (() => {
     return { start, regrips };
   }
 
-  return { SETS, ALL, MARKS, setOf, caseOf, lineOf, groups, markOf, setMark, marked, picture, cube, setup, spot, odds, family, mirror, grip, inv, key, GROUPS: { oll: OLL_GROUPS, pll: PLL_GROUPS, f2l: F2L_GROUPS } };
+  return { SETS, ALL, MARKS, setOf, caseOf, nameOf, lineOf, groups, markOf, setMark, marked, picture, cube, setup, spot, odds, family, mirror, grip, inv, key, GROUPS: { oll: OLL_GROUPS, pll: PLL_GROUPS, f2l: F2L_GROUPS } };
 })();

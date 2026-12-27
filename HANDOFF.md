@@ -462,7 +462,7 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 
 ## Q14 · App: Consistency fixes
 
-> **Render:** 27 Dec 2026, 18:54 · Ivan: "okay build all of them", after reviewing 48 numbered fixes · scope: exactly as below.
+> **Render:** 27 Dec 2026, 18:54 · Ivan: "okay build all of them", then "render", after reviewing 48 numbered fixes · scope: exactly as below.
 > **Build:** 27 Dec 2026, 18:54 · given in the same message.
 
 **Builder:** Claude · **Repo:** imperialfox/lastlayer, `main` at 0.11.0 · **Needs:** Q13 (shipped as 0.11.0) · **Effort guessed:** Heavy · **Version:** 0.12.0
@@ -475,9 +475,20 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 3. **What it says:** 32, 37, 57, 85 to 96, 103, 104, 107. 93 also covers fault 35.
 4. **How it looks:** 60, 61, 63, 65, 67, 73 (the grip picture's plastic only), 97 to 101, 105, 106.
 
-**Out of scope:** 62, 64 and 66, left as they are; faults 27, 29, 30, 34, 36 and 38 to 56 except 49; any edit to the pinned parts kit.
+**Out of scope:** 62, 64 and 66, left as they are; faults 27, 29, 30, 34, 36 and 38 to 48 and 50 to 56; any edit to the pinned parts kit.
 
 **Done when:** the behaviour fixes each have a test, and the full suite passes on GitHub.
+
+### Debrief
+
+- **How it was built:** each fix changes the side that was out of step, in the file that had it. Nothing new is saved. Decisions D54 to D59.
+- **OLL 57 (37)** is called Mummy, one of the names the Speedsolving wiki lists for it. OLL 28 keeps Stealth.
+- **Foundation "finished" (81):** when a level counts as finished is unchanged. Only the words differ while earlier lessons are left.
+- **Left-aligned words (100):** the warm-up changed, not the other two pages, because long centred text is harder to read.
+- **Screens changed:** all of them, LL-001 to LL-020.
+- **Tests:** new `test_same.py`; words changed in `test_algs.py`, `test_home.py`, `test_solve.py` and `test_speed.py`. Full suite in Chromium locally; WebKit on GitHub.
+- **For your iPhone:** press Play on a guided step, go to the Home Screen and come back; finish a speed test, do the suggested lesson and press Done; change Play speed on an algorithm; look at Practise's grey squares in dark mode; turn the phone on its side in Move drills.
+- **Left for later:** 62, 64 and 66, and faults 27, 29, 30, 34, 36, 38 to 48 and 50 to 56.
 
 ## Template
 

@@ -51,8 +51,8 @@ def run(b, t):
     t.ok(sum(groups) == 41 and groups[0] == 4 and len(groups) == 6, f'in six groups, four of them Basic ({groups})')
 
     # how to spot it: never the same words for two cases of a set (the prototype had Ga and Ra alike)
-    r = pg.evaluate("CASES.SETS.slice(1).map(s=>s.lines.length-new Set(s.lines.map(l=>CASES.spot(l.c))).size)")
-    t.ok(r == [0, 0, 0, 0], f'every case has its own words for spotting it ({r})')
+    r = pg.evaluate("CASES.SETS.map(s=>s.lines.length-new Set(s.lines.map(l=>CASES.spot(l.c))).size)")
+    t.ok(r == [0, 0, 0, 0, 0], f'every case has its own words for spotting it ({r})')
     say = lambda s, i: pg.evaluate("([s,i])=>CASES.spot(CASES.lineOf(s,i).c)", [s, i])
     t.ok('headlights on the left' in say('pll', 'full-pll-t').lower().replace('(two matching corners) ', ''), f'the T perm has headlights on the left ({say("pll", "full-pll-t")})')
     t.ok('the front left corner' in say('oll', 'oll-sune'), f'Sune is held with its yellow corner at the front left ({say("oll", "oll-sune")})')
@@ -82,7 +82,7 @@ def run(b, t):
     on = lambda name: pg.evaluate("n=>document.querySelector(`#pgAlgs [data-name=\"${n}\"] button.on`)?.textContent", name)
     rows = lambda: pg.locator('#pgAlgs [data-name="case-row"]').count()
     t.ok(on('set-picker') == '2-look' and rows() == 15, f'it starts on the set for your level ({on("set-picker")}, {rows()})')
-    for i, (name, count) in enumerate((('Basic', 12), ('2-look', 15), ('F2L', 41), ('OLL', 57), ('PLL', 21))):
+    for i, (name, count) in enumerate((('Beginner', 12), ('2-look', 15), ('F2L', 41), ('OLL', 57), ('PLL', 21))):
         pg.click(f'#pgAlgs [data-name="set-picker"] button >> nth={i}')
         pg.wait_for_function("n=>document.querySelector('#pgAlgs [data-name=\"set-picker\"] button.on').textContent===n", arg=name)
         t.ok(rows() == count and not pg.evaluate(BAD_TEXT), f'{name} lists {count} cases ({rows()})')

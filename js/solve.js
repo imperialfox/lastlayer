@@ -90,6 +90,12 @@ const SOLVE = (() => {
   ];
   const speedNow = () => SPEEDS.find((x) => x.id === D.settings.playSpeed) || SPEEDS[2];
 
+  // Play's speed, folded into one small button until tapped (Ivan, 20 Dec 2026: cleaner): under Play here and on a case
+  const speedBox = (id) =>
+    '<div class="ll-speed"><button class="pk-btn pk-glass pk-press ll-speed-toggle" data-name="speed-button" aria-expanded="false" aria-controls="' + id + '"></button>' +
+    '<div class="pk-seg ll-speeds" id="' + id + '" data-name="speed-picker" role="group" aria-label="Play speed" hidden><span class="pk-seg-ind"></span>' +
+    SPEEDS.map((x) => '<button data-speed="' + x.id + '">' + x.name + '</button>').join('') + '</div></div>';
+
   // ---------- the pages ----------
   let pages = null;
   function mount() {
@@ -136,14 +142,10 @@ const SOLVE = (() => {
       '<div class="ll-spacer"></div>' +
       '<button class="pk-btn pk-cta pk-solid pk-press-solid ll-cta" data-act="next" data-name="next-move-button">Next move</button>' +
       '<div class="ll-transport">' +
-      '<button class="pk-row pk-tap" data-act="back" data-name="back-tile" aria-label="Previous move">' + svg('back', 30) + '<span class="ll-wname">Back</span></button>' +
+      '<button class="pk-row pk-tap" data-act="back" data-name="back-tile" aria-label="Previous move">' + svg('back', 26) + '<span class="ll-wname">Back</span></button>' +
       '<button class="pk-row pk-tap" data-act="play" data-name="play-tile"></button>' +
       '</div>' +
-      // Play's speed, folded into one small button until tapped (Ivan, 20 Dec 2026: cleaner)
-      '<div class="ll-speed"><button class="pk-btn pk-glass pk-press ll-speed-toggle" data-name="speed-button" aria-expanded="false" aria-controls="llSpeeds"></button>' +
-      '<div class="pk-seg ll-speeds" id="llSpeeds" data-name="speed-picker" role="group" aria-label="Play speed" hidden><span class="pk-seg-ind"></span>' +
-      SPEEDS.map((x) => '<button data-speed="' + x.id + '">' + x.name + '</button>').join('') +
-      '</div></div>' +
+      speedBox('llSpeeds') +
       '</div></section>';
     document.body.appendChild(pages);
     SCR.mark($('pgEnter'), 'enter');
@@ -228,7 +230,7 @@ const SOLVE = (() => {
       .map((k, i) => {
         const fixed = i === 4,
           wrong = E.wrong === i;
-        return '<button class="ll-sq' + (fixed ? ' ll-fixed' : '') + (wrong ? ' ll-wrong' : '') + '" data-i="' + i + '" data-c="' + dc(k) + '" aria-label="' + (fixed ? 'Centre, ' + CUBE.COLOURS[k] : 'Square ' + (i + 1) + ', ' + (CUBE.COLOURS[k] || 'empty')) + '"' + (fixed ? ' aria-disabled="true"' : '') + '></button>';
+        return '<button class="ll-sq' + (fixed ? ' ll-fixed' : '') + (wrong ? ' ll-wrong' : '') + '" data-i="' + i + '" data-c="' + dc(k) + '" aria-label="' + (fixed ? 'Centre, ' + CUBE.COLOURS[k] : cap(CUBE_CHECK.where(i).split(' on ')[0].slice(4)) + ', ' + (CUBE.COLOURS[k] || 'empty')) + '"' + (fixed ? ' aria-disabled="true"' : '') + '></button>';
       })
       .join('');
     redraw(pg.querySelector('[data-name="face-squares"]'), squares);
@@ -248,6 +250,8 @@ const SOLVE = (() => {
     drawEnter();
     push('pgEnter');
   }
+  // the check says "the right face"; this page names faces by colour, so its message does too (FACES order)
+  const byColour = (t) => t.replace(/\b(top|front|right|back|left|bottom) face\b/g, (m, w) => CUBE.COLOURS[FACES[['top', 'front', 'right', 'back', 'left', 'bottom'].indexOf(w)].c] + ' face');
   function checkEntered() {
     const s = enteredCube();
     const c = CUBE_CHECK.cube(s);
@@ -258,7 +262,7 @@ const SOLVE = (() => {
       E.furthest = Math.max(E.furthest, fi);
       E.wrong = c.square % 9;
       drawEnter();
-      message($('pgEnter'), c.text);
+      message($('pgEnter'), byColour(c.text));
       $('pgEnter').scrollTop = 0;
       return;
     }
@@ -277,7 +281,7 @@ const SOLVE = (() => {
   const squareName = (a, k) =>
     a[2] === 'top'
       ? 'Top face, ' + [['back left', 'back middle', 'back right'], ['middle left', '', 'middle right'], ['front left', 'front middle', 'front right']][(k / 3) | 0][k % 3]
-      : cap(a[2]) + ' side, ' + ['left', 'middle', 'right'][k % 3];
+      : cap(a[2]) + ' face, top row, ' + ['left', 'middle', 'right'][k % 3];
   const L = { s: [...'....Y................'], paint: 'Y', wrong: null };
   function drawLast() {
     const pg = $('pgLast');
@@ -462,7 +466,7 @@ const SOLVE = (() => {
     const next = pg.querySelector('[data-act="next"]');
     next.textContent = !last ? 'Next move' : atEnd() ? 'Done' : G.steps[G.k + 1].si !== c.si ? 'Next stage' : 'Next step';
     const play = pg.querySelector('[data-act="play"]');
-    play.innerHTML = svg(G.playing ? 'pause' : 'play', 30) + '<span class="ll-wname">' + (G.playing ? 'Pause' : 'Play') + '</span>';
+    play.innerHTML = svg(G.playing ? 'pause' : 'play', 26) + '<span class="ll-wname">' + (G.playing ? 'Pause' : 'Play') + '</span>';
     play.setAttribute('aria-label', G.playing ? 'Pause' : 'Play the moves');
     inView();
   }
@@ -484,6 +488,8 @@ const SOLVE = (() => {
       if (!save()) Parts.toast("Lastlayer couldn't save this change on this device.", { name: 'Save failed toast' });
       drawHome();
       drawLearn();
+      SPEED.refresh(); // Suggested next, when this was opened from Results
+      PRACTISE.draw(); // its speed test widget suggests a retest after a finished level (D28)
     }
   }
 
@@ -518,7 +524,7 @@ const SOLVE = (() => {
   // Done: back to where it started (Home, or the lesson's widget), clearing the colours tapped in
   function finish() {
     stop();
-    if (G.one) return void Parts.pop($('pgStep'));
+    if (G.one || G.lesson) return void Parts.pop($('pgStep')); // back to the page it was opened from: Home, Learn, Results or the warm-up
     [...pages.querySelectorAll('.pk-push.pk-on')].reverse().forEach((pg) => Parts.pop(pg));
     if (!G.lesson) {
       E.faces = FACES.map((f) => [...'....'].concat([f.c], [...'....']));
@@ -538,7 +544,12 @@ const SOLVE = (() => {
   async function play() {
     if (G.playing) return stop();
     const c = cur();
-    if (G.j >= c.moves.length) return;
+    if (G.j >= c.moves.length) {
+      // at the step's end: the same step again from its first move, as on a case (LL-020)
+      CUBE3D.settle(G.view);
+      G.j = 0;
+      CUBE3D.paint(G.view, CUBE.apply(G.start, G.steps.slice(0, G.k).flatMap((x) => x.moves).map(label).join(' ')));
+    }
     const run = ++playRun,
       mine = () => G.playing && run === playRun;
     G.playing = true;
@@ -557,16 +568,16 @@ const SOLVE = (() => {
 
   // the speed picker shows the saved speed
   function drawSpeed(open) {
-    const pg = $('pgStep'),
-      tg = pg.querySelector('.ll-speed-toggle'),
-      seg = pg.querySelector('.ll-speeds');
-    if (open !== undefined) {
-      seg.hidden = !open;
-      tg.setAttribute('aria-expanded', String(open));
-    }
-    tg.textContent = 'Play speed · ' + speedNow().name;
+    pages.querySelectorAll('.ll-speed').forEach((box) => {
+      const tg = box.querySelector('.ll-speed-toggle');
+      if (open !== undefined) {
+        box.querySelector('.ll-speeds').hidden = !open;
+        tg.setAttribute('aria-expanded', String(open));
+      }
+      tg.textContent = 'Play speed · ' + speedNow().name;
+    });
     const now = speedNow().id;
-    $('pgStep').querySelectorAll('.ll-speeds button').forEach((b) => {
+    pages.querySelectorAll('.ll-speeds button').forEach((b) => {
       b.classList.toggle('on', b.dataset.speed === now);
       b.setAttribute('aria-pressed', String(b.dataset.speed === now));
     });
@@ -700,6 +711,7 @@ const SOLVE = (() => {
       if (nf && !nf.disabled) {
         E.face = +nf.dataset.face;
         E.wrong = null;
+        message(pg, '');
         return drawEnter();
       }
       const b = ev.target.closest('[data-act]');
@@ -724,22 +736,26 @@ const SOLVE = (() => {
     $('pgStep').addEventListener('click', (ev) => {
       if (ev.target.closest('[data-do="restart"]')) restart();
     });
-    $('pgStep').addEventListener('pk:change', (ev) => {
+    pages.addEventListener('pk:change', (ev) => {
       if (!ev.target.closest('.ll-speeds')) return;
       SET.put('playSpeed', SPEEDS[ev.detail.index].id);
       drawSpeed();
       // folds away again once the knob has landed
       setTimeout(() => drawSpeed(false), MOTION.dur('gentle'));
     });
-    $('pgStep').querySelector('.ll-speed-toggle').addEventListener('click', (e) => {
-      e.stopPropagation();
-      const seg = $('pgStep').querySelector('.ll-speeds'),
+    pages.addEventListener('click', (e) => {
+      const tg = e.target.closest('.ll-speed-toggle');
+      if (!tg) return;
+      const seg = tg.parentElement.querySelector('.ll-speeds'),
         open = seg.hidden;
       drawSpeed(open);
       if (open) seg.scrollIntoView({ block: 'nearest', behavior: MOTION.on() ? 'smooth' : 'auto' });
     });
+    // the app went to the background: Play stops, as on a case (LL-020), so the cube is where you left it
+    document.addEventListener('visibilitychange', () => document.hidden && stop());
     document.addEventListener('pk:push', dockAway);
     document.addEventListener('pk:pop', dockAway);
+    document.addEventListener('pk:pop', () => drawSpeed(false)); // folded again next time (D37)
     tapZones($('pgStep'), ['next', 'back', 'play'], {
       act,
       go(d) {
@@ -749,5 +765,5 @@ const SOLVE = (() => {
     });
   }
 
-  return { mount, openEnter, openLast, openLesson, showCase, push, settleInert, bar, zones, tapZones, markStage, LESSON_OF, FACES, LL_AT, SPEEDS, speedNow, svg, G, E, L, go, say, spoken };
+  return { mount, openEnter, openLast, openLesson, showCase, push, settleInert, bar, zones, tapZones, markStage, LESSON_OF, FACES, LL_AT, SPEEDS, speedNow, speedBox, drawSpeed, svg, G, E, L, go, say, spoken };
 })();

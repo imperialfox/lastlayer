@@ -113,7 +113,7 @@ function openLevels() {
     html:
       '<div class="pk-list"><div class="pk-row pk-switch-row" data-name="Row: Show Expert level"><span class="pk-row-text">Show Expert level</span>' +
       '<span class="pk-switch' + (SET.showExpert() ? ' on' : '') + '" role="switch" tabindex="0" aria-checked="' + SET.showExpert() + '" aria-label="Show Expert level" data-name="expert-switch"><span class="pk-switch-knob"></span></span></div></div>' +
-      '<div class="pk-section-foot">Adds blindfolded solving and the larger last layer sets, for people who already solve the cube with ease.</div>',
+      '<div class="pk-section-foot">Shows the Expert stages on Learn: blindfolded solving, the larger last layer sets and fewest moves. All are coming in a later version.</div>',
   });
   SCR.mark(s.el, 'levels');
   s.body.querySelector('.pk-switch').addEventListener('pk:change', (e) => {
@@ -130,6 +130,7 @@ function firstOpen(again) {
   const c = Parts.cover({
     title: 'Can you solve a cube?',
     name: 'LL-005 · First open',
+    onClose: () => again || SET.start() || firstOpen(false), // Escape: not until it's answered
     html:
       '<p class="pk-section-foot ll-cover-lede">Your answer sets where your path starts.</p>' +
       '<div class="ll-answers">' +
@@ -138,13 +139,14 @@ function firstOpen(again) {
           (a) =>
             '<button class="pk-row ll-answer' + (again && a.id === SET.start() ? ' ll-picked' : '') + '" data-start="' + a.id + '" data-name="answer-' + (a.id === 'solver' ? 'yes' : a.id === 'new' ? 'not-yet' : a.id) + '">' +
             facePic(a.pic) +
-            '<span class="ll-col"><span class="ll-wname">' + esc(a.name) + '</span><span class="ll-wsub">' + esc(a.sub) + '</span></span></button>'
+            '<span class="ll-col"><span class="ll-wname">' + esc(a.name) + '</span><span class="ll-wsub">' + esc(a.id === 'solver' && SPEED.ends() ? 'Start at Intermediate' : a.sub) + '</span></span></button>'
         )
         .join('') +
       '</div>' +
-      '<p class="pk-section-foot">You can change this later in Settings.</p>',
+      (again ? '' : '<p class="pk-section-foot">You can change this later in Settings.</p>'),
   });
   SCR.mark(c.el, 'first-open');
+  if (!again) c.el.querySelector('.pk-sheet-close').remove(); // shown until answered (D25)
   c.body.addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-start]');
     if (!b) return;

@@ -69,7 +69,7 @@ const isSoon = (L, s) => !!L.soon && !s.set;
 function widget(L, s, here) {
   const sub = isSoon(L, s) ? 'Coming in a later version' : seenIds().has(s.id) ? 'Seen' : s.id === here ? 'Start here' : s.count || '–';
   return (
-    '<div class="pk-row pk-tap pk-hold ll-widget' + (s.id === here ? ' ll-here' : '') + '" role="button" tabindex="0" data-stage="' + s.id + '" data-name="stage-widget" aria-label="' + esc(s.name + ', ' + sub) + '">' +
+    '<div class="pk-row pk-tap pk-hold ll-widget' + (s.id === here ? ' ll-here' : '') + '" role="button" tabindex="0" data-stage="' + s.id + '" data-name="stage-widget" aria-label="' + esc(s.name + (sub === '–' ? '' : ', ' + sub)) + '">' +
     (s.icon ? '<span class="ll-wicon">' + icon(s.icon, 40) + '</span>' : facePic(s.pic)) +
     '<span class="ll-wname">' + esc(s.name) + '</span><span class="ll-wsub">' + esc(sub) + '</span></div>'
   );
@@ -83,7 +83,7 @@ const stageOf = (id) => {
 // closing the card puts it away for good
 const handsCard = () =>
   SET.showHandsCard()
-    ? '<div class="ll-handscard" data-name="hands-card"><button class="pk-row pk-tap" data-act="hands" data-name="hands-card-open"><span class="ll-wicon">' + icon('hand', 32) + '</span><span class="pk-row-text"><b>Hands and moves</b><small>How to hold the cube, and which finger turns each move.</small></span></button>' +
+    ? '<div class="ll-handscard" data-name="hands-card"><button class="pk-row pk-tap" data-act="hands" data-name="hands-card-open"><span class="ll-wicon">' + icon('hand', 30) + '</span><span class="pk-row-text"><b>Hands and moves</b><small>How to hold the cube, and which finger turns each move.</small></span></button>' +
       '<button class="pk-btn ll-cardclose" data-act="hands-close" data-name="hands-card-close" aria-label="Close">' + icon('close', 18) + '</button></div>'
     : '';
 
@@ -115,15 +115,18 @@ function drawHome() {
 function drawLearn() {
   const el = $('pgLearn');
   if (!el) return;
+  // one Start here on the page: at the level picked on Home, or the next one once that's all seen
+  const from = Math.max(0, LESSONS.levels.findIndex((x) => x.id === SET.level()));
+  const start = LESSONS.levels.slice(from).map((x) => startHere(x.id)).find(Boolean);
   el.innerHTML =
     '<h1 class="pk-large-title ll-title" data-name="large-title">Learn</h1>' +
     LESSONS.levels
       .filter((L) => !L.expert || SET.showExpert())
       .map((L) => {
-        const here = startHere(L.id);
-        return '<div class="ll-head" role="heading" aria-level="2" data-name="level-heading">' + esc(L.name + ' · ' + L.sub) + '</div><div class="ll-grid" data-level="' + L.id + '">' + L.stages.map((s) => widget(L, s, here)).join('') + '</div>';
+        return '<div class="ll-head" role="heading" aria-level="2" data-name="level-heading">' + esc(L.name + ' · ' + L.sub) + '</div><div class="ll-grid" data-level="' + L.id + '">' + L.stages.map((s) => widget(L, s, start)).join('') + '</div>';
       })
-      .join('');
+      .join('') +
+    '<p class="ll-foot" data-name="hold-hint">Touch and hold a stage to see what it does.</p>';
 }
 
 function showTab(key) {
@@ -238,6 +241,7 @@ function wire() {
     if (!ev.target.closest('.ll-levels')) return;
     SET.put('level', LESSONS.picker[ev.detail.index]);
     drawHome();
+    LIBRARY.draw();
   });
   const dock = $('dock');
   dock.querySelector('.pk-tabbar').addEventListener('pk:change', (ev) => showTab(TABS[ev.detail.index].key));

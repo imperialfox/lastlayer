@@ -35,7 +35,7 @@ const PRACTISE = (() => {
         { id: 'beginner-cross', name: 'Yellow cross', kind: 'cross', alg: F.yellowCross, text: 'Hold the line from left to right. If you have an L shape instead, hold it at the back left and do this twice. With neither, do it once and look again.' },
         { id: 'beginner-edges', name: 'Line up edges', kind: 'edges', alg: F.lineUpEdges + ' U', text: 'Hold the two edges that match their centres at the back and right. This swaps the other two.' },
         { id: 'beginner-place', name: 'Place corners', kind: 'place', alg: F.placeCorners, text: 'Hold the corner that is already in its place at the front right. The other three move round. Do it again if they are not in place yet.' },
-        { id: 'beginner-twist', name: 'Twist corners', kind: 'twist', alg: F.twistCorner, from: F.twistCorner + ' ' + F.twistCorner, text: "Do this twice when the yellow square is on the right. When it is on the front, do D' R' D R twice instead. Then turn only the top to bring the next corner to the front right." },
+        { id: 'beginner-twist', name: 'Twist corners', kind: 'twist', alg: F.twistCorner, from: F.twistCorner + ' ' + F.twistCorner, text: "Do R' D' R D twice when the yellow square is on the right, or D' R' D R twice when it is on the front. Then turn only the top to bring the next corner to the front right." },
       ],
     },
     {
@@ -129,7 +129,7 @@ const PRACTISE = (() => {
     const c = now();
     part('set-pill').textContent = P.set.name + ' · ' + (P.at + 1) + ' of ' + P.order.length;
     // the question becomes the case's name, so the longest case still fits a small iPhone with its moves
-    part('case-name').textContent = P.shown ? c.name : 'Which case is this?';
+    part('case-name').textContent = P.shown ? (P.set.id === 'learning' ? CASES.nameOf(c) : c.name) : 'Which case is this?';
     part('case-hint').textContent = c.show ? 'Only the pieces that matter here have their colour.' : KINDS[c.kind].hint;
     // a case below the top layer is drawn from the front instead of from above (Q11)
     part('case-picture').hidden = !!c.show;

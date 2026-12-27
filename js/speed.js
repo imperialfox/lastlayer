@@ -27,9 +27,9 @@ const SPEED = (() => {
     ],
     intermediate: [
       { name: 'Cross', share: 0.15, tap: 'Tap when the cross is done', lesson: ['intermediate.cross'] },
-      { name: 'Two layers', share: 0.5, tap: 'Tap when two layers are done', lesson: ['intermediate.f2l'] },
-      { name: 'Yellow top', share: 0.15, tap: 'Tap when the top is all yellow', lesson: ['intermediate.oll'] },
-      { name: 'Last pieces', share: 0.2, tap: LAST.tap, lesson: ['intermediate.pll'] },
+      { name: 'F2L pairs', share: 0.5, tap: 'Tap when two layers are done', lesson: ['intermediate.f2l'] },
+      { name: '2-look OLL', share: 0.15, tap: 'Tap when the top is all yellow', lesson: ['intermediate.oll'] },
+      { name: '2-look PLL', share: 0.2, tap: LAST.tap, lesson: ['intermediate.pll'] },
     ],
   };
 
@@ -119,7 +119,9 @@ const SPEED = (() => {
       d = draft(),
       after = due();
     const left = d && d.solves.length ? d.solves.length + ' of ' + SIZE + ' solves done today' : '';
-    const nudge = after && !left ? "You've finished " + after + '. ' + (e ? 'Test again to compare.' : 'Time to test yourself.') : '';
+    // Foundation counts from its last stage alone (finished), so it isn't called finished while Home still says Start here on it
+    const ended = after === 'Foundation' && startHere('foundation') ? "You've reached the end of " : "You've finished ";
+    const nudge = after && !left ? ended + after + '. ' + (e ? 'Test again to compare.' : 'Time to test yourself.') : '';
     const lines = e
       ? [(e.n > 1 ? 'Now ' : 'Start ') + fmt(e.now.avg.ms), e.n > 1 ? 'Start ' + fmt(e.start.avg.ms) + ' · ' + dayText(e.start.r.date) : dayText(e.start.r.date), left || nudge]
       : ['Speed test', left || nudge || 'Five solves set your starting time'];
@@ -466,5 +468,8 @@ const SPEED = (() => {
     });
   }
 
-  return { mount, open, widget, homeWidget, result, fmt, dayText, suggest, level, finished, due, ends, TEXT, PARTS, GUARD, T, C };
+  // something was marked Seen while Results is showing: suggest again
+  const refresh = () => T.done && $('pgTest').classList.contains('pk-on') && drawResults();
+
+  return { mount, open, refresh, widget, homeWidget, result, fmt, dayText, suggest, level, finished, due, ends, TEXT, PARTS, GUARD, T, C };
 })();

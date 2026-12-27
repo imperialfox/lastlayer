@@ -111,7 +111,7 @@ const HANDS = (() => {
     return s + '</svg>';
   }
   const door = (to, ic, name, sub) =>
-    '<button class="pk-row pk-tap ll-widget" data-do="' + to + '" data-name="' + to + '-door">' + icon(ic, 28) + '<span class="ll-wname">' + name + '</span><span class="ll-wsub">' + sub + '</span></button>';
+    '<button class="pk-row pk-tap ll-widget" data-do="' + to + '" data-name="' + to + '-door"><span class="ll-wicon">' + icon(ic, 28) + '</span><span class="ll-wname">' + name + '</span><span class="ll-wsub">' + sub + '</span></button>';
   function drawHands() {
     page('pgHands').querySelector('.ll-pushbody').innerHTML =
       '<p class="ll-t2" role="heading" aria-level="1">How to hold the cube</p>' +
@@ -239,7 +239,7 @@ const HANDS = (() => {
   const BPM = [40, 60, 80];
   // tab 0 is Name the move (q asked so far, ans, given = the pick or null), tab 1 Read and turn (line)
   const G = { tab: 0, q: 0, right: 0, ans: null, given: null, line: 0, beat: false, bpm: 1, timer: null, ticks: 0 };
-  const TRIG = ["R U R' U'", "R' F R F'", "R U R' U", "R U2 R'", "R U' R'", "R U R'"].map((t) => t.split(' '));
+  const TRIG = ["R U R' U R U2 R'", "R U R' U'", "R' F R F'", "R U R' U", "R U2 R'", "R U' R'", "R U R'"].map((t) => t.split(' '));
   // a line cut into triggers and the single moves between them
   function chunks(alg) {
     const mv = labels(alg),
@@ -274,7 +274,7 @@ const HANDS = (() => {
         '<p class="ll-result" data-name="result" role="status"></p>' +
         '<div class="ll-choices" data-name="choices"></div>' +
         '<div class="ll-spacer"></div>' +
-        '<button class="pk-btn pk-cta pk-solid pk-press-solid ll-cta" data-do="show" data-name="show-button"></button>';
+        '<button class="pk-btn pk-cta pk-solid pk-press-solid ll-cta ll-held" data-do="show" data-name="show-button"></button>';
       makeView('pgDrills');
       drawName();
     } else drawLine();
@@ -318,7 +318,7 @@ const HANDS = (() => {
     const el = part('pgDrills', 'drill');
     const over = G.line >= LINES.length;
     el.innerHTML =
-      '<p class="ll-sub">Do each line on your own cube, slowly, with the finger shown under each move. A box is a trigger. Read it as one move.</p>' +
+      '<p class="ll-sub">Do each line on your own cube, slowly, turning each move with its own finger. A box is a trigger. Read it as one move.</p>' +
       '<span class="ll-count" data-name="round-count">' + (over ? 'All ' + LINES.length + ' lines done' : 'Line ' + (G.line + 1) + ' of ' + LINES.length) + '</span>' +
       '<div class="ll-read" data-name="line">' +
       (over ? '<p class="ll-sub">Come back to these whenever a move feels awkward. Even and slow is the goal.</p>' : chunks(LINES[G.line]).map((c) => '<span class="' + (c.trig ? 'll-trig' : 'll-single') + '">' + moves(c.alg) + '</span>').join('')) +
@@ -328,7 +328,7 @@ const HANDS = (() => {
       '<div class="pk-seg" data-name="beat-speed" role="group" aria-label="Beats a minute"' + (G.beat ? '' : ' hidden') + '><span class="pk-seg-ind"></span>' +
       BPM.map((x, i) => '<button class="' + (i === G.bpm ? 'on' : '') + '" aria-pressed="' + (i === G.bpm) + '">' + x + ' a minute</button>').join('') + '</div>' +
       '<div class="ll-spacer"></div>' +
-      '<button class="pk-btn pk-cta pk-solid pk-press-solid ll-cta" data-do="line" data-name="line-button">' + (over ? 'Start again' : G.line === LINES.length - 1 ? 'Done' : 'Done, next line') + '</button>';
+      '<button class="pk-btn pk-cta pk-solid pk-press-solid ll-cta ll-held" data-do="line" data-name="line-button">' + (over ? 'Start again' : G.line === LINES.length - 1 ? 'Done' : 'Done, next line') + '</button>';
     Parts.refresh();
   }
 

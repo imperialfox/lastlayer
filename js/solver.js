@@ -403,7 +403,8 @@ const SOLVER = (() => {
       const c = find(s, ['W', a, b]), e = find(s, [a, b]);
       const stuck = layer(c) !== 1 ? c : e;
       const p = POS[stuck[0]];
-      run.step(SLOT_TAKE[p[0] + ',' + p[2]], `Lifts the ${stuck.length === 3 ? 'corner' : 'edge'} of the ${C(a)} and ${C(b)} pair out of the wrong slot, up into the top layer.`);
+      const home = stuck.every((i) => [a, b, 'W'].includes(centreAt(s, NRM[i])));
+      run.step(SLOT_TAKE[p[0] + ',' + p[2]], `Lifts the ${stuck.length === 3 ? 'corner' : 'edge'} of the ${C(a)} and ${C(b)} pair ${home ? 'out of its slot, because its edge is in another one' : 'out of the wrong slot, up into the top layer'}.`);
     }
   }
 

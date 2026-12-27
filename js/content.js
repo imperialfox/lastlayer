@@ -18,7 +18,7 @@ const LESSONS = {
       sub: 'Beginner method',
       stages: [
         { id: 'foundation.hands', name: 'Hands and moves', page: 'hands', icon: 'hand', text: 'Shows how to hold the cube and which finger turns each move. Good habits are easier to learn on the first solve than to correct later.' },
-        { id: 'foundation.cross', name: 'Cross', pic: '.W.WWW.W.', text: 'Builds a white cross on one face, with each edge lined up with the centre beside it. Every later stage starts from it.' },
+        { id: 'foundation.cross', name: 'Cross', pic: '.W.WWW.W.', text: 'Builds a white cross on the bottom face, with each edge lined up with the centre beside it. Every later stage starts from it.' },
         { id: 'foundation.corners', name: 'Corners', pic: 'WWWWWWWWW', text: 'Places the four white corners between the cross edges. This completes the first layer.' },
         { id: 'foundation.middle', name: 'Middle layer', pic: '...RRRRRR', text: 'Moves the four middle edges into place without disturbing the first layer. After this stage, two layers are complete.' },
         { id: 'foundation.lastLayer', name: 'Last layer', pic: 'YYYYYYYYY', count: '4 parts', text: 'Solves the last layer in four parts. You make a yellow cross, line up its edges, then place and twist the corners.' },
@@ -29,9 +29,9 @@ const LESSONS = {
       name: 'Intermediate',
       sub: 'CFOP, 2-look',
       stages: [
-        { id: 'intermediate.cross', name: 'Better cross', pic: '.W.WWW.W.', text: 'Plans the whole cross before the first turn and solves it on the bottom face. This saves moves, and with the cross underneath you can see the pieces for the next stage.' },
+        { id: 'intermediate.cross', name: 'Better cross', pic: '.W.WWW.W.', text: 'Plans the whole cross before the first turn, instead of placing one edge at a time. This saves moves, and leaves you free to look for the pieces for the next stage.' },
         { id: 'intermediate.f2l', name: 'F2L pairs', pic: '....RR.RR', text: 'Pairs each corner with its edge and inserts them together. This solves the first two layers in fewer moves than the beginner method.' },
-        { id: 'intermediate.oll', name: '2-look OLL', pic: '.Y.YYY.Y.', count: '9 cases', text: 'Turns the whole top face yellow in two steps. Nine short algorithms cover every case.' },
+        { id: 'intermediate.oll', name: '2-look OLL', pic: 'Y.YYYYY.Y', count: '9 cases', text: 'Turns the whole top face yellow in two steps. Nine short algorithms cover every case.' },
         { id: 'intermediate.pll', name: '2-look PLL', pic: 'YYYYYYYYY', count: '6 cases', text: 'Moves the top layer pieces to their places in two steps. Six algorithms finish the solve.' },
       ],
     },
@@ -55,7 +55,7 @@ const LESSONS = {
       expert: true, // D04, D08 shown only when Settings › Levels › Show Expert level is on, and mentioned nowhere else
       stages: [
         { id: 'expert.blind', name: 'Blindfolded', pic: '.........', text: 'Teaches you to memorise the cube, then solve it without looking. You solve the pieces one at a time with a small set of moves.' },
-        { id: 'expert.coll', name: 'COLL', pic: 'Y.YYYYY.Y', count: '42 cases', text: 'Solves the last layer corners while the edges are already oriented. Only an edge swap remains.' },
+        { id: 'expert.coll', name: 'COLL', pic: 'Y.YYYYY.Y', count: '42 cases', text: 'Solves the last layer corners while the edges are already oriented. Only the edges are left to place.' },
         { id: 'expert.zbll', name: 'ZBLL', pic: 'YYYYYYYYY', count: '472 cases', text: 'Solves the whole last layer in one algorithm once its edges are oriented. It covers 472 cases and takes a long time to learn.' },
         { id: 'expert.fmc', name: 'Fewest moves', pic: 'W...W...W', text: 'Finds a solution in as few moves as possible, with time to plan. It uses blocks and insertions rather than fixed algorithms.' },
       ],

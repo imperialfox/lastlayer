@@ -2,6 +2,25 @@
 
 All notable changes to Lastlayer, newest first. Version numbers follow **major.minor.patch**: major = redesign, minor = features (each queue item takes the next minor version), patch = fixes. Each version's headline ends with its queue ID, and its **Screens** line lists every screen it changed by ID, or says none.
 
+## 0.12.0 · 27 Dec 2026
+*The same thing works, reads and looks the same everywhere (Q14)*
+
+- Done on a suggested lesson takes you back to your speed test results, which then suggest the next lesson.
+- On the guided step, Play stops when you leave the app. At the end of a step it plays that step again.
+- The warm-up's button says Next case until the last one, then Done.
+- Twist corners and White corner facing up name the moves to repeat. They used to tell you to repeat moves already listed in full.
+- When you check your cube, messages name a face by its colour, as the page does. They go away when you look at another face.
+- Algorithms has the Play speed button. Play says each move, and Reset says it went back to the start.
+- Algorithms opens on the set for your level until you pick one. Learn shows Start here once.
+- The first question stays until you answer it.
+- The time widget says the same on Home and Practise, and only says you've finished Foundation when you have.
+- With the phone on its side, the button in Move drills stays on the screen.
+- One name for each thing: Beginner for the first set, Hands and moves, and the stage names for the speed test's splits. Two cases called T and two called Stealth now have names of their own.
+- Clearer words for the warm-up, Better cross, PLL's learning order, F2L steps, the white corner cases, the finger table and the Expert switch.
+- Matching looks: grey squares, 2-look OLL's picture, card corners, icon colours, button sizes and arrows on every case.
+
+Screens: LL-001, LL-002, LL-003, LL-004, LL-005, LL-006, LL-007, LL-008, LL-009, LL-010, LL-011, LL-012, LL-013, LL-014, LL-015, LL-016, LL-017, LL-018, LL-019, LL-020
+
 ## 0.11.0 · 27 Dec 2026
 *A more solid cube, and two places that misled (Q13)*
 

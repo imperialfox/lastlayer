@@ -87,7 +87,7 @@ const ALGS = {
     { id: 'oll-h', look: 2, name: 'H', alg: "R U R' U R U' R' U R U2 R'" },
     { id: 'oll-pi', look: 2, name: 'Pi', alg: "R U2 R2 U' R2 U' R2 U2 R" },
     { id: 'oll-headlights', look: 2, name: 'Headlights', alg: "R2 D R' U2 R D' R' U2 R'" },
-    { id: 'oll-t', look: 2, name: 'T', alg: "r U R' U' r' F R F'" },
+    { id: 'oll-t', look: 2, name: 'T (chameleon)', alg: "r U R' U' r' F R F'" },
     { id: 'oll-bowtie', look: 2, name: 'Bowtie', alg: "F' r U R' U' r' F R" },
   ],
 
@@ -161,7 +161,7 @@ const ALGS = {
     { n: 54, id: 'full-oll-54', shape: 'Small L', group: 'Small Ls', alg: "r U R' U R U' R' U R U2 r'" },
     { n: 55, id: 'full-oll-55', shape: 'Line', group: 'Lines', alg: "R' F R U R U' R2 F' R2 U' R' U R U R'" },
     { n: 56, id: 'full-oll-56', shape: 'Line', group: 'Lines', alg: "r' U' r U' R' U R U' R' U R r' U r" },
-    { n: 57, id: 'full-oll-57', shape: 'Stealth', group: 'All corners', alg: "R U R' U' M' U R U' r'" },
+    { n: 57, id: 'full-oll-57', shape: 'Mummy', group: 'All corners', alg: "R U R' U' M' U R U' r'" },
   ],
 
   // Full PLL (Q11): all 21 cases. The four with only edges to move are the 2-look cases above (`same`). The T and Y

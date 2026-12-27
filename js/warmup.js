@@ -11,7 +11,7 @@
    Plain script (not a module): files share one global scope and load in the order listed in index.html. */
 const WARMUP = (() => {
   const SIZE = 3; // D30
-  const TEXT = 'Three short sequences from the stages you have seen, done slowly. A little repetition every day makes the moves automatic.';
+  const TEXT = "Three short sequences from the cases you're learning, the stage you're on and the stages you have seen, done slowly. A little repetition every day makes the moves automatic.";
 
   /* The Foundation stages before the last layer, which Practise has no cases for. As in practise.js: id (permanent),
      name, alg (the moves shown), from (what the picture undoes, when it isn't alg) and text (how to use it). These show
@@ -22,7 +22,7 @@ const WARMUP = (() => {
   const OWN = {
     'foundation.hands': HANDS.TRIGGERS.map(([alg, name], i) => ({
       id: ['hands-sexy', 'hands-sledgehammer', 'hands-sune'][i], name, alg, solved: true, show: 'all',
-      text: 'Any cube will do, solved or mixed. Use the finger under each move.',
+      text: 'Any cube will do, solved or mixed. Turn each move with its own finger.',
     })),
     'foundation.cross': [
       { id: 'cross-up', name: 'White edge facing up', alg: 'F2', show: 'cross', text: 'Turn the top until the edge is above its matching centre, then do this.' },
@@ -30,9 +30,9 @@ const WARMUP = (() => {
       { id: 'cross-side', name: 'White edge in the middle layer', alg: "R U R' F2", show: 'cross', text: 'White faces you at the front right. This lifts the edge to the top, then brings it down.' },
     ],
     'foundation.corners': [
-      { id: 'corner-right', name: 'White corner facing right', alg: F.corner, show: 'corners', text: 'Hold the corner above its place at the front right. Once is enough.' },
-      { id: 'corner-front', name: 'White corner facing you', alg: F.cornerBack, show: 'corners', text: 'Hold the corner above its place at the front right. Once is enough.' },
-      { id: 'corner-up', name: 'White corner facing up', alg: F.corner, from: three(F.corner), show: 'corners', text: 'Hold the corner above its place at the front right, then do these four moves three times.' },
+      { id: 'corner-right', name: 'White corner facing right', alg: F.corner, show: 'corners', text: 'Hold the corner above its place at the front right, with white facing right. This puts it in place.' },
+      { id: 'corner-front', name: 'White corner facing you', alg: F.cornerBack, show: 'corners', text: 'Hold the corner above its place at the front right, with white facing you. This puts it in place.' },
+      { id: 'corner-up', name: 'White corner facing up', alg: F.corner, from: three(F.corner), show: 'corners', text: "Hold the corner above its place at the front right, with white facing up. Do R U R' U' three times." },
     ],
     'foundation.middle': [
       { id: 'middle-right', name: 'Edge going right', alg: F.edgeRight, show: 'middle', text: 'Match the edge to the centre at the front. Its top colour belongs on the right.' },
@@ -164,6 +164,7 @@ const WARMUP = (() => {
     part('moves-box').innerHTML = PRACTISE.moves(c.alg);
     part('case-text').textContent = c.text || '';
     part('case-text').hidden = !c.text;
+    part('done-button').textContent = W.at < W.cases.length - 1 ? 'Next case' : 'Done'; // Practise's words until the last one
   }
   function deal() {
     W.day = dayOf();
@@ -218,7 +219,7 @@ const WARMUP = (() => {
         '<div class="ll-stage" data-name="cube-area" aria-hidden="true"><div class="ll-lean"><div class="ll-scene"><div data-name="cube-3d"></div></div></div></div></div>' +
         '<p class="ll-t2 ll-centre" role="heading" aria-level="1" data-name="case-name" aria-live="polite"></p>' +
         '<div class="ll-answer-box" data-name="moves-box"></div>' +
-        '<p class="ll-sub ll-centre" data-name="case-text"></p>' +
+        '<p class="ll-sub" data-name="case-text"></p>' +
         '<p class="ll-foot ll-centre" data-name="case-foot">Go through it twice, slowly. There\'s no timer.</p>' +
         '<button class="pk-btn pk-cta pk-glass pk-press ll-cta" data-do="show" data-name="show-button">Show me on the 3D cube</button>' +
         '<div class="ll-spacer"></div>' +

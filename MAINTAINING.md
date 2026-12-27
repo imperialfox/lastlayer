@@ -166,6 +166,12 @@ The decisions from the wireframes, flow and Blueprint (16 Nov to 18 Dec 2026). T
 | D51 | Show colour letters is off unless switched on. It puts each colour's first letter, in black, on every square big enough to hold it: Enter your cube, Just the last layer, the palette, the 3D cube and the large picture on Practise (0.10.1) |
 | D52 | The 3D cube looks solid: the pieces touch, a soft light from above darkens a square by 11% at most (so D34's colours stay apart), each square has a slight shine, and a soft shadow sits underneath. In the dark the plastic is blacker than the card and the card is lighter behind the cube (0.11.0) |
 | D53 | Full OLL and Full PLL on Learn, and on Home at Advanced, show their number of cases and open their set on the Algorithms tab. The other Advanced and Expert stages still say "Coming in a later version" (0.11.0) |
+| D54 | A lesson's Done goes back to the page it was opened from, as Back does. Done on your own cube closes everything (0.12.0) |
+| D55 | Play at the end of a guided step plays that step again, and Play stops when the app goes to the background, both as on a case (0.12.0) |
+| D56 | Play speed is on LL-020 too: one saved speed, one button drawn by `SOLVE.speedBox` (0.12.0) |
+| D57 | The first question has no Close until it's answered; from Settings it has (0.12.0) |
+| D58 | The Foundation set of cases is called Beginner. Foundation is only the level on Home and Learn (0.12.0) |
+| D59 | A grey square means "doesn't matter" (`--fg3`), and a pale one means "not filled in yet" (`--fill`) (0.12.0) |
 
 ## Cube model and check (Q02)
 
@@ -177,7 +183,7 @@ No screens; Q03's solver and every screen from Q05 stand on these.
 - **Stage goals** (`CUBE.goals`) each include the stages before them and work however the cube is held: the base is the face with the white centre. Foundation: cross, corners, twoLayers, topCross, topEdges, cornersPlaced, solved. Intermediate: cross, twoLayers, topCross, topFace, cornersMatched (allows a turn of the top), solved. `CUBE.firstUnsolved(s, level)` gives the first unfinished one.
 - **The check** (`CUBE_CHECK.cube`, `CUBE_CHECK.lastLayer`) answers `{ ok }` or `{ ok: false, code, square, text }`, codes in check order: `empty`, `centres`, `count`, `piece`, `duplicate`, `flip`, `twist`, `swap`. The square named is found by trying single changes or swaps and keeping the one that leaves the cube valid with the most pieces in place, so on a nearly solved cube it's the square really at fault; on a scrambled one it's a reasonable guess. The 21-square view is the top face then the top rows of front, right, back and left (`CUBE_CHECK.LL_SQUARES`), with the first two layers taken as solved and `front` the front centre's colour (green when not given). It only ever names one of its 21 squares.
 - **Scrambles:** `SCRAMBLE.start()` starts `js/scramble.worker.js`, which loads cubejs, spends about 2 s getting ready, and keeps three scrambles waiting. `SCRAMBLE.get()` never waits: `{ moves, from: 'cubejs' }`, or `from: 'random'` (25 moves, no face twice running, no three on one axis) before then or if the worker can't start. `SCRAMBLE.next(ms)` waits up to `ms` for a cubejs one. Nothing starts the worker at launch (0.6.1: it cost up to 2 s of work every time the app opened, and only lessons used it, which are fine with `random`). **Q07's speed test must call `SCRAMBLE.start()` when its first screen opens.**
-- The colour words and square names in the check's messages ("the top-left square on the front face") are the ones the screens should use too.
+- The colour words and square names in the check's messages ("the top-left square on the front face") are the ones the screens use too. Enter your cube names faces by colour, so it changes the face word in the message (`byColour`). Just the last layer's top face uses back and front instead of top and bottom.
 
 ## Teaching solver (Q03)
 
@@ -198,12 +204,12 @@ The first screens, from prototype 1.3. Every part is a parts kit part; nothing h
 |---|---|---|
 | LL-001 | Solve (Home): level picker, Today's warm-up (Q08), Solve my cube, Just the last layer, Your path, the hold hint, and Your time once there's a starting time (D31) | The Solve tab |
 | LL-002 | Learn: a heading and four widgets per level; Expert only with Show Expert on (D03, D04, D08) | The Learn tab |
-| LL-003 | Settings: Where you start, Levels, the version | The gear beside the tab bar (D09), a sheet |
+| LL-003 | Settings: Where you start, Levels, the switches for finger labels, colour letters and screen IDs, the version | The gear beside the tab bar (D09), a sheet |
 | LL-004 | Levels: Show Expert level | Settings › Levels, a second sheet |
 | LL-005 | First open: "Can you solve a cube?" (D25) | At launch while `settings.start` is unset, or Settings › Where you start; the kit's cover |
 | LL-006 | Widget explanation (D11, D12) | Holding a stage widget for the kit's 700 ms; the kit's popover |
 
-- **Widgets** are kit list rows laid out as tiles, `.ll-widget` with `data-stage` (a `LESSONS` stage id). The line under the name: `Seen` when `seen` holds the stage's id (marked from Q05), `Start here` on the first unseen stage of that level from where the first open answer starts (Foundation's Last layer for "I get stuck on the last layer"; nothing on Foundation for "Yes"), else its count or a dash. Advanced and Expert say "Coming in a later version" (Blueprint 1a), except a stage with a `set`, which shows its count and opens that set on Algorithms (`openSet`, D53). Such a stage is never marked Seen.
+- **Widgets** are kit list rows laid out as tiles, `.ll-widget` with `data-stage` (a `LESSONS` stage id). The line under the name: `Seen` when `seen` holds the stage's id (marked from Q05), `Start here` on the first unseen stage of that level from where the first open answer starts (Foundation's Last layer for "I get stuck on the last layer"; nothing on Foundation for "Yes"), else its count or a dash (the label VoiceOver reads leaves the dash out). Learn marks one stage only, at the level picked on Home or the next one once that's all seen. Advanced and Expert say "Coming in a later version" (Blueprint 1a), except a stage with a `set`, which shows its count and opens that set on Algorithms (`openSet`, D53). Such a stage is never marked Seen.
 - **Stage ids** (`foundation.cross` … `expert.fmc`) are permanent, like case ids: seen marks refer to them.
 - **First open answers** set `start` and `level`: Not yet and Last layer → Foundation, Yes → Intermediate, and opens the speed test when there's no starting time yet (Q07).
 - **The gear** is a glass circle (12), 64 pt like the tab bar, 8 pt to its right. Not the kit's `.pk-search-circle`: that opens the search field.
@@ -218,19 +224,19 @@ From prototype 1.3's screens B, C and D. Every part is a parts kit part; the onl
 |---|---|---|
 | LL-007 | Enter your cube: one face at a time, 72 pt squares, the palette, the small unfolded cube, Next face / Check my cube | Solve my cube (LL-001) |
 | LL-008 | Just the last layer: 21 squares (top face and the top row of each side), the palette, Check my cube | Just the last layer (LL-001) |
-| LL-009 | Guided step: stage pill, move bars (D22), the 3D cube, moves, the move in words, the step's explanation (D12), Back and Play tiles (D24), Next move (D16), whole-screen tap zones (D18, D19, D21) | A good cube from LL-007 or LL-008, or a Foundation or Intermediate widget (a lesson) |
+| LL-009 | Guided step: stage pill, move bars (D22), the 3D cube, moves, the move in words, the step's explanation (D12), Back and Play tiles (D24), Next move (D16), whole-screen tap zones (D18, D19, D21) | A good cube from LL-007 or LL-008, a Foundation or Intermediate widget (a lesson), Suggested next on LL-014, or Show me on LL-015 |
 
 - **Pages:** the kit's pushed pages (10) in `#pages`, a fixed layer above the app; each is pushed over the page below it (the app's `.wrap`, or LL-007 / LL-008 under LL-009), so Back from the guided step returns to the colours you tapped in. The tab bar fades aside (`ll-away`) while one is open, and everything under the top page is `inert`, so VoiceOver and a keyboard can't reach it (0.6.1). Done pops them all and clears the colours.
 - **Entering:** each face has edge bars in its neighbours' colours (`FACES[].edges`, top, right, bottom, left; D38, checked against CUBE by the tests). Faces are asked for as the prototype does: yellow on top and green facing you, then green, orange, blue and red turning the cube left, then white tipped towards you (green at the top), which is CUBE's own reading order for each face. The centre is fixed. Colours stay while the app is open and aren't saved (Q05 default).
 - **The check:** `CUBE_CHECK.cube` (or `.lastLayer` with green in front). Its answer's text shows in a banner on the page, and its square is marked (`ll-wrong`) on the face it's on, which opens. Changing a square clears both. The squares are updated in place (`redraw`), so a tapped one keeps the focus.
 - **Solving:** `SOLVER.solve` at Home's level; Advanced uses Intermediate (Q05 default). A solved cube says so in a toast. The banner names the lesson stages already solved ("Already solved: Cross, Corners and Middle layer. Starting at Last layer.").
-- **The guided step** (`SOLVE.G`) holds every step of the run (`steps`), the step showing (`k`) and how many of its moves are done (`j`). Next does the next move; at a step's end it moves on (Next step, Next stage, then Done). Back undoes a move, or goes to the end of the step before. Play plays the rest of the step and stops (D16) at the saved speed (`SOLVE.SPEEDS`, D37): each sets how long a turn takes, as a share of the gentle spring, and the pause after it; each Play has its own number, so one paused mid-wait ends there (0.6.1). The moves show done (lit), now (plain, with the pulsing dot) and still to come (dimmer) (D35). The pill names the lesson stage and its part (Last layer · 2 of 4); the line above the cube names the solver stage and step.
+- **The guided step** (`SOLVE.G`) holds every step of the run (`steps`), the step showing (`k`) and how many of its moves are done (`j`). Next does the next move; at a step's end it moves on (Next step, Next stage, then Done). Back undoes a move, or goes to the end of the step before. Play plays the rest of the step and stops, or at its end plays the step again (D16, D55), at the saved speed (`SOLVE.SPEEDS`, D37): each sets how long a turn takes, as a share of the gentle spring, and the pause after it; each Play has its own number, so one paused mid-wait ends there (0.6.1). The moves show done (lit), now (plain, with the pulsing dot) and still to come (dimmer) (D35). The pill names the lesson stage and its part (Last layer · 2 of 4); the line above the cube names the solver stage and step.
 - **Lesson stages:** `SOLVE.LESSON_OF` maps each solver stage (`CUBE.STAGES`) to its `LESSONS` stage: Foundation's last layer has four parts, Intermediate's OLL and PLL two each. A lesson is a random scramble solved up to the stage before, showing only that stage's parts; it ends "Now try it on your own cube."
 - **Seen:** when the last part of a lesson stage in the run is played to its end, its id goes into `seen` once (with the local date), and Home and Learn redraw.
 - **The 3D cube** (`CUBE3D`): 26 pieces of six faces each, 46 px apart, held tipped to show the top, front and right (`rotateX(-27deg) rotateY(-36deg)`, as the prototype). Each sticker is the face for one CUBE square (`CUBE.POS`, `CUBE.NRM`). A turn moves the pieces in the move's layers (`CUBE.turnOf`) into a group, turns it with `MOTION.animate`, then puts them back and repaints from `CUBE.apply`, so the picture can never drift from the model. A tap during a turn finishes it at once. CSS has y pointing down, so a turn about (x, y, z) is written `rotate3d(x, −y, z, 90° × n)`; `test_solve.py` checks every move against CUBE.
 - **The cube's look** (D52): a square's colour, shine and edges are `.ll-sticker::after`; the light is `.ll-shade`, a black layer whose opacity comes from `CUBE3D.shade` and is animated by `CUBE3D.shades` through a turn. The light belongs to the cube, so it turns with it on Hands and moves (`LOOK`). `.ll-cube` sits 9 px up so it looks centred; `perspective-origin` moves with it. The plastic is `--ll-plastic`; `--ll-core` is only for the flat pictures and the colour letters, which have to stay near black. Cards behind a cube use `--ll-stage-bg`.
 - **Tap zones:** pointer down on the page (not a control) lights its half; letting go anywhere is next or back for that half, unless the page scrolled (D21). The body is `data-own-gesture`, so the kit's swipe back starts only from the `.ll-backedge` strip on the left edge. Next move, Back and Play count on pointer up within 24 pt of the button, even after a drag, and ignore the click that follows; a keyboard's click still counts.
-- **Words for moves** (`SOLVE.say`): formal, one sentence each, for all 18 letters and half turns ("Turn the right side up.").
+- **Words for moves** (`SOLVE.say`): the standard name, then which way it goes, for all 18 letters and half turns ("R · Right face clockwise, so the right side turns up.").
 
 ## Hands and moves (Q10)
 
@@ -238,8 +244,8 @@ The first Foundation stage, from the prototype *Algorithms, notation and hands*.
 
 | ID | Screen | How it opens |
 |---|---|---|
-| LL-016 | Hands and moves: the grip picture and steps, the mirror, the finger table with its pinned cube, a note on the cube, the video link, doors to the other two, Done | The Hands and moves widget (LL-001, LL-002) or Home's one-time card (D40) |
-| LL-017 | Notation: all 18 letters in four groups and three triggers, each played on the pinned cube | LL-016 › notation-door |
+| LL-016 | Hands and moves: the grip picture and steps, the mirror, the finger table with its pinned cube, a note on the cube, the video link, doors to the other two, Done | The Hands and moves widget (LL-001, LL-002), Home's one-time card (D40) or LL-019 › hands-door |
+| LL-017 | Notation: all 18 letters in four groups and three triggers, each played on the pinned cube | LL-016 or LL-019 › notation-door |
 | LL-018 | Move drills: Name the move, and Read and turn with its beat | LL-016 › drills-door |
 
 - **The stage** has `page: 'hands'` in `LESSONS`, so `SOLVE.openLesson` hands it to `HANDS.open`. It solves nothing: leave `page` stages out of anything that lists solved stages (the skipped banner does). Only Done marks it Seen (`SOLVE.markStage`).
@@ -273,7 +279,7 @@ Three short sequences a day (D30), from prototype 1.3's screen K. Every part is 
 
 | ID | Screen | How it opens |
 |---|---|---|
-| LL-015 | Daily warm-up: a bar per case, the picture, name and moves, Show me on the 3D cube, Done | Today's warm-up on LL-001 or LL-010 |
+| LL-015 | Daily warm-up: a bar per case, the picture, name and moves, Show me on the 3D cube, Next case, then Done | Today's warm-up on LL-001 or LL-010 |
 
 - **Which cases:** `WARMUP.STAGES` lists the sequences each lesson stage teaches. The last layer, OLL and PLL ones are `PRACTISE.SETS`; `WARMUP.OWN` has the earlier Foundation stages'. Better cross and F2L pairs have none. Ids are permanent and shared with `seen`, so they must never clash.
 - **Picking** (`pick`): the Foundation stage you're on, then cases behind a Seen mark (weight 1 today, a half after a week, a third after two), then the Foundation stages before, nearest first. Never the same moves twice. `stageOn` is the stage after the last one seen, unlike Home's Start here, so a skipped stage doesn't hold it back.
@@ -310,7 +316,7 @@ Every case in one place, from the prototype *Algorithms, notation and hands*. Ev
 | ID | Screen | How it opens |
 |---|---|---|
 | LL-019 | Algorithms: doors to Notation and Hands and moves, the set picker, filter chips, the order, the cases | The Algorithms tab |
-| LL-020 | Case: the picture, the 3D cube with Reset, Step and Play, moves and grip, how to spot it, your mark, set-up moves, another way, related cases | A case's row |
+| LL-020 | Case: the picture, the 3D cube with Reset, Step, Play and Play speed, moves and grip, how to spot it (how to use it, for a case with words of its own), your mark, set-up moves, another way, related cases | A case's row |
 
 - **Adding or changing a case:** `ALGS.ollFull` and `ALGS.pllFull` hold the name, group and moves. `same` points to the 2-look case that is exactly that case. Everything else follows from the moves. Ids are permanent.
 - **One object per case:** `CASES.SETS` uses `PRACTISE.SETS`'s and `WARMUP.OWN`'s own cases, so a mark or a Seen means the same everywhere. The 2-look Line, L, T and Y are cases of their own, because 2-look uses their moves for several full cases.
@@ -319,6 +325,7 @@ Every case in one place, from the prototype *Algorithms, notation and hands*. Ev
 - **`CASES.grip`** is D49's rule: `R` tilts the right thumb from the front to the top, `R'` to underneath; the left hand is the mirror. It knows nothing about U or F, so a known better grip would need an exception of its own.
 - **Odds:** 216 over the number of ways round an OLL case can be met; PLL's are in `PLL_ODDS`. The test checks both add up.
 - **Marks:** `CASES.setMark`. `CASES.marked('learning')` feeds `PRACTISE.setOf('learning')` and `WARMUP.pick`. An id this version doesn't know is kept.
+- **The set showing** follows Home's level until the person picks one, or Learn opens one (`A.picked`).
 - **Play** uses the guided step's speed (`SOLVE.speedNow`). `C.run` goes up to stop one still running, as `G`'s does. Opening a case marks nothing Seen.
 - The list is Lastlayer's own, from the standard community algorithms. Nothing is copied from SolveTheCube but the way cases are grouped.
 
@@ -367,6 +374,7 @@ The tests drive the real app, served from `localhost` as GitHub Pages would serv
 | `test_solver.py` | Every algorithm in `js/algs.js` solving its case, the 41 F2L cases where the table says, where the solver starts, white turned underneath, impossible cubes refused, 2,000 random cubes at each level with every stage ending in its goal and only moves a person makes, the planned cross at most 8 moves |
 | `test_faults.py` | The faults fixed in 0.10.1: where sheets and messages land, taps the phone took away, a second tap on the timer, the tabs without a pointer, focus, carrying on with your own cube, lessons with every part, what the check says, small screens, midnight, two tabs, colour letters |
 | `test_look.py` | The look fixes in 0.11.0: the 3D cube centred, solid, lit through every turn and clear in the dark; the arrows; Full OLL and Full PLL opening their sets |
+| `test_same.py` | The consistency fixes in 0.12.0: Done, Play, Reset and the warm-up's button; what Home, Learn, Practise and Results say about the same progress; the check's words; one name for each thing |
 | `test_offline.py` | Opening with no connection after one visit, only Lastlayer's own page saved, other apps' copies left alone, scrambles from the worker offline, a new version opening on the next launch, and working offline too |
 | `test_layout.py` | iPhone (390, 375, on its side), iPad both ways and Mac, light and dark: no sideways scroll, no undefined, NaN or null, the launch screen gone, the kit's background, Solve my cube, the tab bar and gear on screen with the gear 8 pt away, Learn too, Enter your cube and the guided step reachable, the pinned cube in view on LL-016 and LL-017, the drill's cube and choices on screen together; a screenshot each |
 

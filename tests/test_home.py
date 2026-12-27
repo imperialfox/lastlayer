@@ -132,6 +132,6 @@ def run(b, t):
     pg = t.page(b, data={'format': 1, 'settings': {'start': 'later-answer', 'level': 'expert', 'showExpert': 'yes'}, 'seen': [], 'tests': [], 'warmups': []})
     t.ok(pg.evaluate("[SET.start(),SET.level(),SET.showExpert()].join()") == ',foundation,false', 'unknown setting values read as unset')
     t.ok(pg.locator('[data-screen="LL-005"]').count() == 1, 'and an unknown answer asks the question again')
-    pg.click('[data-screen="LL-005"] .pk-sheet-close')
+    t.ok(pg.locator('[data-screen="LL-005"] .pk-sheet-close').count() == 0, 'with no Close until it is answered')
     t.ok(json.loads(pg.evaluate(READ, 'lastlayer') or '{}').get('settings', {}).get('level') == 'expert', 'and nothing is saved over them until something changes')
     pg.context.close()

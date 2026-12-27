@@ -251,8 +251,8 @@ const CUBE_CHECK = (() => {
     if (!p) return { ok: true, cube: s };
     const k = LL_SQUARES.indexOf(p.square);
     // a problem the 21 squares can't show (it would need a square in the first two layers) is still named on one of them
-    return { ...p, square: k >= 0 ? k : 4, text: p.text.replace(/([Tt])he (top|middle|bottom)-(left|middle|right) square on the (front|right|back|left) face/g, (m, t, row, col, f) => (row === 'top' ? t + 'he ' + col + ' square of the ' + f + " face's top row" : m)) };
+    return { ...p, square: k >= 0 ? k : 4, text: p.text.replace(/([Tt])he (top|middle|bottom)-(left|middle|right) square on the (front|right|back|left) face/g, (m, t, row, col, f) => (row === 'top' ? t + 'he ' + col + ' square of the ' + f + " face's top row" : m)).replace(/(top|bottom)-(left|middle|right) square on the top face/g, (m, row, col) => (row === 'top' ? 'back ' : 'front ') + col + ' square on the top face').replace(/middle-(left|right) square on the top face/g, 'middle $1 square on the top face') };
   }
 
-  return { cube, lastLayer, LL_SQUARES, where };
+  return { cube, lastLayer, LL_SQUARES, where, SPOT };
 })();

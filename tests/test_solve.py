@@ -295,7 +295,7 @@ def run(b, t):
     t.ok(True, 'and they come back when it closes')
     # tapping a square keeps its place for VoiceOver and the keyboard
     kept = pg.evaluate("""() => { SOLVE.openEnter(); const q = document.querySelector('#pgEnter .ll-sq[data-i="1"]'); q.focus(); q.click();
-      return document.activeElement === q && q.dataset.c === 'y' && q.getAttribute('aria-label') === 'Square 2, yellow'; }""")
+      return document.activeElement === q && q.dataset.c === 'y' && q.getAttribute('aria-label') === 'Top-middle square, yellow'; }""")
     t.ok(kept, 'a tapped square is coloured and keeps the focus')
     t.ok(pg.locator('#pages [data-name="check-message"][role="alert"]').count() == 2, 'the message about a wrong square is announced')
     pg.context.close()
