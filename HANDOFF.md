@@ -431,6 +431,24 @@ Agreed 18 Dec 2026 ([the Blueprint doc](https://claude.ai/artifact/AYQVT42jJfAZY
 - **For your iPhone:** hold a stage far down the page and read its explanation; open Settings with the phone on its side; double tap to stop the timer; leave a solve of your own cube and go back to it; swipe up to Home on a guided step and see the move hasn't changed; switch tabs with VoiceOver; turn on Show colour letters.
 - **Left for later:** faults 26 to 57. Suki's `sw.js` still deletes Lastlayer's offline copy when it updates, and needs the same fix in its own repo.
 
+## Q13 · App: Cube look, arrows and full sets
+
+> **Render:** 27 Dec 2026, 13:37 · Ivan: "okay render and build them, dont wait for me", read as the seven fixes the look review recommended · scope: exactly as below.
+> **Build:** 27 Dec 2026, 13:37 · given in the same message.
+
+**Builder:** Claude · **Repo:** imperialfox/lastlayer, `main` at 0.10.1 · **Needs:** Q12 (shipped as 0.10.1) · **Effort guessed:** Medium · **Version:** 0.11.0
+
+**Goal:** a 3D cube that looks solid and is easy to read in light and dark, and two places that no longer mislead.
+
+**Agreed:** by the numbers of [Lastlayer look review](https://claude.ai/artifact/5MNrhhxk4B1KdzZEB1YUL7) (private to Ivan), which carry on from the 57 faults:
+1. **The 3D cube, everywhere it shows:** centred and never cut off, with the case page's card as tall as the others (68); pieces that touch, so nothing shows through (69); soft light from above and a slight shine, kept light so yellow, orange and red stay apart (70, D34); plastic that stands out from the card in dark mode (71); a soft shadow (72). The light eases through a turn.
+2. **Arrows** on the rows that open something: Where you start, Levels and the finger tricks link (58).
+3. **Full OLL and Full PLL** no longer say they're coming later, and open their sets on Algorithms (59).
+
+**Out of scope:** findings 60 to 67 and 73; faults 26 to 57; a new 3D engine; any edit to the pinned parts kit.
+
+**Done when:** each has a test where a test can show it, and the full suite passes on GitHub.
+
 ## Template
 
 Copy this into the new chat. Fill in what applies and delete what doesn't.
